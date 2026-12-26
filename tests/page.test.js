@@ -221,14 +221,17 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const legStarted = g({ best: { marketKey: "tg", side: "OVER", pick: "X", line: 20.5, book: { eventId: "sr:match:404", marketId: "189", specifier: "total=20.5", outcomeId: "12" } } });
     const before = window.__snapCallsSeen || 0;
     const pf = T.preflightLegs([legOk, legMoved, legGone, legNeg, legStarted]); const skipped = pf.skipped.slice();
-    const acc = await T.validateLegs(pf.candidates, skipped);
+    /* the four legs are of one match, and a match is booked once: each is a slip of its own here */
+    const once = []; const both = (await T.validateLegs([pf.candidates[0], pf.candidates[2]], once)).length + "|" + once.length;
+    const acc = []; for (const c of pf.candidates) acc.push(...await T.validateLegs([c], skipped));
     const warn = (T.ctx.bookWarn || []).slice();
     const tokNow = window.__engineLock && window.__engineLock.token();
     const code = await T.postBook(acc);
-    return { lo, avail, acc: acc.map((v) => v.book), moved: acc.filter((v) => v.game && v.game.best.movedFrom).map((v) => v.game.best.movedFrom + " > " + v.game.best.pick), skipped, warn, code, tokNow };
+    return { lo, avail, acc: acc.map((v) => v.book), moved: acc.filter((v) => v.game && v.game.best.movedFrom).map((v) => v.game.best.movedFrom + " > " + v.game.best.pick), skipped, warn, code, tokNow, both };
   });
   ok(JSON.stringify(r7.lo) === JSON.stringify([["Challenger - ATP Challenger La Paz 2, Bolivia Men Singles", 1]]), "Auto Parlay league list = today's leagues with counts: " + JSON.stringify(r7.lo));
   ok(Object.keys(r7.avail).length === 1, "available-league scan comes from the snapshot: " + JSON.stringify(r7.avail));
+  ok(r7.both === "1|1", "a match that stands twice in the slip is booked once and named: " + r7.both);
   ok(r7.acc.length === 4 && r7.acc.some((b) => b.specifier === "hcp=-1.5"), "valid legs kept (negative set handicap included): " + JSON.stringify(r7.acc));
   /* (all legs of this check stand on one match, so the moved leg meets the first one; a real slip has one leg per match) */
   ok(JSON.stringify(r7.moved) === JSON.stringify(["OVER 30.5 > OVER 22.5"]), "a line that is gone is booked on the line of now: " + JSON.stringify(r7.moved));
