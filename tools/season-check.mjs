@@ -24,7 +24,8 @@ export function espnMatches(js) {
 /* "same", "different" or "not found" */
 export function hold(row, nameA, nameB, list) {
   let met = false; /* the same two can meet twice in two days: every such match is looked at */
-  for (const m of list) { const right = samePerson(nameA, m.a) && samePerson(nameB, m.b), turned = samePerson(nameA, m.b) && samePerson(nameB, m.a); if (!right && !turned) continue; if (Number.isFinite(m.t) && Math.abs(m.t - row[1]) > 1.5 * DAY) continue;
+  /* LOCKED NOTE #1010: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  for (const m of list) { const right = samePerson(nameA, m.a) && samePerson(nameB, m.b), turned = samePerson(nameA, m.b) && samePerson(nameB, m.a); if (!right && !turned) continue; if (!Number.isFinite(m.t) || Math.abs(m.t - row[1]) > 1.5 * DAY) continue; /* a match without a day proves nothing */
     /* LOCKED NOTE #585: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (row[5].length === m.sets.length && m.sets.every((s, i) => s[right ? 0 : 1] === row[5][i] && s[right ? 1 : 0] === row[6][i])) return "same"; met = true; } return met ? "different" : "not found";
 }

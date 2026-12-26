@@ -296,10 +296,10 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const D = 864e5, now = Date.now(), mk = (gW, gL, i, surface, ground) => ({ gW, gL, t: now - (i + 1) * 20 * D, home: true, m: { id: "x" + i, surface, ground } });
     AppState.hist = AppState.histFull = { A: Array.from({ length: 10 }, (_, i) => i < 5 ? mk(12, 6, i, "clay", "Red clay") : mk(7, 11, i, "hard", "Hardcourt outdoor")), B: Array.from({ length: 8 }, (_, i) => mk(9, 9, i, "clay", "Red clay")) };
     AppState.ratings = null; AppState.h2h = []; AppState.serve = { rows: {}, ground: { g: "Red clay", main: "Clay" } };
-    const cal = tnV2Calibrate({ cat: "ATP", avgTotal: 23.95, p3: 0.375 }), st = tnV2Strength(10, cal);
+    const cal = tnV2Calibrate({ cat: "ATP", avgTotal: 23.95, p3: 0.375 }), st = TNFormula.strength(tnV2X(), 10, cal);
     const back = TNEngine.shareLogitFromGap(cal.c, st.d), C = tnV2Candidates(cal);
-    const conf8 = tnV2Confidence(st, { n: 500 }, { known: true }).level;
-    AppState.ratings = { A: [0.3, 30], B: [-0.1, 30] }; const sr = tnV2Strength(10, cal);
+    const conf8 = tnV2Confidence({ n: 500 }).level;
+    AppState.ratings = { A: [0.3, 30], B: [-0.1, 30] }; const sr = TNFormula.strength(tnV2X(), 10, cal);
     AppState.hist = keep.h; AppState.histFull = keep.hf; AppState.ratings = keep.r; AppState.h2h = keep.h2; AppState.serve = keep.sv;
     return { x: st.x, d: st.d, back, keys: Object.keys(C).sort().join(","), f: C.f10.d, r: C.r10.d, base: C["10"].d, conf8, rx: sr.x, rd: sr.d, rback: TNEngine.shareLogitFromGap(cal.c, sr.d) }; });
   ok(Math.abs(au.back - au.x) < 0.003 && au.d > au.x, "strength: the game-share gap is converted to the hold-logit gap that reproduces it (" + JSON.stringify(au) + ")");

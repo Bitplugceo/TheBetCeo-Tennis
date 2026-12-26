@@ -107,7 +107,7 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   W.ledgerDelay = 0;
   ok(JSON.stringify(r69) === JSON.stringify([["sr:match:6901", 2, false], ["sr:match:6902", 1, true]]), "a ledger row changed during its upload is not marked as sent (Issue 69): " + JSON.stringify(r69));
   W.ledger.delete("sr:match:6902");
-  const r45l = await page.evaluate(async () => { const s = tnSyncState("ledger"); tnSyncState("ledger", { full: s.full, day: 0, at: s.at }); /* the daily comparison is due */ await tnV2LedgerSync(); const L = JSON.parse(localStorage.getItem(TN_V2_LEDGER_KEY));
+  const r45l = await page.evaluate(async () => { do await new Promise((r) => setTimeout(r, 60)); while (g_tnV2LedgerSyncBusy); /* the row that changed on its way is sent again by itself first */ const s = tnSyncState("ledger"); tnSyncState("ledger", { full: s.full, day: 0, at: s.at }); /* the daily comparison is due */ await tnV2LedgerSync(); const L = JSON.parse(localStorage.getItem(TN_V2_LEDGER_KEY));
     localStorage.setItem(TN_V2_LEDGER_KEY, window.__keepLedger || "[]"); return L.map((x) => [x.eventId, !!x.synced]); });
   ok(JSON.stringify(r45l.find((x) => x[0] === "sr:match:6902")) === JSON.stringify(["sr:match:6902", false]), "a synced ledger row the worker does not hold is sent again (Issue 45): " + JSON.stringify(r45l));
 

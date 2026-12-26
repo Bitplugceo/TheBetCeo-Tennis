@@ -36,7 +36,7 @@ an analytics error, or the check itself failing), the run goes ahead without the
 
 ## Durable Objects
 
-Only the SportyBet gate: about 15–30 an hour (5-minute job + snapshot pages + bookings) ≈ 720 a day of 100,000.
+Two rooms of one Durable Object. The SportyBet gate: about 15–30 an hour (5-minute job + snapshot pages + bookings) ≈ 720 a day of 100,000. The PIN lock: one request for each new copy of the worker, and one or two for each PIN that is typed; a handful a day.
 
 ## R2 (the monthly limits)
 

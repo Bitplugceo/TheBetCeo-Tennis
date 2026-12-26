@@ -256,7 +256,7 @@ Where: `worker/cb-fallback.js`
 
 **#51 Every pick of a match is settled from the results list**  
 Before: The waiting time between two looks at SportyBet's results list was kept per match, so only the first pick of a match was settled and the others stayed open.  
-Now: It is kept per pick: all picks of a finished match get their result in the same pass. The other engines settle in another way and do not have this fault.  
+Now: It is kept per pick: all picks of a finished match get their result in the same pass. The other engines settle in another way and do not have this fault. (Since 26 Dec 2026 a pick without a name of its own is told apart too, issue 2070.)  
 Where: `index.html`
 
 **#52 A pick shows one line, the one that is bet on**  
@@ -1046,7 +1046,7 @@ Where: `worker/sporty.js`
 
 **#209 Audit issue 242: Failed booking response can carry reason "ok"**  
 Before: A failed booking response can carry reason "ok". Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:"ok"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502.  
-Now: Fixed in tennis (Phase 5): Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:"ok"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502.  
+Now: Fixed in tennis (Phase 5): Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:"ok"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502. (Since 26 Dec 2026 the reason is worked out once, issue 2377.)  
 Where: `worker/sporty.js`
 
 **#210 Audit issue 243: Locked-notes check rejects gone-only note, throws on malformed**  
@@ -2576,7 +2576,7 @@ Where: `engine/tn-app-v2.js`
 
 **#515 Audit issue 356: the games share in matches over best of five**  
 Before: For best-of-5 matches one step uses the best-of-3 table. Calculated: the difference is 0.0003 to 0.0025, far too small to change a pick.  
-Now: The formula stays; the page says why: it moves a chance by 0.0003 to 0.0025. Only tennis has it.  
+Now: The formula stays; the page says why: it moves a chance by 0.0003 to 0.0025. Only tennis has it. (Since 26 Dec 2026 the helper that nothing used is gone, issue 2260.)  
 Where: `engine/tn-app-v2.js`
 
 **#516 Audit issue 359: sections that could be locked**  
@@ -4491,7 +4491,7 @@ Where: `index.html`
 
 **#898 Audit issue 1952: a random code without games**  
 Before: True: a code without saved games shows an empty "Show games". Our own codes always have their games.  
-Now: It shows no empty list. Football books nothing.  
+Now: It shows no empty list. Football books nothing. (Since 26 Dec 2026 an opened list stays open, issue 2107.)  
 Where: `index.html`
 
 **#899 Audit issue 1953: a match without a day in the test of the lock**  
@@ -4738,3 +4738,388 @@ Where: `worker/backend.js`
 Before: True in theory: meta.json of a wrong shape stops the five-minute job. The engine always writes a good one.  
 Now: It counts as empty and is written new. Only tennis has this part.  
 Where: `worker/backend.js`
+
+**#948 Audit issue 2290: the page seen for a moment before the PIN screen**  
+Before: True: the PIN screen is made by the script once the page is there, so the empty page can be seen for a moment before it. No data is shown: the server gives none without the PIN.  
+Now: The PIN screen stands over the page from its first line on, and what is typed early stays. Basketball has its PIN screen in the page itself.  
+Where: `index.html`
+
+**#949 Audit issue 2289: a wrong PIN and a screen reader**  
+Before: True: a screen reader does not say "Wrong PIN". Everybody else sees it.  
+Now: The message is read out.  
+Where: `tools/engine-lock.client.js`
+
+**#950 Audit issue 2463: the small text under the PIN**  
+Before: True: one small grey line on the PIN card is a little too pale. Only the look.  
+Now: It is no longer pale.  
+Where: `tools/engine-lock.client.js`
+
+**#951 Audit issue 2291: an error page that says there is no PIN**  
+Before: True in the code, but harmless: every answer that says "not locked" opens the screen, whatever the HTTP number. The data stay closed, because the server checks each request by itself.  
+Now: Only a good answer opens the engine without a PIN.  
+Where: `tools/engine-lock.client.js`
+
+**#952 Audit issue 2293: an unlock on a phone with a wrong clock**  
+Before: True, rare. If the phone's clock is far ahead, the right PIN closes the screen and the saved unlock already counts as over; 15 seconds later the PIN is asked for again.  
+Now: It lasts 12 hours by the clock of the phone; the server itself says when it is over.  
+Where: `tools/engine-lock.client.js`
+
+**#953 Audit issue 2292: the PIN after an answer**  
+Before: True, small. What you type while the last PIN is still being checked is cleared when the answer comes.  
+Now: It never stays in the field, and a PIN typed since then does.  
+Where: `tools/engine-lock.client.js`
+
+**#954 Audit issue 2462: the PIN when the server can not be reached**  
+Before: True: after "no connection" the hidden dots stay in the box. That is even handy, because you can press Unlock again. Emptying it is cleaner on a shared phone.  
+Now: It is taken out of the field too.  
+Where: `tools/engine-lock.client.js`
+
+**#955 Audit issue 2451: the count of typed numbers after the screen closes**  
+Before: True and tiny: only when the PIN box was closed with digits in it and a PIN is then pasted. The Unlock button and the newer instant unlock still work.  
+Now: It begins at nothing again.  
+Where: `tools/engine-lock.client.js`
+
+**#956 Audit issue 2294: the PIN field when the app starts locked**  
+Before: True, small. The first PIN screen of a start does not put the cursor in the field. On an iPhone the keyboard would not open by itself anyway.  
+Now: It has the cursor at once.  
+Where: `tools/engine-lock.client.js`
+
+**#957 Audit issue 2337: the look of the PIN screen stood twice**  
+Before: True: the style of the PIN screen stands in the page twice. Only tidy work.  
+Now: It stands once, with the PIN screen itself. Basketball had it once.  
+Where: `index.html`
+
+**#958 Audit issue 2338: the PREDICTIONS button and a screen reader**  
+Before: True: a screen reader does not hear that this button locks. The button itself stays as you designed it.  
+Now: It says what a tap does.  
+Where: `index.html`
+
+**#959 Audit issue 2272: the colour of the PREDICTIONS button**  
+Before: True, small. The word PREDICTIONS is white at 85% on red: 3.7 to 1, where 4.5 is asked for. With full white it is 4.7.  
+Now: It is white in every theme.  
+Where: `index.html`
+
+**#960 Audit issue 2286: a chance above 1 in the line watch**  
+Before: True in the code: a chance above 1 is accepted. No engine writes one, so it needs a broken pick first.  
+Now: It is none. Football has no such part.  
+Where: `shared/line-watch.js`
+
+**#961 Audit issue 2287: the same pick kept twice**  
+Before: True in the code: two picks that are the same in everything except the chance both show the lock. The engine keeps only one pick for a game and market, so two such picks do not normally exist.  
+Now: Only one of them carries the lock. Football has no such part.  
+Where: `shared/line-watch.js`
+
+**#962 Audit issue 2288: a pick that the meetings no longer back**  
+Before: True, only a sentence. When the 60% rule stops the pick on the same line, the text says "The newest check does not play it any more" instead of naming the rule.  
+Now: It says so, and not that the line moved. Football has no such part.  
+Where: `shared/line-watch.js`
+
+**#963 Audit issue 2279: a match opened before its prediction is ready**  
+Before: True, small. When no table comes within 40 seconds, the note is simply taken away and open() says "done".  
+Now: It says: tap Run. Football has no such part.  
+Where: `shared/match-open.js`
+
+**#964 Audit issue 2281: more leagues than the table shows**  
+Before: True. The table by league stops after 25 leagues and does not say so.  
+Now: The rest stands together in the last row, so the sums are whole. Football has no such part.  
+Where: `shared/edge-lab.js`
+
+**#965 Audit issue 2282: choosing a backup file and going back**  
+Before: True, but harmless: if you close the file window without a file, one promise stays open. Nothing hangs and the button works again at the next tap.  
+Now: The button is free again. The others never waited there.  
+Where: `shared/edge-lab.js`
+
+**#966 Audit issue 2296: green and red words on white**  
+Before: True, small: some small grey texts are weaker than the 4.5 to 1 that is asked for (755 and 965 say the same for other texts).  
+Now: They are dark enough to read, and light enough at night.  
+Where: `index.html`
+
+**#967 Audit issue 2299: the turning wheel on a phone that wants little movement**  
+Before: True: the little loading ring keeps turning when the phone asks for less movement (964 says the same for other movements).  
+Now: It turns slowly.  
+Where: `index.html`
+
+**#968 Audit issue 2295: the tables of the Edge Lab**  
+Before: True, I looked: the Edge Lab table gets the big spacing and the centred, bold cells of the main table. It looks wider than it was meant, but it can be read.  
+Now: Their rows are left-aligned and in normal weight, whatever other tables do. Football has no such part.  
+Where: `index.html`
+
+**#969 Audit issue 2298: the Edge Lab on a phone held sideways**  
+Before: True: turned on its side, the Edge Lab can stand partly under the notch. Upright there is nothing to see.  
+Now: Nothing stands under the notch. Football has no such part.  
+Where: `index.html`
+
+**#970 Audit issue 2335: the error button before the page is ready**  
+Before: True: a tap in the first moment of loading writes one error in the log. Nothing else happens.  
+Now: It does nothing instead of failing.  
+Where: `index.html`
+
+**#971 Audit issue 2336: won and lost in the log of past matches**  
+Before: True: many style lines for the report tables never work, because a stronger general rule wins. So win and loss have no colour there.  
+Now: They are green and red again. The rest of that table stays as the owner knows it.  
+Where: `index.html`
+
+**#972 Audit issue 2137: the settings of the formula stood in two places**  
+Before: True: some settings are written down but used by nobody. Only tidy work.  
+Now: The app takes them from the formula. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#973 Audit issue 2138: a line typed with a plus**  
+Before: True: typing "+22.5" as a total is refused. Nobody types a plus before a total, and 22.5 works.  
+Now: It is read in every box. The boxes of the other engines have their own reading.  
+Where: `engine/tn-app-v2.js`
+
+**#974 Audit issue 2139: a handicap of 0**  
+Before: True: at a handicap of exactly 0 one side shows "0" and the other "+0". Only the look.  
+Now: It is written +0 for both players. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#975 Audit issue 2140: a saved prediction for other players**  
+Before: True in the code, but it needs the same match number with other players or with the two swapped. Checking the names is a good safety net.  
+Now: It is not used: the match is predicted again. Basketball, ice hockey and football keep the teams with the match itself.  
+Where: `engine/tn-app-v2.js`
+
+**#976 Audit issue 2144: a saved result that can not be read**  
+Before: True, but the results come from our own settler, which never writes such a broken result. A cheap safety net.  
+Now: It is asked for again. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#977 Audit issue 2145: a learning list that is too big**  
+Before: True only when single saved matches are about 20 times bigger than they are.  
+Now: The oldest go until it fits. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#978 Audit issue 2146: a sum that fails while the learner notes its changes**  
+Before: True, but the calculation does not fail with the data of now. Then the change log would show a switch that never happened.  
+Now: No change is written that never was. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#979 Audit issue 2147: an older row sent by a phone**  
+Before: True: a row the server refused, because it holds a newer one, is marked as sent. That is nearly right, because the newer one is the one that counts.  
+Now: The server gives back its newer one, and the phone takes it. Only tennis has this part.  
+Where: `worker/backend.js`
+
+**#980 Audit issue 2354: a row that changes while it is being sent**  
+Before: True: a prediction that changes in the second it is being sent goes up ten minutes later. It is not lost.  
+Now: It is sent once more at once, and only what arrived is counted. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#981 Audit issue 2150: the time of the last sync on a clock that was ahead**  
+Before: True, but only on a phone whose clock was set to the future and back.  
+Now: A time still to come is none. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#982 Audit issue 2151: underdog picks that were given back**  
+Before: True: draws of the stake (push) of underdog picks are not named in that line. The won and lost numbers are right.  
+Now: They are shown too. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#983 Audit issue 2152: the words for grade B**  
+Before: True: the words say 65% for both grades. The engine itself gives exactly 65% an A.  
+Now: 58% to under 65%. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#984 Audit issue 2153: the words about the grounds**  
+Before: True: the text says the ground is stored for every match and the list shows some without one. Only the words.  
+Now: They say where the ground comes from. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#985 Audit issue 2241: a stored chance or line that is no number**  
+Before: True only for a saved prediction without a chance or a line in it. The engine does not save such rows, and the reader skips the empty ones.  
+Now: It is left out of the tests of the learner. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#986 Audit issue 2244: the names of the strength models on the learning page**  
+Before: True, a text fault. The Elo models and the blend look at all matches, while the texts say that every candidate is "last 10 matches".  
+Now: They come from the list of models itself, so none is missing. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#987 Audit issue 2258: a pick stopped by its honest chance**  
+Before: True, only the explanation. A pick stopped by the honest win chance shows the meetings and the form as "OFF". The answer is NO PLAY either way.  
+Now: What the meetings and the last ten games say is still shown. Only tennis and ice hockey have this stop.  
+Where: `engine/tn-app-v2.js`
+
+**#988 Audit issue 2259: the edge a NO PLAY without a line would have needed**  
+Before: True, only the explanation. Rows that end early as NO PLAY show the starting 3 points as "Required" although another edge was learned.  
+Now: It is kept with the row. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#989 Audit issue 2260: texts that nothing ever read**  
+Before: True: dead code in shared/tn-formula.js. It changes nothing.  
+Now: They are gone. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#990 Audit issue 2351: a tested model with one match only**  
+Before: True: one number on the learning page is hidden while only one match is settled.  
+Now: Its gain is shown, without a spread. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#991 Audit issue 2352: the words settled predictions**  
+Before: True: the box says "predictions" and counts matches. Only the word. Their first way (change the word) is the simple one.  
+Now: They are matches, and the page says so. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#992 Audit issue 2355: a sync that failed half way**  
+Before: True: if half of the exchange with the server works, the line only shows the error. Only the words.  
+Now: It still says what was sent and received. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#993 Audit issue 2356: coming back to the page**  
+Before: True: when you come back to the page the learning file waits up to ten minutes for its next exchange. Nothing is lost.  
+Now: What was missed meanwhile is fetched at once. Only tennis has this part.  
+Where: `engine/tn-app-v2.js`
+
+**#994 Audit issue 1063: games already used in a random code**  
+Before: The number of games already used can be too low.  
+Now: They count under both of their numbers. Football books one slip at a time.  
+Where: `index.html`
+
+**#995 Audit issue 2106: the number box of the random codes and a screen reader**  
+Before: True: only the hidden name for screen readers stays the old one.  
+Now: It has the name of what it does now. Football books one slip at a time.  
+Where: `index.html`
+
+**#996 Audit issue 2107: Show games when the next code comes in**  
+Before: True: an opened "Show games" closes when the next code comes in. A small annoyance.  
+Now: It stays open. Football books one slip at a time.  
+Where: `index.html`
+
+**#997 Audit issue 2108: VERIFIED beside numbers the engine would refuse**  
+Before: True: a hint on the test page says VERIFIED without checking the numbers. The engine itself checks them.  
+Now: It says: check the numbers. Basketball and football have no such boxes.  
+Where: `index.html`
+
+**#998 Audit issue 2109: leagues that begin with a number or a sign**  
+Before: True: leagues that start with a sign or a number have no letter to jump to. You can scroll and search.  
+Now: They stand together at the top, and the row of letters has a # for them.  
+Where: `index.html`
+
+**#999 Audit issue 2110: two high title rows on a full page**  
+Before: True: with two very high title rows a row is fixed and freed again and again. The tables of now are lower.  
+Now: A row that does not fit is never fixed, so nothing jumps.  
+Where: `index.html`
+
+**#1000 Audit issue 2111: the refresh button in the middle of a full page**  
+Before: True only when you drag the refresh button exactly to the middle of the screen.  
+Now: The colour of the page stays.  
+Where: `index.html`
+
+**#1001 Audit issue 2112: the lower edge behind a half see-through window**  
+Before: True: behind a half see-through window the strip at the bottom is painted solid. Only the look.  
+Now: It is not painted solid.  
+Where: `index.html`
+
+**#1002 Audit issue 2114: a sign-up for notifications kept with a time to come**  
+Before: True only on a phone whose clock was a long time in the future.  
+Now: The phone signs up again.  
+Where: `index.html`
+
+**#1003 Audit issue 2070: two old picks without a name of their own**  
+Before: True for picks without a name of their own. Every pick of now has one.  
+Now: Each is looked up in the list of results. Only tennis has this part.  
+Where: `index.html`
+
+**#1004 Audit issue 1985: the small storage of the phone that can not be read**  
+Before: True: when the phone's small storage can not be read, the big one is written without looking first. The start of the app joins both, so it needs two faults at once.  
+Now: The big one is read and joined first, then written. The other engines join what they could not read before they write.  
+Where: `index.html`
+
+**#1005 Audit issue 2377: too many requests while booking**  
+Before: "Too many requests" from SportyBet is not read as a request limit. The known limit answers are caught earlier.  
+Now: The page waits; no game is called refused.  
+Where: `worker/sporty.js`
+
+**#1006 Audit issue 2440: a retired match whose sets were already won**  
+Before: A set handicap on a match that was already over is given back.  
+Now: The set handicap is settled. Only tennis has this part.  
+Where: `worker/results.js`
+
+**#1007 Audit issue 2441: notes of the line recorder that could not be written**  
+Before: When the last note of the line recorder can not be saved, the run ends with an error; the lines are stored.  
+Now: It is told, and the stored lines count. Basketball records its lines in another way.  
+Where: `worker/lines.js`
+
+**#1008 Audit issue 2443: an old file that can not be read**  
+Before: True in the code: if the very old picks file can not be read, the move of the old picks answers 0 and says nothing. That move was done long ago.  
+Now: It stays and is told; it is not passed over. Only tennis has this part.  
+Where: `worker/shards.js`
+
+**#1009 Audit issue 2454: a start time of 0**  
+Before: A start time of 0 is taken as the year 1970; the app sends the real time.  
+Now: It is none, not the year 1970. Only tennis has this part.  
+Where: `worker/tennis-worker.js`
+
+**#1010 Audit issue 2324: a match of the second source without a day**  
+Before: True, I ran it: an ESPN match without a date is compared with a stored match of any day and can be called "different". It only touches the check report.  
+Now: It proves nothing. Only tennis has this part.  
+Where: `tools/season-check.mjs`
+
+**#1011 Audit issue 2325: a match with a missing set in the middle**  
+Before: True, I ran it: a match that ended by retirement and has set 1 and set 3 but no set 2 is stored with set 1 only. A normal match with such a hole is refused, so no finished result is wrong.  
+Now: It is not kept. Only tennis has this part.  
+Where: `tools/season-store.mjs`
+
+**#1012 Audit issue 2458: a locked part called constructor**  
+Before: True, but only for a locked part that is named "constructor" or "__proto__". There is none.  
+Now: It is watched like any other.  
+Where: `tools/lock-inputs.mjs`
+
+**#1013 Audit issue 2459: the two guards started through a link**  
+Before: True: when the tool is started through a link to the folder it does nothing and says nothing. GitHub starts it the normal way, so the guard there works.  
+Now: They work, and never end green without looking.  
+Where: `tools/lock-inputs.mjs`
+
+**#1014 Audit issue 2460: a locked note whose words are no words**  
+Before: True: a note whose title is a number passes. All notes of now are text.  
+Now: It is refused.  
+Where: `tools/locked-notes.mjs`
+
+**#1015 Audit issue 2461: a locked note that names a folder**  
+Before: True, I ran it: a note that points at a folder stops the check with an error. It still fails loudly, only less clearly.  
+Now: It is told like a missing file.  
+Where: `tools/locked-notes.mjs`
+
+**#1016 Audit issue 2072: the budget page and the PIN lock**  
+Before: True: the budget page forgets the PIN lock. It is a handful of requests a day.  
+Now: It counts it too. Only tennis has these pages.  
+Where: `docs/CLOUDFLARE-BUDGET.md`
+
+**#1017 Audit issue 2073: the speed text of the report**  
+Before: True: the speed text says a run of 250 to 280 ms holds a part of 330 ms. That can not be. It is only a report, the engine does not use it.  
+Now: A part is no longer longer than the whole. Only tennis has these pages.  
+Where: `docs/ENGINE-V2-REPORT.md`
+
+**#1018 Audit issue 2074: how long line pages are kept**  
+Before: True: the guide says 90 minutes and the code keeps the pages 4 hours. Only the text is wrong, no pick is touched.  
+Now: 4 hours, as in the code. Only tennis has these pages.  
+Where: `docs/SPORTYBET-LINES.md`
+
+**#1019 Audit issue 2075: a read answered from memory**  
+Before: The guide says a repeated question is answered from memory; that never happens.  
+Now: The guide says that nothing uses it. Only tennis has these pages.  
+Where: `docs/SPORTYBET-LINES.md`
+
+**#1020 Audit issue 2076: source and time under each market**  
+Before: True: the guide promises a source and time under each market and a warning after 15 minutes, and the page does not show them. Change the guide, not the page: you wanted that page calm.  
+Now: The guide says what the page shows. Only tennis has these pages.  
+Where: `docs/SPORTYBET-LINES.md`
+
+**#1021 Audit issue 2077: how long things are stored**  
+Before: The guide says nothing is stored for ever; old files go only when something new is written.  
+Now: The guide says when they go. Only tennis has these pages.  
+Where: `docs/SPORTYBET-LINES.md`
+
+**#1022 Audit issue 2078: which finals are stored**  
+Before: The guide describes which finals are stored not quite right.  
+Now: The guide says it as it is. Only tennis has these pages.  
+Where: `docs/SPORTYBET-LINES.md`
+
+**#1023 Audit issue 2154: ITF in the report**  
+Before: True, a text fault. The old report says ITF is removed "everywhere", also from the ratings. The app offers no ITF match, but tools/season-store.mjs keeps ITF matches on purpose because they say how strong a player is.  
+Now: Never offered; kept only to rate the players. Only tennis has these pages.  
+Where: `docs/ENGINE-V2-REPORT.md`
+
+**#1024 Audit issue 2155: what the learning list records**  
+Before: True, a text fault. The report says the ledger records "every prediction"; a match typed in by hand, a match that has started and a second run of the same match are not each kept as an own row.  
+Now: The newest prediction before the start of each listed match. Only tennis has these pages.  
+Where: `docs/ENGINE-V2-REPORT.md`

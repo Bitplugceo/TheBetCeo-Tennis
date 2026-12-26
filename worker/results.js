@@ -118,7 +118,8 @@ export function settleRetiredRow(p, row, opt) {
     if (p.marketKey === "sh" && sound && (bo === 3 || bo === 5)) {
       const need = (bo + 1) / 2, full = S.filter((x, i) => i < S.length - 1 || done(x));
       const wa = full.filter((x) => x[0] > x[1]).length, wb = full.filter((x) => x[1] > x[0]).length;
-      lo = wa - need; hi = need - wb; now = wa - wb;
+      /* LOCKED NOTE #1006: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      lo = wa - need; hi = need - wb; now = wa - wb; if (wa >= need || wb >= need) lo = hi = now; /* already won: nothing is left open */
     }
     if (p.marketKey === "gh") { const mtb = !!(opt && typeof opt.mtbPossible === "function" && opt.mtbPossible(p)), r = S.length ? gamesLeft(S, bo, mtb) : null; const C = mtb && bo === 3 ? S.slice(0, 2) : S; /* points are not games */ if (r) { lo = r[0]; hi = r[1]; now = C.reduce((t, x) => t + x[0] - x[1], 0); whole = C.reduce((t, x) => t + x[0], 0) + " - " + C.reduce((t, x) => t + x[1], 0); } }
     const g = Number.isFinite(lo) ? gradeOf(p, lo) : null;

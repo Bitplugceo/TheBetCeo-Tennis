@@ -23,13 +23,13 @@ That is at most 6 SportyBet requests an hour (144 a day). Finals for settlement,
 
 ### The Sportradar harvest (history without SportyBet)
 
-Every match the snapshot lists goes onto a watch list (`watch.json`: id, start, category, tournament, players). From 1 h after its start the cron asks Sportradar `match_info` for it (at most 15 a run, each match at most every 15 min). An ended or retired match whose sets agree with Sportradar's own result and winner is stored as a final (same file and shape as before), then dropped from the list; matches still unfinished 2 days after their start are dropped. ITF, doubles and simulated matches never get on the list. `/tn/health` → `log.harvest` shows `watching`, `asked`, `finals` and `newFinals`.
+Every match the snapshot lists goes onto a watch list (`watch.json`: id, start, category, tournament, players). From 1 h after its start the cron asks Sportradar `match_info` for it (at most 15 a run, each match about every 15 min). An ended match whose sets agree with Sportradar's own result and winner is stored as a final, and so is a match that was given up, not played or called off (without that check: its picks are settled as void or by what was already decided) (same file and shape as before), then dropped from the list; matches still unfinished 2 days after their start are dropped. ITF, doubles and simulated matches never get on the list. `/tn/health` → `log.harvest` shows `watching`, `asked`, `finals` and `newFinals`.
 
 How pages are merged when there is more than one:
 
 - the page just read replaces what was stored from that page number; the other pages stay
 - a match on two pages (pages shift as matches start) is kept once, newest copy
-- matches more than 60 min past their listed start, and pages not refreshed for 90 min, are dropped
+- matches more than 60 min past their listed start, and pages not refreshed for 4 hours, are dropped
 - the snapshot's time is the **oldest** page kept, so the age shown in the app is honest; `/tn/health` shows `pages`, `nPages` and the page the next run reads
 - one page is read per 10-minute slot, so with 2 pages each page is refreshed every 20 min; with 3 pages, every 30 min
 
@@ -46,7 +46,7 @@ Every SportyBet request goes through one gate (`worker/gate.js`, a Cloudflare Du
 - settlement in the worker: a stored SportyBet final if there is one, otherwise Sportradar (cross-checked: the sets in the reply must agree with its own result and winner, or the pick stays pending)
 - player stats in the page: Sportradar `stats_team_lastx`, as before
 - history, ratings and Elo: the stored finals from the Sportradar harvest
-- answers a repeat of the same read from memory if it is recent
+- can answer a repeated read from memory, but nothing uses that today: every line page and every booking is a request of its own
 - pauses the lane (reads or bookings) whose request SportyBet answers "rate limit" (bizCode 19411, HTTP 429, or a 403 "Request blocked" page). The pause is 10 min, then 20, 40, doubling up to 4 h. One clean answer resets it. The pause is stored, so a restart cannot forget it.
 - never sends more than 400 requests in a day (DAILY_CAP in worker/gate.js)
 
@@ -92,7 +92,7 @@ The page, Auto Parlay, the closing-price sweep and the whole-slate shadow run ne
 
 ## Old lines and booking
 
-- The page shows the snapshot's age next to the lines. You chose: **a snapshot older than 15 minutes still predicts and books.** The status line warns that lines may have moved.
+- The page shows the snapshot's age next to the lines. You chose: **a snapshot older than 15 minutes still predicts and books.** The status line shows the age; there is no extra warning.
 - Before booking, each leg is checked against the snapshot (no extra requests):
   - **Skipped** (with the reason): the exact market and line is no longer offered (the message says where the main line is now), the outcome id changed, or the match is no longer pre-match.
   - **Booked but reported** under "Booked with a change": the price moved since the prediction, the outcome is suspended in the snapshot, or SportyBet now spells a name differently. Check these in the booking code and fix by hand.
@@ -143,7 +143,7 @@ Typical total: well under 20,000 a day.
 - The hourly whole-slate run (`.github/workflows/shadow-run.yml`) had never been started by GitHub's schedule: only one
   manual run (18:04 UTC). Each run now starts the next one about an hour after it began, like the basketball jobs; the
   schedule stays as a backup and only one run is ever queued.
-- Nothing is stored forever:
+- What is stored has an end. Old files and rows go when something new of the same kind is written, not at a fixed hour:
   - tracked picks: 120 days after the match, on the device and in the worker;
   - prediction ledger: 365 days on the worker; 180 days on the device, at most 1.8 MB (the oldest settled rows go first);
   - fast-predict stats: deleted at kickoff;

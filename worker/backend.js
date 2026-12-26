@@ -266,19 +266,20 @@ async function ledgerRoute(request, url, env, json) {
   if (!rows || !rows.length || rows.length > 500) return json({ ok: false, error: "rows_array_required" }, 400);
   if (rows.some((r) => !r || typeof r.eventId !== "string" || !Number.isFinite(Number(r.start)) || !Array.isArray(r.markets))) return json({ ok: false, error: "invalid_row" }, 400);
   /* LOCKED NOTE #566: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  const stored = new Set(); /* the rows that were taken, each on its own: an older double does not take the newer one out of the count */
+  const stored = new Set(), newer = new Map(); /* the rows that were taken, each on its own: an older double does not take the newer one out of the count. newer: what stands here in the place of a refused one goes back to the phone */
   /* LOCKED NOTE #538: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   await writeRows(env, LG.kind, rows.map((r) => { const clean = stripLedgerRow(JSON.parse(JSON.stringify(r))); delete clean.synced; if (!(Number(clean.at) > 0)) clean.at = 0; if (Number(clean.at) > Date.now() + 60e3) clean.at = Date.now(); /* without a time it never takes the place of one with a time */ clean.rx = Date.now(); return clean; }), LG.key, LG.time, (ex, clean) => {
     if (ex && ex.result) { if (!clean.result) clean.result = ex.result; }
     /* Design: the last prediction before the match counts; an older copy hands over its result and nothing else */
     /* LOCKED NOTE #413: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (ex && (Number(ex.at) > Number(clean.at) || Number(clean.at) >= Number(ex.start) && Number(ex.at) < Number(ex.start))) { /* one made after the start never takes the place of one made before it */
-      if (!clean.result || ex.result) { stored.delete(clean); return undefined; }
+      const c = stripLedgerRow(JSON.parse(JSON.stringify(ex))); delete c.fin; delete c.rx; if (clean.result && !c.result) c.result = clean.result; newer.set(ex.eventId, c); if (!clean.result || ex.result) { stored.delete(clean); return undefined; }
       stored.add(clean); return Object.assign({}, ex, { result: clean.result, rx: clean.rx });
     }
     stored.add(clean); return clean;
   });
-  return json({ ok: true, stored: stored.size });
+  /* LOCKED NOTE #979: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  return json({ ok: true, stored: stored.size, newer: [...newer.values()] });
 }
 
 async function predictionsRoute(env, json) {

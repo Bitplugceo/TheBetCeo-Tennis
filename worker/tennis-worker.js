@@ -86,7 +86,8 @@ function linesPayload(ev, swapped, quote) {
 const realDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(Date.parse(d)).toISOString().slice(0, 10) === d;
 async function matchRoute(url, env) {
   const home = String(url.searchParams.get("home") || "").trim(), away = String(url.searchParams.get("away") || "").trim();
-  const start = Number(url.searchParams.get("start") || NaN);
+  /* LOCKED NOTE #1009: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const start0 = Number(url.searchParams.get("start") || NaN), start = start0 > 0 || !Number.isFinite(start0) ? start0 : NaN; /* 0 or less is no start time, not the year 1970 */
   /* LOCKED NOTE #546: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!home || !away) return json({ ok: false, error: "home_and_away_required" }, 400);
   if (Number.isFinite(start) && !(Math.abs(start) < 8e15)) return json({ ok: false, error: "bad_start" }, 400);
