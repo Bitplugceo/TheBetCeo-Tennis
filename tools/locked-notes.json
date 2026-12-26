@@ -1321,10 +1321,10 @@
   "n": 124,
   "title": "Usage badge",
   "was": "The badge named two engines, but its number is the whole account.",
-  "now": "It says that all five engines share the number. Fixed in all five engines.",
+  "now": "It says that all five engines share the number. Fixed in all five engines. (Since 26 Dec 2026 it names the account it counts, issue 1933.)",
   "file": "index.html",
   "has": [
-   "whole account: all five engines"
+   "the whole account this engine runs on"
   ]
  },
  {
@@ -1511,7 +1511,7 @@
   "n": 143,
   "title": "Audit issue 2: Why box calls an unavailable form check \"failed\"",
   "was": "Why box calls an unavailable form check \"failed\". Proven: 'TableView.why' with form UNAVAILABLE printed \"failed\". Now PASS/FAIL/other print passed/failed/\"not enough games\", same as basketball.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'TableView.why' with form UNAVAILABLE printed \"failed\". Now PASS/FAIL/other print passed/failed/\"not enough games\", same as basketball.",
+  "now": "Fixed in tennis (Phase 5): Proven: 'TableView.why' with form UNAVAILABLE printed \"failed\". Now PASS/FAIL/other print passed/failed/\"not enough games\", same as basketball.",
   "file": "shared/table-view.js",
   "has": [
    "x.form.status === \"PASS\" ? \"passed\" : x.form.status === \"FAIL\" ? \"failed\" : \"not enough games\""
@@ -1522,7 +1522,7 @@
   "n": 144,
   "title": "Audit issue 3: MatchOpen.link throws on a missing match",
   "was": "MatchOpen.link throws on a missing match instead of showing plain text. Proven: 'link(null)' threw reading 'home'. Guard before naming; 'link(null)' → '? vs ?', shown text still wins.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'link(null)' threw reading 'home'. Guard before naming; 'link(null)' → '? vs ?', shown text still wins.",
+  "now": "Fixed in tennis (Phase 5): Proven: 'link(null)' threw reading 'home'. Guard before naming; 'link(null)' → '? vs ?', shown text still wins.",
   "file": "shared/match-open.js",
   "has": [
    "var t = shown == null ? (x ? name(x) : \"? vs ?\") : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
@@ -1536,7 +1536,7 @@
   "n": 145,
   "title": "Audit issue 4: Data-quality tier check accepts inherited object names",
   "was": "Data-quality tier check accepts inherited object names as tiers. Proven: 'make(\"constructor\",1)' returned '[\"constructor\",1]' and html showed a DQ badge. Own-key check now; \"full\"/\"thin\" unchanged.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'make(\"constructor\",1)' returned '[\"constructor\",1]' and html showed a DQ badge. Own-key check now; \"full\"/\"thin\" unchanged.",
+  "now": "Fixed in tennis (Phase 5): Proven: 'make(\"constructor\",1)' returned '[\"constructor\",1]' and html showed a DQ badge. Own-key check now; \"full\"/\"thin\" unchanged.",
   "file": "shared/data-quality.js",
   "has": [
    "function make(tier, met) { tier = low(tier); return Object.prototype.hasOwnProperty.call(TIERS, tier) ? [tier, met ? 1 : 0] : null; }"
@@ -1550,7 +1550,7 @@
   "n": 146,
   "title": "Audit issue 5: Failed big-store write is marked dirty but never retried",
   "was": "Tennis equivalent is shared/phone-room.js 'flush()': it retried, but stopped after 6 failures ('++tries < 6'), leaving 'todo' with no timer.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Tennis equivalent is shared/phone-room.js 'flush()': it retried, but stopped after 6 failures ('++tries < 6'), leaving 'todo' with no timer. Proven with a fake failing IndexedDB: tries 6–8 scheduled no retry. Retry is now uncapped, delay capped at 30 s.",
+  "now": "Fixed in tennis (Phase 5): Tennis equivalent is shared/phone-room.js 'flush()': it retried, but stopped after 6 failures ('++tries < 6'), leaving 'todo' with no timer. Proven with a fake failing IndexedDB: tries 6–8 scheduled no retry. Retry is now uncapped, delay capped at 30 s.",
   "file": "shared/phone-room.js",
   "has": [
    "later(Math.min(30000, 2000 * ++tries)); return false;"
@@ -1560,7 +1560,7 @@
   "n": 147,
   "title": "Audit issue 6: Deleting a big store, or clearing storage, does not delete everything",
   "was": "Phone-room: a large-storage row the note does not name (deleted/cleared, or large-only) was restored into localStorage at start.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Phone-room: a large-storage row the note does not name (deleted/cleared, or large-only) was restored into localStorage at start. Proven with fake phone (stale rows came back). Such rows are now deleted, never restored; 'clear()' also drops note-only keys; 'removeItem' deletes the large copy when the key is noted.",
+  "now": "Fixed in tennis (Phase 5): Phone-room: a large-storage row the note does not name (deleted/cleared, or large-only) was restored into localStorage at start. Proven with fake phone (stale rows came back). Such rows are now deleted, never restored; 'clear()' also drops note-only keys; 'removeItem' deletes the large copy when the key is noted.",
   "file": "shared/phone-room.js",
   "has": [
    "if ((!lost && !first || wiped) && !has.call(over, k) && !has.call(note.k, k)) { todo[k] = 1; return; }"
@@ -1570,7 +1570,7 @@
   "n": 148,
   "title": "Audit issue 9: A second flush says \"saved\" while the first flush is still running",
   "was": "A second flush says \"saved\" while the first flush is still running. Proven: phone-room 'flush()' cleared 'todo' up front, so a second call resolved 'true' while the first transaction was held. In-flight promise is now tracked and returned (chaining one more flush if new keys arrived).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: phone-room 'flush()' cleared 'todo' up front, so a second call resolved 'true' while the first transaction was held. In-flight promise is now tracked and returned (chaining one more flush if new keys arrived).",
+  "now": "Fixed in tennis (Phase 5): Proven: phone-room 'flush()' cleared 'todo' up front, so a second call resolved 'true' while the first transaction was held. In-flight promise is now tracked and returned (chaining one more flush if new keys arrived).",
   "file": "shared/phone-room.js",
   "has": [
    "if (flushP) return flushP.then(function (ok) { return ok && Object.keys(todo).length ? flush() : ok; });"
@@ -1601,7 +1601,7 @@
   "n": 151,
   "title": "Audit issue 26: Lock storage fallback returns the stale value after a failed write or delete",
   "was": "Lock storage fallback returns the stale value after a failed write or delete. Proven with the real lock client and a failing 'removeItem': after 'show()' cleared the token, 'token()' returned the stale stored token. Memory is now authoritative after a failed write ('memLost') and deleted token values are tombstoned ('goneTok', incl. the stored copy) until a delete succeeds. Applied to both copies.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven with the real lock client and a failing 'removeItem': after 'show()' cleared the token, 'token()' returned the stale stored token. Memory is now authoritative after a failed write ('memLost') and deleted token values are tombstoned ('goneTok', incl. the stored copy) until a delete succeeds. Applied to both copies.",
+  "now": "Fixed in tennis (Phase 5): Proven with the real lock client and a failing 'removeItem': after 'show()' cleared the token, 'token()' returned the stale stored token. Memory is now authoritative after a failed write ('memLost') and deleted token values are tombstoned ('goneTok', incl. the stored copy) until a delete succeeds. Applied to both copies.",
   "file": "tools/engine-lock.client.js",
   "has": [
    "function clearTok() { mem = null; try { localStorage.removeItem(KEY); memLost = false; } catch (_e) { memLost = true; } }"
@@ -1611,7 +1611,7 @@
   "n": 152,
   "title": "Audit issue 34: A failed tracker read can still overwrite the unread canonical state",
   "was": "A failed tracker read can still overwrite the unread canonical state. Proven by executing extracted 'trackerSave' with 'getItem' throwing: it wrote the in-memory picks over the unread stored copy. A failed read now blocks the localStorage write (IndexedDB copy still saves, merge is revision-based); corrupt-but-readable copies were already preserved to the CORRUPT key.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven by executing extracted 'trackerSave' with 'getItem' throwing: it wrote the in-memory picks over the unread stored copy. A failed read now blocks the localStorage write (IndexedDB copy still saves, merge is revision-based); corrupt-but-readable copies were already preserved to the CORRUPT key.",
+  "now": "Fixed in tennis (Phase 5): Proven by executing extracted 'trackerSave' with 'getItem' throwing: it wrote the in-memory picks over the unread stored copy. A failed read now blocks the localStorage write (IndexedDB copy still saves, merge is revision-based); corrupt-but-readable copies were already preserved to the CORRUPT key.",
   "file": "index.html",
   "has": [
    "if (!readOk) err = \"stored copy could not be read; not overwritten\";"
@@ -1621,7 +1621,7 @@
   "n": 153,
   "title": "Audit issue 35: Void pushes become settled pushes in lifetime totals",
   "was": "Void pushes become settled pushes in lifetime totals. Proven: '_rec([{resultStatus:\"push\",actualScore:\"VOID\"}])' gave pushes 1, settled 1. '_rec' now excludes 'TableView.isVoid' pushes (covers headline and league/market/player breakdowns, which all use '_rec'), and the Tracked Picks void count uses 'isVoid' too. No lifetime-ledger pruning exists in tennis, so no second site.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: '_rec([{resultStatus:\"push\",actualScore:\"VOID\"}])' gave pushes 1, settled 1. '_rec' now excludes 'TableView.isVoid' pushes (covers headline and league/market/player breakdowns, which all use '_rec'), and the Tracked Picks void count uses 'isVoid' too. No lifetime-ledger pruning exists in tennis, so no second site. The rule itself stands in shared/table-view.js, the count that uses it in index.html (_rec).",
+  "now": "Fixed in tennis (Phase 5): Proven: '_rec([{resultStatus:\"push\",actualScore:\"VOID\"}])' gave pushes 1, settled 1. '_rec' now excludes 'TableView.isVoid' pushes (covers headline and league/market/player breakdowns, which all use '_rec'), and the Tracked Picks void count uses 'isVoid' too. No lifetime-ledger pruning exists in tennis, so no second site. The rule itself stands in shared/table-view.js, the count that uses it in index.html (_rec).",
   "file": "shared/table-view.js",
   "has": [
    "return st === \"void\" || st === \"push\" && /^void$/i.test(String(p.actualScore || \"\").trim());"
@@ -1632,7 +1632,7 @@
   "n": 154,
   "title": "Audit issue 42: Player fallback accepts impossible made/attempted rows",
   "was": "Tennis equivalent is serve/hold stat rows in shared/tn-formula.js.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Tennis equivalent is serve/hold stat rows in shared/tn-formula.js. Proven: 'serveSide' accepted 30 won of 20 played and fractional counts; 'holdSide' accepted −2 held. Both now require non-negative safe integers with won ≤ played (holdSide already had won ≤ played). Validation only; formula ID unchanged (see header).",
+  "now": "Fixed in tennis (Phase 5): Tennis equivalent is serve/hold stat rows in shared/tn-formula.js. Proven: 'serveSide' accepted 30 won of 20 played and fractional counts; 'holdSide' accepted −2 held. Both now require non-negative safe integers with won ≤ played (holdSide already had won ≤ played). Validation only; formula ID unchanged (see header).",
   "file": "shared/tn-formula.js",
   "has": [
    "![x[0], x[1], x[2], x[3]].every((y) => Number.isSafeInteger(y) && y >= 0)",
@@ -1644,7 +1644,7 @@
   "n": 155,
   "title": "Audit issue 47: Manual-settlement validation checks over/under against pick.line, ignoring lineAtPick",
   "was": "Manual-settlement validation checks over/under against pick.line, ignoring lineAtPick. Proven: with no stored line, a claimed LOSS passed validation (implied grade computed against NaN); 'lineAtPick' was ignored. Validation now prefers 'lineAtPick', falls back to 'line', grades against that line, and rejects when neither is stored.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: with no stored line, a claimed LOSS passed validation (implied grade computed against NaN); 'lineAtPick' was ignored. Validation now prefers 'lineAtPick', falls back to 'line', grades against that line, and rejects when neither is stored. (Tennis picks normally carry 'line', which moves with the bookmaker by design; 'lineAtPick' is honoured when present.)",
+  "now": "Fixed in tennis (Phase 5): Proven: with no stored line, a claimed LOSS passed validation (implied grade computed against NaN); 'lineAtPick' was ignored. Validation now prefers 'lineAtPick', falls back to 'line', grades against that line, and rejects when neither is stored. (Tennis picks normally carry 'line', which moves with the bookmaker by design; 'lineAtPick' is honoured when present.)",
   "file": "index.html",
   "has": [
    "if (!Number.isFinite(line)) return { ok: false, message: \"The stored line is missing; the settlement cannot be verified.\" };",
@@ -1659,7 +1659,7 @@
   "n": 156,
   "title": "Audit issue 50: Duplicate-row merge throws away period metrics",
   "was": "Tennis equivalent is 'mergePool' (tools/pool-fit.mjs): a later duplicate row replaced the earlier wholesale.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Tennis equivalent is 'mergePool' (tools/pool-fit.mjs): a later duplicate row replaced the earlier wholesale. Proven: hid/ground/cat present only in the earlier row were lost. Merge now keeps earlier fields when the later copy has null/empty for them. No period-metric structure exists in tennis. (Since 26 Dec 2026 a match dated tomorrow is no finished match, issue 1583.)",
+  "now": "Fixed in tennis (Phase 5): Tennis equivalent is 'mergePool' (tools/pool-fit.mjs): a later duplicate row replaced the earlier wholesale. Proven: hid/ground/cat present only in the earlier row were lost. Merge now keeps earlier fields when the later copy has null/empty for them. No period-metric structure exists in tennis. (Since 26 Dec 2026 a match dated tomorrow is no finished match, issue 1583.)",
   "file": "tools/pool-fit.mjs",
   "has": [
    "(addRows || []).forEach((r) => { if (r && r.id && r.t >= cut && r.t <= soon) { const o = by.get(r.id); if (o) { const m = Object.assign({}, o, r); Object.keys(o).forEach((k) ="
@@ -1672,7 +1672,7 @@
   "n": 157,
   "title": "Audit issue 57: Slower older event fetch overwrites the fresh fetch in the Sporty event cache",
   "was": "Slower older event fetch overwrites the fresh fetch in the Sporty event cache. Proven: extracted index fetchJson, slow first call (60ms) + fast second (5ms) for same URL left cache {v:1} (older). Fix: per-call sequence number; a finishing fetch only writes _cache if no newer-started fetch already wrote it. Locked input re-accepted.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: extracted index fetchJson, slow first call (60ms) + fast second (5ms) for same URL left cache {v:1} (older). Fix: per-call sequence number; a finishing fetch only writes _cache if no newer-started fetch already wrote it. Locked input re-accepted.",
+  "now": "Fixed in tennis (Phase 5): Proven: extracted index fetchJson, slow first call (60ms) + fast second (5ms) for same URL left cache {v:1} (older). Fix: per-call sequence number; a finishing fetch only writes _cache if no newer-started fetch already wrote it. Locked input re-accepted.",
   "file": "tests/cross-engine-51-100.test.mjs",
   "has": [
    "_cache"
@@ -1682,7 +1682,7 @@
   "n": 158,
   "title": "Audit issue 74: EuroLeague linescore converter invents an overtime period and accepts impossible quarters",
   "was": "EuroLeague linescore converter invents an overtime period and accepts impossible quarters (basketball audit issue 74, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Tennis analogue proven: worker srSets turned a blank p2 into a [0,0] set and accepted fractional/negative values. srSets, index fromGismo and srFinal now require whole non-negative set scores and reject a gap/invalid set followed by a later set (same change as 92). finishMatch/finalOf already rejected impossible set scores.",
+  "now": "Fixed in tennis (Phase 5): Tennis analogue proven: worker srSets turned a blank p2 into a [0,0] set and accepted fractional/negative values. srSets, index fromGismo and srFinal now require whole non-negative set scores and reject a gap/invalid set followed by a later set (same change as 92). finishMatch/finalOf already rejected impossible set scores.",
   "file": "worker/sr.js",
   "has": [
    "if (!ok) return Object.keys(per).some((k) => /^p\\d+$/.test(k) && Number(k.slice(1)) > i) ? [] : sets;"
@@ -1692,7 +1692,7 @@
   "n": 159,
   "title": "Audit issue 90: KBL fixture with no team identity becomes selectable Home vs Away",
   "was": "KBL fixture with no team identity becomes selectable Home vs Away. Proven: compactSbEvent kept an event with empty home/away names and buildSnapshot listed it as a fixture with h/a ''. Fix: skip 'no name' when either player name is blank (counted in skipped). Locked file re-accepted.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: compactSbEvent kept an event with empty home/away names and buildSnapshot listed it as a fixture with h/a ''. Fix: skip 'no name' when either player name is blank (counted in skipped). Locked file re-accepted.",
+  "now": "Fixed in tennis (Phase 5): Proven: compactSbEvent kept an event with empty home/away names and buildSnapshot listed it as a fixture with h/a ''. Fix: skip 'no name' when either player name is blank (counted in skipped). Locked file re-accepted.",
   "file": "tests/cross-engine-51-100.test.mjs",
   "has": [
    "ok(\"90 no-name event skipped\", compactSbEvent(ev, null).skip === \"no name\" && buildSnapshot([{ data: { tournaments: [{ events: [ev] }] } }], {}).events.length === 0);",
@@ -1704,7 +1704,7 @@
   "n": 160,
   "title": "Audit issue 92: Sportradar linescores shift when a middle quarter is missing",
   "was": "Sportradar linescores shift when a middle quarter is missing. Proven: srSets({p1:6-4,p3:6-3}) returned [[6,4],[6,3]] (set 3 shifted to set 2) and srRowOf called it an Ended 2-0 final. Fix: srSets, index fromGismo/srFinal require contiguous whole set scores (gap/invalid before a later set => no sets/null); partialScore, tnParseLive and worker settleRetiredRow no longer filter-shift a broken middle set.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: srSets({p1:6-4,p3:6-3}) returned [[6,4],[6,3]] (set 3 shifted to set 2) and srRowOf called it an Ended 2-0 final. Fix: srSets, index fromGismo/srFinal require contiguous whole set scores (gap/invalid before a later set => no sets/null); partialScore, tnParseLive and worker settleRetiredRow no longer filter-shift a broken middle set.",
+  "now": "Fixed in tennis (Phase 5): Proven: srSets({p1:6-4,p3:6-3}) returned [[6,4],[6,3]] (set 3 shifted to set 2) and srRowOf called it an Ended 2-0 final. Fix: srSets, index fromGismo/srFinal require contiguous whole set scores (gap/invalid before a later set => no sets/null); partialScore, tnParseLive and worker settleRetiredRow no longer filter-shift a broken middle set.",
   "file": "tests/cross-engine-51-100.test.mjs",
   "has": [
    "ok(\"92 missing p2 gives no sets, not shifted sets\", JSON.stringify(srSets({ periods: { p1: { home: 6, away: 4 }, p3: { home: 6, away: 3 } } })) === \"[]\");",
@@ -1716,7 +1716,7 @@
   "n": 161,
   "title": "Audit issue 98: Why explanation invents 0.0 projection and 0 line from empty fields and calls a NO PLAY grade-C row playable",
   "was": "Why explanation invents 0.0 projection and 0 line from empty fields and calls a NO PLAY grade-C row playable. Proven: tnV2Explain used Number('') for projection/edge, so empty fields showed 'Projection 0.0 · edge 0.0 games' in TableView.why. Fix: isFiniteVal guards for projection, edge, line, minEdge and pSide (empty => omitted/default). NO PLAY grade was already suppressed (no grade is shown on a NO PLAY row).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: tnV2Explain used Number('') for projection/edge, so empty fields showed 'Projection 0.0 · edge 0.0 games' in TableView.why. Fix: isFiniteVal guards for projection, edge, line, minEdge and pSide (empty => omitted/default). NO PLAY grade was already suppressed (grade: isNo ? '' : grade) and is covered by the new test.",
+  "now": "Fixed in tennis (Phase 5): Proven: tnV2Explain used Number('') for projection/edge, so empty fields showed 'Projection 0.0 · edge 0.0 games' in TableView.why. Fix: isFiniteVal guards for projection, edge, line, minEdge and pSide (empty => omitted/default). NO PLAY grade was already suppressed (grade: isNo ? '' : grade) and is covered by the new test.",
   "file": "engine/tn-app-v2.js",
   "has": [
    "const need = Math.max(isFiniteVal(p.minEdge) ? Number(p.minEdge) : TN_V2.minEdge,"
@@ -1726,7 +1726,7 @@
   "n": 162,
   "title": "Audit issue 103: Display-line resolver coerces non-numeric candidates into fabricated lines",
   "was": "Display-line resolver coerces non-numeric candidates into fabricated lines (basketball audit issue 103, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proof (extracted 'usedLine'/'fin'): 'displayLineUsed:\" \"' → 0 and '[220]' → 220, beating the real 'p.line'. 'usedLine' now only accepts a finite number or trimmed non-empty numeric string. Other loose 'fin' uses left untouched (out of this issue's scope).",
+  "now": "Fixed in tennis (Phase 5): Proof (extracted 'usedLine'/'fin'): 'displayLineUsed:\" \"' → 0 and '[220]' → 220, beating the real 'p.line'. 'usedLine' now only accepts a finite number or trimmed non-empty numeric string. Other loose 'fin' uses left untouched (out of this issue's scope).",
   "file": "index.html",
   "has": [
    "function usedLine(p) { var strict = function (v) {"
@@ -1736,7 +1736,7 @@
   "n": 163,
   "title": "Audit issue 106: Exit flush skips pending tracker deletions when the tracker is empty",
   "was": "Exit flush skips pending tracker deletions when the tracker is empty (basketball audit issue 106, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): pagehide/visibility-hidden only called 'trackerSave()'; the deletion queue ('tnTombOut()'/'tnSendDeleted()') was only sent on delete/sync paths. Exit handlers now also call 'tnSendDeleted()', and its fetch uses 'keepalive: true'.",
+  "now": "Fixed in tennis (Phase 5): pagehide/visibility-hidden only called 'trackerSave()'; the deletion queue ('tnTombOut()'/'tnSendDeleted()') was only sent on delete/sync paths. Exit handlers now also call 'tnSendDeleted()', and its fetch uses 'keepalive: true'.",
   "file": "index.html",
   "has": [
    "window.addEventListener(\"pagehide\", () => { try { trackerSave(); } catch (_e) {} tnIdbFlush(); tnSendDeleted().catch(() => {}); });"
@@ -1746,7 +1746,7 @@
   "n": 164,
   "title": "Audit issue 107: Abandoned run still acts on the new game and can leave Run permanently disabled",
   "was": "Abandoned run still acts on the new game and can leave Run permanently disabled (basketball audit issue 107, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Dead-Run form absent (synchronous run, fixture check after load, Run never disabled), but the Run click awaited 'tnConfirmStart()' then 'tnRequestRun()' read the then-current fixture: switching match during the confirm made the old click run the new game. Click now captures the fixture and aborts if it changed.",
+  "now": "Fixed in tennis (Phase 5): Dead-Run form absent (synchronous run, fixture check after load, Run never disabled), but the Run click awaited 'tnConfirmStart()' then 'tnRequestRun()' read the then-current fixture: switching match during the confirm made the old click run the new game. Click now captures the fixture and aborts if it changed.",
   "file": "index.html",
   "has": [
    "if (tnStartedNow(_f)) await tnConfirmStart(_f); if (AppState.fixture !== _f) return;"
@@ -1756,7 +1756,7 @@
   "n": 165,
   "title": "Audit issue 113: Switching Hard/Normal during a run lets the in-flight game finish under the old mode",
   "was": "Switching Hard/Normal during a run lets the in-flight game finish under the old mode and stand under the new mode's tag (basketball audit issue 113, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'forMode()' reset only already-filled games; an in-flight 'predictOne()' finished under the old mode and stood under the new tag. 'predictOne' now captures the mode tag and re-predicts (max 3 turns) via new 'waitAgain()' if it changed; 'fillReady()' likewise discards a fill finished across a switch and refills after.",
+  "now": "Fixed in tennis (Phase 5): 'forMode()' reset only already-filled games; an in-flight 'predictOne()' finished under the old mode and stood under the new tag. 'predictOne' now captures the mode tag and re-predicts (max 3 turns) via new 'waitAgain()' if it changed; 'fillReady()' likewise discards a fill finished across a switch and refills after.",
   "file": "index.html",
   "has": [
    "if (fillTag !== engineRule.tag() && S && !S.run.forgot) fillSoon(); /* the mode changed while filling: what it reset waits to be filled in the new mode */"
@@ -1769,7 +1769,7 @@
   "n": 166,
   "title": "Audit issue 115: A failed IndexedDB save is never retried, and page-hide flush will not retry it",
   "was": "A failed IndexedDB save is never retried, and the page-hide flush will not retry it either (basketball audit issue 115, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'tnIdbWriteNow()' failure set 'g_tnPersist.idb=\"fail:…\"' with no retry/dirty flag; pagehide only scheduled the 150 ms timer. Added dirty flag, capped-backoff retry, and immediate 'tnIdbFlush()' on pagehide/visibility-hidden. (localStorage is the synchronous primary, so impact was narrower than basketball.)",
+  "now": "Fixed in tennis (Phase 5): 'tnIdbWriteNow()' failure set 'g_tnPersist.idb=\"fail:…\"' with no retry/dirty flag; pagehide only scheduled the 150 ms timer. Added dirty flag, capped-backoff retry, and immediate 'tnIdbFlush()' on pagehide/visibility-hidden. (localStorage is the synchronous primary, so impact was narrower than basketball.)",
   "file": "index.html",
   "has": [
    "if (g_tnIdbDirty && !g_tnIdbTimer) g_tnIdbTimer = setTimeout("
@@ -1779,7 +1779,7 @@
   "n": 167,
   "title": "Audit issue 117: Booking whose legs were all dropped is stored/reported as Booked with 0 games",
   "was": "A booking whose legs were all dropped by the server is stored and reported as Booked with 0 games (basketball audit issue 117, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proof with real 'shared/slip-book.js': server drops the only leg → code returned with 'legs.length===0'; 'bookSafe()' had no empty check, so callers stored \"Booked · 0 legs\". 'bookSafe()' now throws \"SportyBet left out every game; nothing is on a code\".",
+  "now": "Fixed in tennis (Phase 5): Proof with real 'shared/slip-book.js': server drops the only leg → code returned with 'legs.length===0'; 'bookSafe()' had no empty check, so callers stored \"Booked · 0 legs\". 'bookSafe()' now throws \"SportyBet left out every game; nothing is on a code\".",
   "file": "index.html",
   "has": [
    "if (!r.legs.length) throw new Error(\"SportyBet left out every game; nothing is on a code\")"
@@ -1789,7 +1789,7 @@
   "n": 168,
   "title": "Audit issue 118: Wake-lock race leaks a sentinel; screen can stay awake after the run ends",
   "was": "Wake-lock race leaks a sentinel; screen can stay awake after the run ends (basketball audit issue 118, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proof with extracted 'acquireWake' + stub navigator: two concurrent acquires made two requests, release left one sentinel unreleased. Replaced with pending-promise + generation counter (basketball pattern); verified single request and release-before-resolve releases immediately.",
+  "now": "Fixed in tennis (Phase 5): Proof with extracted 'acquireWake' + stub navigator: two concurrent acquires made two requests, release left one sentinel unreleased. Replaced with pending-promise + generation counter (basketball pattern); verified single request and release-before-resolve releases immediately.",
   "file": "index.html",
   "has": [
    "var turn = _wakeTurn, own = _wakeP = navigator.wakeLock.request(\"screen\").then(function (w) {"
@@ -1799,7 +1799,7 @@
   "n": 169,
   "title": "Audit issue 120: Booking/random storage loaders only half-sanitize; malformed entry crashes rendering",
   "was": "Booking/random storage loaders only half-sanitize; one malformed stored entry crashes rendering and startup binding (basketball audit issue 120, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proof: 'legs:\"x\"' crashes render '.map'; 'batch:\"__proto__\"' breaks plain-object grouping; non-timestamp random 'used' values kept forever; null random codes accepted. Added 'bkClean()' normalizing legs/out/moved/batch, applied in 'bkLoad()'/'rndLoad()', grouping map is null-prototype, 'used' entries kept only if a numeric timestamp within 4 days.",
+  "now": "Fixed in tennis (Phase 5): Proof: 'legs:\"x\"' crashes render '.map'; 'batch:\"__proto__\"' breaks plain-object grouping; non-timestamp random 'used' values kept forever; null random codes accepted. Added 'bkClean()' normalizing legs/out/moved/batch, applied in 'bkLoad()'/'rndLoad()', grouping map is null-prototype, 'used' entries kept only if a numeric timestamp within 4 days.",
   "file": "index.html",
   "has": [
    "if (o && Array.isArray(o.codes)) BK.codes = bkKeep(o.codes.filter(function (c) { return c && typeof c.code === \"string\" && c.code; })).map(bkClean);",
@@ -1813,7 +1813,7 @@
   "n": 170,
   "title": "Audit issue 132: Malformed learner canary crashes training finish; invalid appliedAt counts pre-promotion events as fresh",
   "was": "One malformed learner canary crashes the training finish; invalid appliedAt counts pre-promotion events as fresh (basketball audit issue 132, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No canaries; equivalent is the min-edge rollback check in 'worker/edge-learn.js' 'tuneEdge()'. Proof with real module: stored 'changedAt:\"junk\"' → \"checking the last change (0/20 plays)\" forever, never tunes. Rollback check now requires a finite positive numeric 'changedAt' (and object 'prev'); same rows then tune normally. (Since 26 Dec 2026 the number must also be one that can be learnt, issue 573.)",
+  "now": "Fixed in tennis (Phase 5): No canaries; equivalent is the min-edge rollback check in 'worker/edge-learn.js' 'tuneEdge()'. Proof with real module: stored 'changedAt:\"junk\"' → \"checking the last change (0/20 plays)\" forever, never tunes. Rollback check now requires a finite positive numeric 'changedAt' (and object 'prev'); same rows then tune normally. (Since 26 Dec 2026 the number must also be one that can be learnt, issue 573.)",
   "file": "worker/edge-learn.js",
   "has": [
    "within(prev.prev) && Number(prev.changedAt) > 0 && !prev.rolledBack"
@@ -1823,7 +1823,7 @@
   "n": 171,
   "title": "Audit issue 133: Backup stream parser silently drops non-object batch elements and reports success",
   "was": "Backup stream parser silently drops non-object batch elements and still reports success (basketball audit issue 133, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No stream parser; equivalent is EdgeLab restore 'read()' in 'shared/edge-lab.js'. Proof with real module: backup with '[pick, null, 42, \"x\", [1]]' returned 1 pick silently. Now throws \"The backup holds something that is not a pick.\" for non-object elements; object-but-invalid picks keep existing filtering (old backups still restore).",
+  "now": "Fixed in tennis (Phase 5): No stream parser; equivalent is EdgeLab restore 'read()' in 'shared/edge-lab.js'. Proof with real module: backup with '[pick, null, 42, \"x\", [1]]' returned 1 pick silently. Now throws \"The backup holds something that is not a pick.\" for non-object elements; object-but-invalid picks keep existing filtering (old backups still restore).",
   "file": "shared/edge-lab.js",
   "has": [
    "throw new Error(\"This backup is damaged: it holds something that is not a pick, so nothing was restored.\")"
@@ -1833,7 +1833,7 @@
   "n": 172,
   "title": "Audit issue 134: Deleting an omega KV value can resurrect the older copy instead of deleting it",
   "was": "Deleting an omega KV value can resurrect the older copy instead of deleting it (basketball audit issue 134, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No OMEGA KV; equivalent is shared phone-room IndexedDB overflow KV. If the IDB delete never succeeded before reopen, startup restored the IDB value into localStorage even though the key was no longer in the note and localStorage was null. Guard: when the note is not lost, key unnamed by note and absent from localStorage, the large copy is dropped instead of restored.",
+  "now": "Fixed in tennis (Phase 5): No OMEGA KV; equivalent is shared phone-room IndexedDB overflow KV. If the IDB delete never succeeded before reopen, startup restored the IDB value into localStorage even though the key was no longer in the note and localStorage was null. Guard: when the note is not lost, key unnamed by note and absent from localStorage, the large copy is dropped instead of restored.",
   "file": "shared/phone-room.js",
   "has": [
    "note.d[k] = Math.max(Date.now(), Number(note.d[k] || 0) + 1); delete over[k]"
@@ -1843,7 +1843,7 @@
   "n": 173,
   "title": "Audit issue 139: Edge Lab label() returns inherited Object.prototype members for prototype-named market keys",
   "was": "Edge Lab label() returns inherited Object.prototype members for prototype-named market keys (basketball audit issue 139, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'TN_V2_LABEL' was a plain object from 'Object.fromEntries', so 'TN_V2_LABEL[\"constructor\"]' returned the inherited function. It is now a null-prototype object, fixing all label lookups.",
+  "now": "Fixed in tennis (Phase 5): 'TN_V2_LABEL' was a plain object from 'Object.fromEntries', so 'TN_V2_LABEL[\"constructor\"]' returned the inherited function. It is now a null-prototype object, fixing all label lookups.",
   "file": "engine/tn-app-v2.js",
   "has": [
    "const TN_V2_LABEL = Object.assign(Object.create(null),"
@@ -1853,7 +1853,7 @@
   "n": 174,
   "title": "Audit issue 141: Experiment data fingerprint ignores line, edge and projection",
   "was": "Experiment data fingerprint ignores line, edge and projection, so different data gets the same experiment id (basketball audit issue 141, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No experiment fingerprint; equivalent is EdgeLab sync fingerprint 'print()', which hashed only 'signature:resultStatus' while the UI claims same fingerprint = exactly same picks/results. Proof with real module: changing line/pick/prob kept the fingerprint. It now also hashes marketKey, side, line, openLine, pick, prob, edge, proj, grade.",
+  "now": "Fixed in tennis (Phase 5): No experiment fingerprint; equivalent is EdgeLab sync fingerprint 'print()', which hashed only 'signature:resultStatus' while the UI claims same fingerprint = exactly same picks/results. Proof with real module: changing line/pick/prob kept the fingerprint. It now also hashes marketKey, side, line, openLine, pick, prob, edge, proj, grade.",
   "file": "shared/edge-lab.js",
   "has": [
    "p.side, p.pick, p.line, p.openLine, p.nowLine"
@@ -1863,7 +1863,7 @@
   "n": 175,
   "title": "Audit issue 142: FT handicap has no line-sanity bound; impossible typed line becomes a confident play",
   "was": "FT handicap has no line-sanity bound, so an impossible typed line becomes a confident play (basketball audit issue 142, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proof with real engine: game-handicap line ±55.5 (even 999.5) gives best diff 0.500 — a confident play. 'tnV2Evaluate()' now returns NO PLAY with a data-error reason when an A/B handicap line ('gh'/'sh'/'fh') is further from the predicted margin than any real margin (bounds 20/4/7 games/sets/first-set games). Normal large lines unchanged.",
+  "now": "Fixed in tennis (Phase 5): Proof with real engine: game-handicap line ±55.5 (even 999.5) gives best diff 0.500 — a confident play. 'tnV2Evaluate()' now returns NO PLAY with a data-error reason when an A/B handicap line ('gh'/'sh'/'fh') is further from the predicted margin than any real margin (bounds 20/4/7 games/sets/first-set games). Normal large lines unchanged.",
   "file": "engine/tn-app-v2.js",
   "has": [
    "const hcpBound = { gh: 20, sh: 4, fh: 7 }[m.k];"
@@ -1873,7 +1873,7 @@
   "n": 176,
   "title": "Audit issue 146: One malformed promotion-registry entry blanks/stales the whole Evidence Centre",
   "was": "One malformed promotion-registry entry blanks or stales the whole Evidence Centre, including Emergency-off (basketball audit issue 146, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Equivalent: malformed min-edge/trust entries. Proof: 'leagues:{L:null}' crashes the paused-league filter; 'minEdge:{L:{tg:null}}' crashes the edges list — blanking the learning page. Trust/min-edge entries are now validated to plain objects on load and on worker pull ('tnCleanEntries'/'tnCleanMinEdge').",
+  "now": "Fixed in tennis (Phase 5): Equivalent: malformed min-edge/trust entries. Proof: 'leagues:{L:null}' crashes the paused-league filter; 'minEdge:{L:{tg:null}}' crashes the edges list — blanking the learning page. Trust/min-edge entries are now validated to plain objects on load and on worker pull ('tnCleanEntries'/'tnCleanMinEdge').",
   "file": "engine/tn-app-v2.js",
   "has": [
    "if (o[k] && typeof o[k] === \"object\" && !Array.isArray(o[k])) out[k] = o[k]; }); return out; };",
@@ -1884,7 +1884,7 @@
   "n": 177,
   "title": "Audit issue 147: Prototype-named gateClass/league return inherited members; league __proto__ pollutes",
   "was": "Prototype-named gateClass and league return inherited members, and league __proto__ pollutes Object.prototype (basketball audit issue 147, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No gateClass; equivalents proven: EdgeLab 'groups()' with league '__proto__'/'constructor' crashed on '.push'; EdgeLab pause 'STATE[x.state]' returned inherited members; tracker '_groupRows()' used a plain-object map. Group maps are now null-prototype and 'STATE' lookup is own-property only.",
+  "now": "Fixed in tennis (Phase 5): No gateClass; equivalents proven: EdgeLab 'groups()' with league '__proto__'/'constructor' crashed on '.push'; EdgeLab pause 'STATE[x.state]' returned inherited members; tracker '_groupRows()' used a plain-object map. Group maps are now null-prototype and 'STATE' lookup is own-property only.",
   "file": "shared/edge-lab.js",
   "has": [
    "function groups(list, key) { var m = Object.create(null)"
@@ -1894,7 +1894,7 @@
   "n": 178,
   "title": "Audit issue 152: Slate plan uses a stale now and never re-checks tip-off before predicting",
   "was": "Slate plan uses a stale now and never re-checks tip-off before predicting (basketball audit issue 152, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'tools/shadow-run.js' captured 'now' before 'tnPullSaved(true)' and ran the whole slate with no lead re-check; a match could slip inside the 30-minute lead while earlier matches ran. Now 'now' is taken after the pull and each match is skipped (\"starts within 30 minutes\") if it no longer starts >30 min ahead.",
+  "now": "Fixed in tennis (Phase 5): 'tools/shadow-run.js' captured 'now' before 'tnPullSaved(true)' and ran the whole slate with no lead re-check; a match could slip inside the 30-minute lead while earlier matches ran. Now 'now' is taken after the pull and each match is skipped (\"starts within 30 minutes\") if it no longer starts >30 min ahead.",
   "file": "tools/shadow-run.js",
   "has": [
    "if (!(Number(f.start) > Date.now() + 30 * 60e3)) { out.push("
@@ -1904,7 +1904,7 @@
   "n": 179,
   "title": "Audit issue 154: BBLast10 store never applies a corrected score for an already-completed game",
   "was": "'worker/backend.js' 'storeRows' only filed history for brand-new finals ('!ex && isEnded(r)') and the player-shard insert skipped an existing id, so a corrected final never reached player history.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'worker/backend.js' 'storeRows' only filed history for brand-new finals ('!ex && isEnded(r)') and the player-shard insert skipped an existing id, so a corrected final never reached player history. Proven by storing 6-4 6-4 then corrected 6-4 4-6 6-3: history kept the old score. Now: a corrected final score is filed again, also for a player who has the match already, and a final that is taken back leaves the history.",
+  "now": "Fixed in tennis (Phase 5): 'worker/backend.js' 'storeRows' only filed history for brand-new finals ('!ex && isEnded(r)') and the player-shard insert skipped an existing id, so a corrected final never reached player history. Proven by storing 6-4 6-4 then corrected 6-4 4-6 6-3: history kept the old score. Now: a corrected final score is filed again, also for a player who has the match already, and a final that is taken back leaves the history.",
   "file": "worker/backend.js",
   "has": [
    "if (isEnded(r)) turn.push({ r, ex: ex || null }); else if (isEnded(ex)) turn.push({ r: ex, ex, gone: true });"
@@ -1914,7 +1914,7 @@
   "n": 180,
   "title": "Audit issue 158: A null history row aborts all remaining ledger validation",
   "was": "A null history row aborts all remaining ledger validation. Proven: 'tn-formula.js' 'share({params:null},[null,{gW:12,gL:6}],10)' threw 'Cannot read properties of null (reading 'gW')'. Null/non-finite rows are now filtered in 'share', the H2H map, 'serveSide', 'holdSide', fatigue 'load', and the surface/recency weight callbacks. Guard only — no formula constants changed, so no formula version bump.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'tn-formula.js' 'share({params:null},[null,{gW:12,gL:6}],10)' threw 'Cannot read properties of null (reading 'gW')'. Null/non-finite rows are now filtered in 'share', the H2H map, 'serveSide', 'holdSide', fatigue 'load', and the surface/recency weight callbacks. Guard only — no formula constants changed, so no formula version bump. (Since 26 Dec 2026 no older match takes the place of an empty one, issues 831 and 832.)",
+  "now": "Fixed in tennis (Phase 5): Proven: 'tn-formula.js' 'share({params:null},[null,{gW:12,gL:6}],10)' threw 'Cannot read properties of null (reading 'gW')'. Null/non-finite rows are now filtered in 'share', the H2H map, 'serveSide', 'holdSide', fatigue 'load', and the surface/recency weight callbacks. Guard only — no formula constants changed, so no formula version bump. (Since 26 Dec 2026 no older match takes the place of an empty one, issues 831 and 832.)",
   "file": "shared/tn-formula.js",
   "has": [
    "const g = (hist || []).slice(0, win).filter(played);"
@@ -1925,7 +1925,7 @@
   "n": 181,
   "title": "Audit issue 163: Picks-ingest size caps are enforced after buffering everything, and in characters not bytes",
   "was": "Picks-ingest size caps are enforced after buffering everything, and in characters not bytes. Proven: pool 'rows' upload pulled all 51 MB of a made-up stream before the 40 MB cap rejected it ('request.arrayBuffer()' first), and picks/ledger/fast POSTs had no body cap at all. Pool upload now streams and cancels past the cap; picks/ledger/fast POST bodies are stream-capped at 8 MB ('cappedBody') before parsing.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: pool 'rows' upload pulled all 51 MB of a made-up stream before the 40 MB cap rejected it ('request.arrayBuffer()' first), and picks/ledger/fast POSTs had no body cap at all. Pool upload now streams and cancels past the cap; picks/ledger/fast POST bodies are stream-capped at 8 MB ('cappedBody') before parsing. After the fix the same stream is refused after ≤42 chunks. When the server gives a body without a reader, it is read whole first and then measured; Cloudflare always gives a reader. (Since 26 Dec 2026 the pool has a cap of its own, issue 1511.)",
+  "now": "Fixed in tennis (Phase 5): Proven: pool 'rows' upload pulled all 51 MB of a made-up stream before the 40 MB cap rejected it ('request.arrayBuffer()' first), and picks/ledger/fast POSTs had no body cap at all. Pool upload now streams and cancels past the cap; picks/ledger/fast POST bodies are stream-capped at 8 MB ('cappedBody') before parsing. After the fix the same stream is refused after ≤42 chunks. When the server gives a body without a reader, it is read whole first and then measured; Cloudflare always gives a reader. (Since 26 Dec 2026 the pool has a cap of its own, issue 1511.)",
   "file": "worker/backend.js",
   "has": [
    "async function cappedBody(request, max = BODY_MAX_BYTES) { /* read no more than the cap: a body past it is refused while it arrives, not after it is all held */",
@@ -1939,7 +1939,7 @@
   "n": 182,
   "title": "Audit issue 164: Push verdict grades missing period scores as 0–0 and double-counts duplicated periods",
   "was": "Push verdict grades missing period scores as 0–0 and double-counts duplicated periods. Proven: 'gradeOf({marketKey:\"tg\",side:\"UNDER\",line:0.5}, null)' and '\"\"' both returned '\"win\"' ('Number(null)===0'), and a retired row '[[0,0],[1,0]]' graded first-set handicap as decided. 'gradeOf' (worker) and 'tnV2Grade' (client) now reject null/empty/boolean actuals, and 'settleRetiredRow' drops 0–0 \"sets\" (and null set rows).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'gradeOf({marketKey:\"tg\",side:\"UNDER\",line:0.5}, null)' and '\"\"' both returned '\"win\"' ('Number(null)===0'), and a retired row '[[0,0],[1,0]]' graded first-set handicap as decided. 'gradeOf' (worker) and 'tnV2Grade' (client) now reject null/empty/boolean actuals, and 'settleRetiredRow' drops 0–0 \"sets\" (and null set rows).",
+  "now": "Fixed in tennis (Phase 5): Proven: 'gradeOf({marketKey:\"tg\",side:\"UNDER\",line:0.5}, null)' and '\"\"' both returned '\"win\"' ('Number(null)===0'), and a retired row '[[0,0],[1,0]]' graded first-set handicap as decided. 'gradeOf' (worker) and 'tnV2Grade' (client) now reject null/empty/boolean actuals, and 'settleRetiredRow' drops 0–0 \"sets\" (and null set rows).",
   "file": "engine/tn-app-v2.js",
   "has": [
    "if (actual == null || actual === \"\" || typeof actual === \"boolean\" || !Number.isFinite(Number(actual))) return null;"
@@ -1959,7 +1959,7 @@
   "n": 184,
   "title": "Audit issue 166: App-mirror extension allowlist accepts inherited Object names, and a malformed path crashes the handler",
   "was": "Malformed path already returned 400.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Malformed path already returned 400. Proven: 'GET /app-mirror/x.constructor' returned 200 with 'Content-Type: function Object() { [native code] }'. Extension check is now an own-property check; inherited names get 404.",
+  "now": "Fixed in tennis (Phase 5): Malformed path already returned 400. Proven: 'GET /app-mirror/x.constructor' returned 200 with 'Content-Type: function Object() { [native code] }'. Extension check is now an own-property check; inherited names get 404.",
   "file": "tests/proven-fixes.test.mjs",
   "has": [
    "ok(\"166 inherited extension names are refused\", mr.status === 404 || mr.status === 400, mr.status);",
@@ -1970,7 +1970,7 @@
   "n": 185,
   "title": "Audit issue 167: Sportradar proxy caches empty, HTML or truncated 200 responses for the full cache TTL",
   "was": "Sportradar proxy caches empty, HTML or truncated 200 responses for the full cache TTL (basketball audit issue 167, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Empty/HTML were already not cached, but proven: a truncated body '{\"doc\":[{\"event\":\"x\",\"data\":' was cached by 'gismoRoute' because the predicate only looked for '\"doc\"' in the first 200 chars. 'worker/backend.js' 'gismoRoute' and 'worker/sr.js' 'srMatch' now parse the JSON and require the expected shape ('doc' array without exception; match with status) before caching.",
+  "now": "Fixed in tennis (Phase 5): Empty/HTML were already not cached, but proven: a truncated body '{\"doc\":[{\"event\":\"x\",\"data\":' was cached by 'gismoRoute' because the predicate only looked for '\"doc\"' in the first 200 chars. 'worker/backend.js' 'gismoRoute' and 'worker/sr.js' 'srMatch' now parse the JSON and require the expected shape ('doc' array without exception; match with status) before caching.",
   "file": "worker/backend.js",
   "has": [
    "cacheable = !!(j && Array.isArray(j.doc) && j.doc.length && !j.doc.some("
@@ -1980,7 +1980,7 @@
   "n": 186,
   "title": "Audit issue 174: Team matcher gives a passing score to a different team sharing only an abbreviation or city token",
   "was": "Team matcher gives a passing score to a different team sharing only an abbreviation or city token. Proven: 'nameScore(\"J. Smith\",\"M. Smith\")' was 1 (initials dropped) and 'nameScore(\"John Smith\",\"James Smith\")' was 0.5, which passes the ≥0.5 threshold in 'matchFixture'/'srPair'.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'nameScore(\"J. Smith\",\"M. Smith\")' was 1 (initials dropped) and 'nameScore(\"John Smith\",\"James Smith\")' was 0.5, which passes the ≥0.5 threshold in 'matchFixture'/'srPair'. Now: a different first initial or first name keeps the score at 0.49 at most, so it never passes.",
+  "now": "Fixed in tennis (Phase 5): Proven: 'nameScore(\"J. Smith\",\"M. Smith\")' was 1 (initials dropped) and 'nameScore(\"John Smith\",\"James Smith\")' was 0.5, which passes the ≥0.5 threshold in 'matchFixture'/'srPair'. Now: a different first initial or first name keeps the score at 0.49 at most, so it never passes.",
   "file": "worker/cloudbet-map.js",
   "has": [
    "return leftA.length && leftB.length ? Math.min(score, 0.49) : score;"
@@ -1990,7 +1990,7 @@
   "n": 187,
   "title": "Audit issue 175: Batch event route silently drops ids past 15 and invalid ids, reporting neither as missing",
   "was": "Batch event route silently drops ids past 15 and invalid ids, reporting neither as missing. Proven: '/sporty/live' with 30 valid ids + 'abc' answered 'asked:25' with no 'missing'. The route now names every dropped id (invalid, past the 25 cap, or no live event found) in 'missing', keeping the good ones. ('/tn/serve' silently slices to 40 too, but its caller sends at most 40; left as is.)",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: '/sporty/live' with 30 valid ids + 'abc' answered 'asked:25' with no 'missing'. The route now names every dropped id (invalid, past the 25 cap, or no live event found) in 'missing', keeping the good ones. ('/tn/serve' silently slices to 40 too, but its caller sends at most 40; left as is.)",
+  "now": "Fixed in tennis (Phase 5): Proven: '/sporty/live' with 30 valid ids + 'abc' answered 'asked:25' with no 'missing'. The route now names every dropped id (invalid, past the 25 cap, or no live event found) in 'missing', keeping the good ones. ('/tn/serve' silently slices to 40 too, but its caller sends at most 40; left as is.)",
   "file": "worker/backend.js",
   "has": [
    "missing = askedIds.filter((x) => !ids.includes(x));"
@@ -2010,7 +2010,7 @@
   "n": 189,
   "title": "Audit issue 177: tk3 GET splices stored text into the response unvalidated, so one corrupt value breaks the whole reply",
   "was": "No tk3; the equivalent was 'worker/shards.js' 'readRange' silently skipping a corrupt shard, so picks/ledger GETs returned ok with rows missing.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No tk3; the equivalent was 'worker/shards.js' 'readRange' silently skipping a corrupt shard, so picks/ledger GETs returned ok with rows missing. Proven before (returned '[]'); now a corrupt or wrongly-shaped shard throws 'store_corrupt:<key>' and the route fails closed instead of serving a partial ok.",
+  "now": "Fixed in tennis (Phase 5): No tk3; the equivalent was 'worker/shards.js' 'readRange' silently skipping a corrupt shard, so picks/ledger GETs returned ok with rows missing. Proven before (returned '[]'); now a corrupt or wrongly-shaped shard throws 'store_corrupt:<key>' and the route fails closed instead of serving a partial ok.",
   "file": "worker/shards.js",
   "has": [
    "if (got.unreadable) throw new Error(\"store_corrupt:\" + k);"
@@ -2020,7 +2020,7 @@
   "n": 190,
   "title": "Audit issue 178: tk3 delta size limit counts characters, not bytes, so multibyte bodies exceed it",
   "was": "tk3 delta size limit counts characters, not bytes, so multibyte bodies exceed it. Proven: a fast snapshot of 9,094 chars / 27,094 bytes passed the 24,000 \"byte\" cap. 'fastValid' in 'worker/backend.js' and the push POST body cap in 'worker/push.js' now measure UTF-8 bytes.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: a fast snapshot of 9,094 chars / 27,094 bytes passed the 24,000 \"byte\" cap. 'fastValid' in 'worker/backend.js' and the push POST body cap in 'worker/push.js' now measure UTF-8 bytes.",
+  "now": "Fixed in tennis (Phase 5): Proven: a fast snapshot of 9,094 chars / 27,094 bytes passed the 24,000 \"byte\" cap. 'fastValid' in 'worker/backend.js' and the push POST body cap in 'worker/push.js' now measure UTF-8 bytes.",
   "file": "worker/backend.js",
   "has": [
    "new TextEncoder().encode(JSON.stringify(s)).length <= FAST_MAX_BYTES"
@@ -2030,7 +2030,7 @@
   "n": 191,
   "title": "Audit issue 179: Tracker normaliser turns garbage pick entries into phantom picks and counts unknown statuses as settled",
   "was": "Tracker normaliser turns garbage pick entries into phantom picks and counts unknown statuses as settled (basketball audit issue 179, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'tnV2LedgerKeep' kept null/string/identity-less rows (later report code could throw or count phantoms) and a pick with an unknown 'resultStatus' was kept neither waiting nor settled. Now: only rows with a match id, a start time and a list of markets are kept, and only a known result counts as settled. (Since 26 Dec 2026 a row without a real start is dropped, issue 1051.)",
+  "now": "Fixed in tennis (Phase 5): 'tnV2LedgerKeep' kept null/string/identity-less rows (later report code could throw or count phantoms) and a pick with an unknown 'resultStatus' was kept neither waiting nor settled. Now: only rows with a match id, a start time and a list of markets are kept, and only a known result counts as settled. (Since 26 Dec 2026 a row without a real start is dropped, issue 1051.)",
   "file": "engine/tn-app-v2.js",
   "has": [
    "r.eventId && typeof r.start === \"number\" && r.start > 0 && Number.isFinite(r.start)"
@@ -2040,7 +2040,7 @@
   "n": 192,
   "title": "Audit issue 186: Match-open test skips its browser-free DQ checks when Playwright is absent, and still exits 0",
   "was": "Match-open test skips its browser-free DQ checks when Playwright is absent, and still exits 0 (basketball audit issue 186, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Present exactly: the Playwright probe exited 0 before the DQ unit checks in 'tests/match-open-page.test.mjs'. DQ checks now run first and only the page part is skipped; proven here (no Playwright in this environment): 'match-open DQ: 8 passed, 0 failed; page part skipped'. Since issue 217 a test of the page fails when there is no Playwright; nothing is skipped quietly any more.",
+  "now": "Fixed in tennis (Phase 5): Present exactly: the Playwright probe exited 0 before the DQ unit checks in 'tests/match-open-page.test.mjs'. DQ checks now run first and only the page part is skipped; proven here (no Playwright in this environment): 'match-open DQ: 8 passed, 0 failed; page part skipped'. Since issue 217 a test of the page fails when there is no Playwright; nothing is skipped quietly any more.",
   "file": "tests/match-open-page.test.mjs",
   "has": [
    "let pw = null; for (const m of [\"playwright\", \"/opt/node22/lib/node_modules/playwright\"]) { try { pw = need(m); break; } catch (_e) {} } if (!pw) { console.log("
@@ -2071,7 +2071,7 @@
   "n": 195,
   "title": "Audit issue 199: No-play margin reason can still show the same number on both sides",
   "was": "No-play margin reason can still show the same number on both sides (basketball audit issue 199, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'tnV2Evaluate' printed 'edge ${(diff*100).toFixed(1)} pts is below ${tnEdgePts(need)} pts'; e.g. need 0.03, diff 0.0296 printed \"edge 3.0 pts is below 3 pts\". New 'tnEdgeBelow(diff, need)' adds decimals until the printed edge differs from the printed need.",
+  "now": "Fixed in tennis (Phase 5): 'tnV2Evaluate' printed 'edge ${(diff*100).toFixed(1)} pts is below ${tnEdgePts(need)} pts'; e.g. need 0.03, diff 0.0296 printed \"edge 3.0 pts is below 3 pts\". New 'tnEdgeBelow(diff, need)' adds decimals until the printed edge differs from the printed need.",
   "file": "engine/tn-app-v2.js",
   "has": [
    "verdict.push(tnEdgeBelow(best.diff, need));"
@@ -2081,7 +2081,7 @@
   "n": 196,
   "title": "Audit issue 200: A stored BB_SPORTY_MATCHES value of null breaks every Sporty match lookup",
   "was": "A stored BB_SPORTY_MATCHES value of null breaks every Sporty match lookup (basketball audit issue 200, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No remembered-match store; closest is 'tnSavedMap()' in 'engine/tn-app-v2.js': stored '\"null\"' already became '{}', but a stored array/string/number was accepted (array properties are lost on stringify, primitive assignment does not persist). Parsed value is now validated as a plain non-array object, else '{}'.",
+  "now": "Fixed in tennis (Phase 5): No remembered-match store; closest is 'tnSavedMap()' in 'engine/tn-app-v2.js': stored '\"null\"' already became '{}', but a stored array/string/number was accepted (array properties are lost on stringify, primitive assignment does not persist). Parsed value is now validated as a plain non-array object, else '{}'.",
   "file": "engine/tn-app-v2.js",
   "has": [
    "g_tnSaved = v && typeof v === \"object\" && !Array.isArray(v) ? v : {};"
@@ -2091,7 +2091,7 @@
   "n": 197,
   "title": "Audit issue 201: Locked-inputs guard never sees a locked part that is not already listed",
   "was": "Locked-inputs guard never sees a locked part that is not already listed, so new locked code is unguarded. Proven in a scratch copy: an unlisted locked range and an unlisted whole-file lock both passed, and editing the unlisted range still passed; '--accept' never added them.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven in a scratch copy: an unlisted locked range and an unlisted whole-file lock both passed, and editing the unlisted range still passed; '--accept' never added them. Fix scans the repo (skipping '.git'/'node_modules'/'tests' and the tool itself) for LOCKED INPUT markers, fails naming locked parts not in the list, and '--accept' unions listed + found files.",
+  "now": "Fixed in tennis (Phase 5): Proven in a scratch copy: an unlisted locked range and an unlisted whole-file lock both passed, and editing the unlisted range still passed; '--accept' never added them. Fix scans the repo (skipping '.git'/'node_modules'/'tests' and the tool itself) for LOCKED INPUT markers, fails naming locked parts not in the list, and '--accept' unions listed + found files.",
   "file": "tools/lock-inputs.mjs",
   "has": [
    "for (const f of lockedFiles()) for (const k of Object.keys(read(f))) if (!want[f] || !(k in want[f])) bad.push(f + \": \" + k + \" is locked but not in the list\");",
@@ -2112,7 +2112,7 @@
   "n": 199,
   "title": "Audit issue 208: Raid first step waited on past 6 seconds",
   "was": "Military Raid can say COMPLETE with no network answer, and a first step can be waited on past 6 seconds. Proven with fake window/document: a 20 s first step was still waiting after 7 s. Fix races the whole first-step sequence against the 6 s limit in 'shared/raid.js'; proof now finishes at ~6,028 ms. (Zero-network COMPLETE half was not changed, matching the basketball fix.)",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven with fake window/document: a 20 s first step was still waiting after 7 s. Fix races the whole first-step sequence against the 6 s limit in 'shared/raid.js'; proof now finishes at ~6,028 ms. (Zero-network COMPLETE half was not changed, matching the basketball fix.) (Since 26 Dec 2026 the steps of the end never run at the same time, issue 1088.)",
+  "now": "Fixed in tennis (Phase 5): Proven with fake window/document: a 20 s first step was still waiting after 7 s. Fix races the whole first-step sequence against the 6 s limit in 'shared/raid.js'; proof now finishes at ~6,028 ms. (Zero-network COMPLETE half was not changed, matching the basketball fix.) (Since 26 Dec 2026 the steps of the end never run at the same time, issue 1088.)",
   "file": "shared/raid.js",
   "has": [
    "var firsts = (async function () { for (var i = 0; i < cfg.first.length; i++) await step(cfg.first[i]); })(); await Promise.race([firsts, wait(LIMIT)]);",
@@ -2123,7 +2123,7 @@
   "n": 200,
   "title": "Audit issue 211: Booking check wrong quarter / misses Cloudbet's own lines",
   "was": "Booking check counts a quarter line from the wrong quarter and misses Cloudbet's own quarter lines (basketball audit issue 211, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Tennis analogue is first-set 'setnr': 'shared/slip-book.js' 'lines()' correctly excluded 'setnr=2' for a 'setnr=1' slip but also missed 'setnr=1&total=11.5' (proven '[]') because 'bare()' did not normalise '&' to '\\|'. Fix normalises separators in 'bare()' and in the returned book specifier; proof now returns 'setnr=1\\|total=11.5' and still excludes the wrong set. (Since 26 Dec 2026 order, blanks and a leading 0 do not matter either, issue 1635.)",
+  "now": "Fixed in tennis (Phase 5): Tennis analogue is first-set 'setnr': 'shared/slip-book.js' 'lines()' correctly excluded 'setnr=2' for a 'setnr=1' slip but also missed 'setnr=1&total=11.5' (proven '[]') because 'bare()' did not normalise '&' to '\\|'. Fix normalises separators in 'bare()' and in the returned book specifier; proof now returns 'setnr=1\\|total=11.5' and still excludes the wrong set. (Since 26 Dec 2026 order, blanks and a leading 0 do not matter either, issue 1635.)",
   "file": "shared/slip-book.js",
   "has": [
    "function bare(spec) { return String(spec || \"\").replace(/&/g, \"|\").replace(/\\s+/g, \"\").replace(LINE, \"$1#\").toLowerCase().split(\"|\")",
@@ -2137,7 +2137,7 @@
   "n": 201,
   "title": "Audit issue 212: Single-slip and split/random booking can run at once",
   "was": "Single-slip booking and split/random booking can run at the same time (basketball audit issue 212, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'bookSlip()' checked only 'ctx.bookBusy', 'multiBegin()' only 'ctx.multiBusy' (textual proof). Fix cross-checks both flags in both functions, preserving locked note #85's guarded text.",
+  "now": "Fixed in tennis (Phase 5): 'bookSlip()' checked only 'ctx.bookBusy', 'multiBegin()' only 'ctx.multiBusy' (textual proof). Fix cross-checks both flags in both functions, preserving locked note #85's guarded text.",
   "file": "index.html",
   "has": [
    "if (ctx.multiBusy) { out.innerHTML = '<div class=\"apNote\">A booking is still running. Wait for its code.</div>'; return; }",
@@ -2151,7 +2151,7 @@
   "n": 202,
   "title": "Audit issue 219: Sync fingerprint ignores scores/lines",
   "was": "The sync fingerprint ignores scores and lines, but the page says identical codes mean exactly the same picks and results. Proven: 'shared/edge-lab.js' 'pure.print()' fingerprint unchanged after changing only line, actual and actualScore, while Tools text claims identical codes mean exactly the same picks/results.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'shared/edge-lab.js' 'pure.print()' fingerprint unchanged after changing only line, actual and actualScore, while Tools text claims identical codes mean exactly the same picks/results. Fix includes line, openLine, nowLine, actual, actualScore, score and closingLine in the fingerprint; proof fingerprint now changes. (Since 26 Dec 2026 league and teams are in it too, issue 1636.)",
+  "now": "Fixed in tennis (Phase 5): Proven: 'shared/edge-lab.js' 'pure.print()' fingerprint unchanged after changing only line, actual and actualScore, while Tools text claims identical codes mean exactly the same picks/results. Fix includes line, openLine, nowLine, actual, actualScore, score and closingLine in the fingerprint; proof fingerprint now changes. (Since 26 Dec 2026 league and teams are in it too, issue 1636.)",
   "file": "shared/edge-lab.js",
   "has": [
    "p.grade, p.eventDate, p.league, p.homeTeam, p.awayTeam, C.score ? C.score(p) : \"\"]"
@@ -2161,7 +2161,7 @@
   "n": 203,
   "title": "Audit issue 220: CSV export does not neutralise spreadsheet formulas",
   "was": "CSV export does not neutralise spreadsheet formulas in team/pick text (basketball audit issue 220, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Mostly already correct ('cell()' prefixed '= + - @' starts, '-4.5' stayed numeric), but proven gap: '\" =2+5\"' with leading whitespace was not neutralised. Fix allows leading whitespace in detection while preserving plain signed numbers; proof: '\"' =2+5\"', '-4.5'/'+4.5' unchanged.",
+  "now": "Fixed in tennis (Phase 5): Mostly already correct ('cell()' prefixed '= + - @' starts, '-4.5' stayed numeric), but proven gap: '\" =2+5\"' with leading whitespace was not neutralised. Fix allows leading whitespace in detection while preserving plain signed numbers; proof: '\"' =2+5\"', '-4.5'/'+4.5' unchanged.",
   "file": "shared/edge-lab.js",
   "has": [
    "if (/^\\s*[=+\\-@\\t\\r]/.test(s)"
@@ -2181,7 +2181,7 @@
   "n": 205,
   "title": "Audit issue 225: Picks CSV final_score holds market value",
   "was": "Picks CSV final_score column holds the market value, not the final score (basketball audit issue 225, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Edge Lab CSV 'final_score' uses the wired 'score' fn, which returned 'p.actual' (market actual, e.g. total games) instead of the set score. Fix returns 'p.actualScore' first (e.g. \"6-4, 6-3\"), falling back to the previous actual behaviour for manual settles.",
+  "now": "Fixed in tennis (Phase 5): Edge Lab CSV 'final_score' uses the wired 'score' fn, which returned 'p.actual' (market actual, e.g. total games) instead of the set score. Fix returns 'p.actualScore' first (e.g. \"6-4, 6-3\"), falling back to the previous actual behaviour for manual settles.",
   "file": "index.html",
   "has": [
    "score: (p) => (p.actualScore ? p.actualScore :"
@@ -2191,7 +2191,7 @@
   "n": 206,
   "title": "Audit issue 226: Rejected SW notification never retried via page Notification",
   "was": "A rejected service-worker notification is never retried through the page Notification fallback (basketball audit issue 226, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): 'app-notify-v2' 'show()' awaited 'reg.showNotification(...)' with rejection going to the outer catch returning false. Fix wraps the SW attempt in an inner try/catch and falls through to 'new Notification(...)'.",
+  "now": "Fixed in tennis (Phase 5): 'app-notify-v2' 'show()' awaited 'reg.showNotification(...)' with rejection going to the outer catch returning false. Fix wraps the SW attempt in an inner try/catch and falls through to 'new Notification(...)'.",
   "file": "index.html",
   "has": [
    "if (reg && reg.showNotification) try { await reg.showNotification(title, { body: body, tag: tag || kind, icon: \"icons/app-192.png\" }); return true; } catch (_sw) {}"
@@ -2204,7 +2204,7 @@
   "n": 207,
   "title": "Audit issue 232: Wrong-shape cached Cloudbet aggregate crashes/trusted",
   "was": "A valid-JSON wrong-shape cached Cloudbet aggregate crashes the list route instead of refetching. Proven through worker fetch with mocked cache: cached '123' was trusted ('unexpected_shape', 0 upstream fetches), corrupt cached JSON gave 500, cached '{}' event returned empty payload.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven through worker fetch with mocked cache: cached '123' was trusted ('unexpected_shape', 0 upstream fetches), corrupt cached JSON gave 500, cached '{}' event returned empty payload. Now: a saved answer of the wrong form is not trusted, and the list is fetched again.",
+  "now": "Fixed in tennis (Phase 5): Proven through worker fetch with mocked cache: cached '123' was trusted ('unexpected_shape', 0 upstream fetches), corrupt cached JSON gave 500, cached '{}' event returned empty payload. Now: a saved answer of the wrong form is not trusted, and the list is fetched again.",
   "file": "worker/tennis-worker.js",
   "has": [
    "if (!cbShapeOk(path, body)) return (await staleOf(hit, path)) || { error: \"cloudbet_unexpected_shape\" };"
@@ -2214,7 +2214,7 @@
   "n": 208,
   "title": "Audit issue 241: Book route untyped/unbounded selection fields",
   "was": "The book route accepts untyped, unbounded selection fields and forwards them through the shared gate. Proven: 'cleanSelections()' accepted single-element arrays for IDs/specifier via 'String()' coercion and forwarded 'productId' as '\"[object Object]\"' / a 5,000-char string; '/sporty/book' had no body-size cap.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: 'cleanSelections()' accepted single-element arrays for IDs/specifier via 'String()' coercion and forwarded 'productId' as '\"[object Object]\"' / a 5,000-char string; '/sporty/book' had no body-size cap. Now: every field has a type and a length, anything else is refused, and the body has a cap.",
+  "now": "Fixed in tennis (Phase 5): Proven: 'cleanSelections()' accepted single-element arrays for IDs/specifier via 'String()' coercion and forwarded 'productId' as '\"[object Object]\"' / a 5,000-char string; '/sporty/book' had no body-size cap. Now: every field has a type and a length, anything else is refused, and the body has a cap.",
   "file": "worker/sporty.js",
   "has": [
    "if (eventId === null || marketId === null || outcomeId === null || specifier === null || productId === null) return { error: \"selection_\" + i + \"_malformed\" };",
@@ -2228,7 +2228,7 @@
   "n": 209,
   "title": "Audit issue 242: Failed booking response can carry reason \"ok\"",
   "was": "A failed booking response can carry reason \"ok\". Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:\"ok\"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:\"ok\"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502.",
+  "now": "Fixed in tennis (Phase 5): Proven with mocked gate: '{bizCode:10000,data:{}}' returned '{ok:false,status:422,reason:\"ok\"}'. Fix: bizCode 10000 without a shareCode returns reason 'missing_share_code', status 502.",
   "file": "worker/sporty.js",
   "has": [
    "reason: bizCode === 10000 ? \"missing_share_code\" : bookReason(bizCode, message)"
@@ -2238,7 +2238,7 @@
   "n": 210,
   "title": "Audit issue 243: Locked-notes check rejects gone-only note, throws on malformed",
   "was": "Locked-notes check rejects a valid gone-only note written with an empty has list, and throws on malformed notes instead of reporting them. Proven: gone-only note with 'has:[]' falsely rejected; missing 'file' and string 'has' threw; 'markdown()' printed 'Now: undefined'.",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: gone-only note with 'has:[]' falsely rejected; missing 'file' and string 'has' threw; 'markdown()' printed 'Now: undefined'. Fix: length test sums has+gone, validates file/has/gone types and reports '#N: ...' instead of throwing (including non-object notes), 'markdown()' uses 'x.now \\|\\| \"\"'.",
+  "now": "Fixed in tennis (Phase 5): Proven: gone-only note with 'has:[]' falsely rejected; missing 'file' and string 'has' threw; 'markdown()' printed 'Now: undefined'. Fix: length test sums has+gone, validates file/has/gone types and reports '#N: ...' instead of throwing (including non-object notes), 'markdown()' uses 'x.now \\|\\| \"\"'.",
   "file": "tools/locked-notes.mjs",
   "has": [
    "if (!x || typeof x !== \"object\") { bad.push(`#${i + 1}: a note must be an object`); return; }"
@@ -2251,7 +2251,7 @@
   "n": 211,
   "title": "Audit issue 249: The two injury report boxes are filled but can never be seen",
   "was": "The two injury report boxes are filled but can never be seen (basketball audit issue 249, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): No injury boxes/functions in tennis, but 3 dead --injury-title CSS vars remained with 0 var() uses (proven by grep count); removed all 3, as basketball did.",
+  "now": "Fixed in tennis (Phase 5): No injury boxes/functions in tennis, but 3 dead --injury-title CSS vars remained with 0 var() uses (proven by grep count); removed all 3, as basketball did.",
   "file": "tests/phase5-tn-f.test.mjs",
   "has": [
    "ok(\"249 no --injury-title anywhere\""
@@ -2262,7 +2262,7 @@
   "n": 212,
   "title": "Audit issue 259: The Predict button of Auto Parlay cannot open the league list",
   "was": "The Predict button of Auto Parlay cannot open the league list (basketball audit issue 259, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): apStart disabled when no league chosen (render) yet click handler had unreachable openLeagues() branch (proven by source check); removed branch, as basketball did.",
+  "now": "Fixed in tennis (Phase 5): apStart disabled when no league chosen (render) yet click handler had unreachable openLeagues() branch (proven by source check); removed branch, as basketball did.",
   "file": "tests/phase5-tn-f.test.mjs",
   "has": [
    "ok(\"259 Predict click has no unreachable openLeagues branch\""
@@ -2273,7 +2273,7 @@
   "n": 213,
   "title": "Audit issue 266: Leftovers in the tests: prepared checks that check nothing, and unused values",
   "was": "Leftovers in the tests: prepared checks that check nothing, and unused values (basketball audit issue 266, present in tennis).",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Basketball test files absent; scan of tests/tools for single-occurrence declarations found one leftover: unused slope helper in tools/honest-core.mjs (1 occurrence); removed.",
+  "now": "Fixed in tennis (Phase 5): Basketball test files absent; scan of tests/tools for single-occurrence declarations found one leftover: unused slope helper in tools/honest-core.mjs (1 occurrence); removed.",
   "file": "tools/honest-core.mjs",
   "gone": [
    "const slope = (s) => (s ? [s[0], s[1]] : [0, 0]);"
@@ -2284,7 +2284,7 @@
   "n": 214,
   "title": "Audit issue 273: The settings report prints one way of counting under the name of another",
   "was": "The settings report prints one way of counting under the name of another. Proven: WAYS[6]='ratings + best settings', WAYS[7]='same, league's own weights', but prove() took index 7 under that name; changed to 6 (issue itself names tennis)",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven: WAYS[6]='ratings + best settings', WAYS[7]='same, league's own weights', but prove() took index 7 under that name; changed to 6 (issue itself names tennis) (Since 26 Dec 2026 a number exactly on the line is no bet, issue 585.)",
+  "now": "Fixed in tennis (Phase 5): Proven: WAYS[6]='ratings + best settings', WAYS[7]='same, league's own weights', but prove() took index 7 under that name; changed to 6 (issue itself names tennis) (Since 26 Dec 2026 a number exactly on the line is no bet, issue 585.)",
   "file": "tools/settings-core.mjs",
   "has": [
    "for (const [name, i] of [[\"the app today\", 0], [\"ratings\", 2], [\"ratings + best settings\", 6]]) { const d = v[i] + more - line; if (!d) continue; /* on the line itself there is no side */ const side = d > 0 ? 1 : -1, won = (z"
@@ -2295,7 +2295,7 @@
   "n": 215,
   "title": "Audit issue 278: The Military Raid log leaves out a step that is still running",
   "was": "The Military Raid log leaves out a step that is still running. Proven by execution: shared/raid.js finish() used function-scoped var open; first slow step ending during second cleared its flag, late=['a'] only. let open gives ['a','b']; changed var->let and rebuilt index.html",
-  "now": "Fixed in tennis (Phase 5, local commit b21035a): Proven by execution: shared/raid.js finish() used function-scoped var open; first slow step ending during second cleared its flag, late=['a'] only. let open gives ['a','b']; changed var->let and rebuilt index.html.",
+  "now": "Fixed in tennis (Phase 5): Proven by execution: shared/raid.js finish() used function-scoped var open; first slow step ending during second cleared its flag, late=['a'] only. let open gives ['a','b']; changed var->let and rebuilt index.html.",
   "file": "shared/raid.js",
   "has": [
    "let open = true"
@@ -3928,10 +3928,10 @@
   "n": 362,
   "title": "Audit issue 860: the debug log with a filter on",
   "was": "In the log, \"Warnings\" says \"no entries yet\" though there are entries, only no warnings.",
-  "now": "It says that nothing fits the filter, not that the log is empty. The others had this right already.",
+  "now": "It says that nothing fits the filter, not that the log is empty. The others had this right already. (Since 26 Dec 2026 an empty log is called empty at every level, issue 1931.)",
   "file": "index.html",
   "has": [
-   "const emptyMsg = _currentLogLevel !== \"ALL\" ?"
+   "const emptyMsg = _log.length ?"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -9676,6 +9676,270 @@
   "file": "worker/tennis-worker.js",
   "has": [
    "!seen.has(String(e.id)) && seen.add(String(e.id))"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 885,
+  "title": "Audit issue 1891: the word at the end of a background run",
+  "was": "True: a line break in the error text gives a second line in the job log, and a line that begins with :: is read by GitHub as a sign of its own. The text comes from our own store, so nothing bad happens today. The same file stands in the other engines: change it there too.",
+  "now": "It stays on one line and always names what could not be saved. Football has no such run.",
+  "file": "tools/run-end.js",
+  "has": [
+   "runFault(r).replace(/[\\r\\n]+/g, \" \")"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 886,
+  "title": "Audit issue 1931: an empty debug log with a level chosen",
+  "was": "True: with the filter on WARN the debug log can say \"no entries yet\" although there are entries of another kind. Only the words.",
+  "now": "It is called empty.",
+  "file": "index.html",
+  "has": [
+   "const emptyMsg = _log.length ? \"No entries at this level.\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 887,
+  "title": "Audit issue 1933: what the small number of requests counts",
+  "was": "True: the badge says \"all five engines\" but the tennis engine counts its own Cloudflare account.",
+  "now": "The whole account this engine runs on; not every engine stands on the same one. Football shows no such number.",
+  "file": "index.html",
+  "has": [
+   "(the whole account this engine runs on, UTC day)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 888,
+  "title": "Audit issue 1934: a commit in the notes that nobody can look up",
+  "was": "True: many notes name an old save number that is not in GitHub. The fixes themselves are there.",
+  "now": "The notes no longer name it. Only the notes of tennis named it.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "!file(\"tools/locked-notes.json\").includes(\"b210\" + \"35a\")"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 889,
+  "title": "Audit issue 1935: a slip that changes while its codes are booked",
+  "was": "True: if you change the slip while the codes are being booked, it goes on with the slip you tapped. Nothing wrong is booked: those are the games you asked for.",
+  "now": "The slip that was tapped is finished, and one line says that the page shows another one by now. Football books nothing.",
+  "file": "index.html",
+  "has": [
+   "these codes are for the slip you tapped.</div>"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 890,
+  "title": "Audit issue 1939: a list where the leagues of a day belong",
+  "was": "True, but the stored list only gets that wrong shape when the storage was damaged. A cheap safety net.",
+  "now": "It is made anew. The other engines do not keep it like this.",
+  "file": "index.html",
+  "has": [
+   "|| Array.isArray(S.run.available[dk])) S.run.available[dk] = {};"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 891,
+  "title": "Audit issue 1940: a very long question at the lock",
+  "was": "True: the whole message is read before it is cut to 200 signs. Cloudflare itself stops very big messages, so it can cost work but it opens nothing.",
+  "now": "No more of it is read than a PIN can need.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "body = JSON.parse(await shortText(request, 200));"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 892,
+  "title": "Audit issue 1946: the button on the Learning page that copies it all",
+  "was": "True: one of the two copy buttons asks \"are you sure\" and the other does not. It only fills the clipboard.",
+  "now": "It asks first, like the one in the header.",
+  "file": "index.html",
+  "has": [
+   "ev.target.closest(\"#trackerCopyDataBtn, ["
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 893,
+  "title": "Audit issue 1947: no league chosen",
+  "was": "True: after Clear all the text says \"0 selected\" and forgets how many are shown. Only the words.",
+  "now": "How many leagues are shown is still said. The other engines count again after every tap.",
+  "file": "index.html",
+  "has": [
+   ".length + \" shown · 0 selected\";"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 894,
+  "title": "Audit issue 1948: codes booked in two tabs",
+  "was": "True only with the engine open in two windows: the second one overwrites the saved codes of the first. In the home-screen app there is one window.",
+  "now": "Both tabs keep and show all of them. Football books nothing.",
+  "file": "index.html",
+  "has": [
+   "if (!codesLost.bk) bkLoad(); /* another tab may have booked since: its codes stay */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 895,
+  "title": "Audit issue 1949: a match that stands twice in the slip",
+  "was": "True in the code, but the same match would have to stand in the slip under two leagues. In tennis a match belongs to one tournament.",
+  "now": "It is booked once, and the second one is named. Football books nothing.",
+  "file": "index.html",
+  "has": [
+   "candidates: onceEach(candidates, skipped)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 896,
+  "title": "Audit issue 1950: a line that was read from SportyBet itself",
+  "was": "True: when SportyBet refuses a game, the search for it takes a few tries more than needed. The code you get is the same.",
+  "now": "It is asked first when a slip is refused, so fewer tries are needed. Basketball did so already; football books nothing. In American football and baseball the place that knows it is a locked block of the owner, so it stays as it was there.",
+  "file": "index.html",
+  "has": [
+   "sure: !!data && data.own === true, warn:"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 897,
+  "title": "Audit issue 1951: the switch to all picks",
+  "was": "True: the \"all predictions\" button shows although there is nothing more to show. Only the look.",
+  "now": "It stands only where there are picks. Football has no such switch.",
+  "file": "index.html",
+  "has": [
+   "anyPlay = ctx.shown > 0 && scopeGames("
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 898,
+  "title": "Audit issue 1952: a random code without games",
+  "was": "True: a code without saved games shows an empty \"Show games\". Our own codes always have their games.",
+  "now": "It shows no empty list. Football books nothing.",
+  "file": "index.html",
+  "has": [
+   "(lines ? '<details style="
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 899,
+  "title": "Audit issue 1953: a match without a day in the test of the lock",
+  "was": "True for picks without any date. Every tracked pick has a date.",
+  "now": "It is left out: it has no place in the order. Football has no lock.",
+  "file": "index.html",
+  "has": [
+   "return isFinite(g.at); /* without a day it has no place in the order */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 900,
+  "title": "Audit issue 1955: two taps on the refresh button",
+  "was": "True only when a key and a finger are used at the same moment.",
+  "now": "One refresh at a time.",
+  "file": "index.html",
+  "has": [
+   "if (btn.disabled) return; /* one at a time */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 901,
+  "title": "Audit issue 1958: a pick of a phone that changed nothing on the server",
+  "was": "An update that was refused is reported as \"updated\"; no page uses that count.",
+  "now": "It is counted as kept, not as updated. American football and baseball did so already; the others keep their picks in another way.",
+  "file": "worker/backend.js",
+  "has": [
+   "if (first && x === undefined) outcome.map.set(r.sig, \"kept\");"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 902,
+  "title": "Audit issue 1961: a start a year away",
+  "was": "A match with a start far in the future would stay on the watch list for ever.",
+  "now": "The match is not watched for. Only tennis has this part.",
+  "file": "worker/backend.js",
+  "has": [
+   "|| c.t > now + WATCH_AHEAD) return;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 903,
+  "title": "Audit issue 1970: a settled pick that could not be told",
+  "was": "True: a result that came in before you allowed notifications is not told later. The result itself stands in Tracked Picks.",
+  "now": "It is tried again for an hour, so it comes when you allow the notifications.",
+  "file": "index.html",
+  "has": [
+   "function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 904,
+  "title": "Audit issue 1972: the panel of the notifications",
+  "was": "True: only for people who use a screen reader or a keyboard.",
+  "now": "Its button has a name, the Escape key closes it, and the place you came from gets the focus back.",
+  "file": "index.html",
+  "has": [
+   "d.setAttribute(\"aria-label\", \"Notifications\");"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 905,
+  "title": "Audit issue 1973: a result that is none",
+  "was": "True for a pick with an empty or unknown result. Our picks do not carry such values.",
+  "now": "It is not called 0, and a market without a name is not called total games. Basketball and ice hockey read the final score, football too.",
+  "file": "index.html",
+  "has": [
+   "return (k === \"tg\" ? \"Total games : \" : \"Result : \") + a + br;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 906,
+  "title": "Audit issue 1974: one pick with a date that can not be",
+  "was": "True: one pick with an impossible date and no match number would empty the Results view. Our picks have both.",
+  "now": "The results show the others. Football names no day there.",
+  "file": "index.html",
+  "has": [
+   "< 8e15 ? new Date(Number(t) || 0).toISOString().slice(0, 10)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 907,
+  "title": "Audit issue 1975: a status of the brain dated in the future",
+  "was": "True only if the server's clock ran in the future.",
+  "now": "It is not believed. Football has no private brain.",
+  "file": "shared/brain-watch.js",
+  "has": [
+   "a time that is still to come says nothing about the last run"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 908,
+  "title": "Audit issue 1980: a very long stretch of days",
+  "was": "Reading more than 400 days of saved picks would stop silently; nobody asks for that much.",
+  "now": "It is read whole. Only tennis has this part.",
+  "file": "worker/shards.js",
+  "has": [
+   "every day of it: a part would look like the whole"
   ],
   "test": "tests/list-fixes.test.mjs"
  }

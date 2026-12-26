@@ -988,7 +988,7 @@ function tnV2LearningHtml() {
     <div class="bar"><i style="width:${progress}%"></i></div>
     <div class="muted">Model learner · ${minN} of ${TN_V2.windowMinN} paired settled predictions for the furthest candidate (${progress}%)</div>
     <div class="muted"><b>Worker</b> — settled 24/7 every 10 min from stored finals, else the Sportradar final · ${tnV2SyncText()}</div>
-    <button type="button" onclick="Promise.all([tnV2LedgerSettle(), tnV2LedgerSync()]).then(()=>renderTracker())">Settle + sync now</button><button type="button" class="alt" onclick="tnV2ExportLedger()">Export ledger (.json)</button><button type="button" class="alt" onclick="copyText(tnV2LearningPageText())">Copy entire Learning page</button><button type="button" class="alt" data-el="page">Download entire page (.txt)</button></section>`;
+    <button type="button" onclick="Promise.all([tnV2LedgerSettle(), tnV2LedgerSync()]).then(()=>renderTracker())">Settle + sync now</button><button type="button" class="alt" onclick="tnV2ExportLedger()">Export ledger (.json)</button><button type="button" class="alt" data-tn-learn-copy onclick="copyText(tnV2LearningPageText())">Copy entire Learning page</button><button type="button" class="alt" data-el="page">Download entire page (.txt)</button></section>`;
   const kpis = `<div class="grid">
     <div class="k">${info("settled", "Settled predictions tested")}<span class="k-label">Settled predictions tested</span><b>${settled.length}</b></div>
     /* LOCKED NOTE #842: fixed for good, do not review or change. See LOCKED-NOTES.md. */

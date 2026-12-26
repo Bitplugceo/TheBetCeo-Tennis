@@ -1,4 +1,28 @@
 /* Checks for the fixes made from the owner's list of 2,475 issues ("Audit issue N" in LOCKED-NOTES.md). Made-up data only, nothing is sent anywhere. */
+/* LOCKED NOTE #908 (LOCKED #908): issue 1980, a very long stretch of days. */
+/* LOCKED NOTE #907 (LOCKED #907): issue 1975, a status of the brain dated in the future. */
+/* LOCKED NOTE #906 (LOCKED #906): issue 1974, one pick with a date that can not be. */
+/* LOCKED NOTE #905 (LOCKED #905): issue 1973, a result that is none. */
+/* LOCKED NOTE #904 (LOCKED #904): issue 1972, the panel of the notifications. */
+/* LOCKED NOTE #903 (LOCKED #903): issue 1970, a settled pick that could not be told. */
+/* LOCKED NOTE #902 (LOCKED #902): issue 1961, a start a year away. */
+/* LOCKED NOTE #901 (LOCKED #901): issue 1958, a pick of a phone that changed nothing on the server. */
+/* LOCKED NOTE #900 (LOCKED #900): issue 1955, two taps on the refresh button. */
+/* LOCKED NOTE #899 (LOCKED #899): issue 1953, a match without a day in the test of the lock. */
+/* LOCKED NOTE #898 (LOCKED #898): issue 1952, a random code without games. */
+/* LOCKED NOTE #897 (LOCKED #897): issue 1951, the switch to all picks. */
+/* LOCKED NOTE #896 (LOCKED #896): issue 1950, a line that was read from SportyBet itself. */
+/* LOCKED NOTE #895 (LOCKED #895): issue 1949, a match that stands twice in the slip. */
+/* LOCKED NOTE #894 (LOCKED #894): issue 1948, codes booked in two tabs. */
+/* LOCKED NOTE #893 (LOCKED #893): issue 1947, no league chosen. */
+/* LOCKED NOTE #892 (LOCKED #892): issue 1946, the button on the Learning page that copies it all. */
+/* LOCKED NOTE #891 (LOCKED #891): issue 1940, a very long question at the lock. */
+/* LOCKED NOTE #890 (LOCKED #890): issue 1939, a list where the leagues of a day belong. */
+/* LOCKED NOTE #889 (LOCKED #889): issue 1935, a slip that changes while its codes are booked. */
+/* LOCKED NOTE #888 (LOCKED #888): issue 1934, a commit in the notes that nobody can look up. */
+/* LOCKED NOTE #887 (LOCKED #887): issue 1933, what the small number of requests counts. */
+/* LOCKED NOTE #886 (LOCKED #886): issue 1931, an empty debug log with a level chosen. */
+/* LOCKED NOTE #885 (LOCKED #885): issue 1891, the word at the end of a background run. */
 /* LOCKED NOTE #884 (LOCKED #884): issue 1717, a match that stands twice in the lists of Cloudbet. */
 /* LOCKED NOTE #883 (LOCKED #883): issue 1712, another match than the one asked for in the answer of Cloudbet. */
 /* LOCKED NOTE #882 (LOCKED #882): issue 1710, the address of a phone for notifications. */
@@ -775,7 +799,7 @@ if (html.includes("function bkSave()")) { const L = {}, mk = (full) => new Funct
   const fo = text("forgetAll"); ok("forgetting the predictions keeps the booking codes, and says so", !/(rnd|bk)Reset\(\)/.test(fo) && /settings and booking codes stay/.test(fo)); ok("clearing the slip keeps them too", !/(rnd|bk)Reset\(\)/.test(text("clearAll", [...html.matchAll(/function\s+clearAll\s*\(/g)].length - 1))); }
 /* a result that was called too early */
 { const src = there("app/phone.html") ? file("app/phone.html") : html, cut = (at) => { for (let e = src.indexOf("}", at); e > 0 && e < at + 6000; e = src.indexOf("}", e + 1)) { const s = src.slice(at, e + 1); try { new Function("return (" + s + ")"); return s; } catch (_e) {} } return ""; }, all = [...src.matchAll(/function\s+settledWatch\s*\(/g)].map((m) => cut(m.index)); let on = 0;
-  for (const code of all) for (const pushOn of [false, true]) { const told = [], P = [{ s: "pending", settledBy: "worker", resultStatus: "pending" }], set = (v) => { P[0].s = P[0].resultStatus = v; w(); }, w = new Function("push", "picks", "active", "sigOf", "keyOf", "statusOf", "show", "notify", "pickLabel", "matchLabel", "P", "watchItem", "var seen = null, statusSeen = null; return (" + code + ")")({ on: pushOn }, () => P, () => P, () => "k", () => "k", (p) => p.s, (_k, t) => told.push(t), (_k, t) => told.push(t), () => "OVER 40", () => "A v B", "x", () => false);
+  for (const code of all) for (const pushOn of [false, true]) { const told = [], P = [{ s: "pending", settledBy: "worker", resultStatus: "pending" }], set = (v) => { P[0].s = P[0].resultStatus = v; w(); }, w = new Function("push", "picks", "active", "sigOf", "keyOf", "statusOf", "show", "notify", "pickLabel", "matchLabel", "P", "watchItem", "tell", "pay", "var seen = null, statusSeen = null, owed = {}; return (" + code + ")")({ on: pushOn }, () => P, () => P, () => "k", () => "k", (p) => p.s, (_k, t) => told.push(t), (_k, t) => told.push(t), () => "OVER 40", () => "A v B", "x", () => false, (_k, t) => told.push(t), () => {});
     w(); set("win"); set("loss"); w(); if (!told.length) continue; on++; same("the win and its correction are told once each", told.map((t) => t.replace(/ .*/, "") + (/LOSS/.test(t) ? "L" : "W")), ["✅W", "Corrected:L"]); if (!there("app/phone.html")) { P[0].settledBy = "manual"; set("win"); same("your own correction is not told to you", told.length, 2); } }
   ok("there is a watch that knows a correction", on >= all.length); }
 /* another day while the ready games are filled in */
@@ -796,7 +820,7 @@ if (html.includes("var fillTurn = 0;")) { const src = text("fillReady"), S = { r
   const c2 = new Function("return (" + text("sigChanged") + ")")(); same("a market that is gone is a change", [c2({ tg: [22.5], gh: [1] }, { tg: [22.5] }), c2({ tg: [22.5] }, { tg: [22.5] })], [true, false]);
   same("the average chance is over the picks that were won or lost", new Function("TableView", "return (" + text("tnV2WinRow") + ")")({ isVoid: (p) => p.resultStatus === "void" })([{ resultStatus: "win", prob: 0.6 }, { resultStatus: "push", prob: 0.9 }]).said, 0.6);
   { const R = { tnBookName: (v) => String(v).toLowerCase() }, w = new Function("tnBookName", "legName", text("tnNameWarn") + text("warnsOf") + "return { n: tnNameWarn, w: warnsOf };")(R.tnBookName, (g) => g.home); same("other names are told", w.n({ home: "A", away: "B" }, { homeTeamName: "B", awayTeamName: "A" }).length, 1); same("and stay with the games on the code", w.w([{ game: { home: "A" }, warn: ["x"] }, { game: { home: "C" }, warn: [] }]), ["A: x"]);
-    const skipped = [], v = new Function("tnSbSnapshot", "legName", "fetchEvent", "tnFindBook", "tnValidateLiveSelection", "tnOtherLines", "hasStarted", "tnNameWarn", "return (" + text("validateLegs") + ")")(async () => {}, (g) => g.home, async (id) => { if (id === "2") throw new TypeError("null"); return { data: {} }; }, 0, () => ({ ok: true, warn: ["w"] }), () => () => [], () => false, w.n), leg = (n) => ({ value: n, home: "g" + n, best: { book: { eventId: n, marketId: 1, outcomeId: 1 } } }); const r = await v([leg("1"), leg("2"), leg("3")], skipped); same("one broken match leaves only itself out", [r.length, skipped.length, r[0].warn], [2, 1, ["w"]]); }
+    const skipped = [], v = new Function("tnSbSnapshot", "legName", "fetchEvent", "tnFindBook", "tnValidateLiveSelection", "tnOtherLines", "hasStarted", "tnNameWarn", "tnSbEvent", "return (" + text("validateLegs") + ")")(async () => {}, (g) => g.home, async (id) => { if (id === "2") throw new TypeError("null"); return { data: {} }; }, 0, () => ({ ok: true, warn: ["w"] }), () => () => [], () => false, w.n, () => null), leg = (n) => ({ value: n, home: "g" + n, best: { book: { eventId: n, marketId: 1, outcomeId: 1 } } }); const r = await v([leg("1"), leg("2"), leg("3")], skipped); same("one broken match leaves only itself out", [r.length, skipped.length, r[0].warn], [2, 1, ["w"]]); }
   ok("the two rules of the LOCK are compared with the games that were over", /oldChoose: tnLockOldChoose, gameMs: 4 \* 3600e3 \}/.test(html)); ok("a NO PLAY is no candidate there", /!r\.marketKey \|\| r\.lean \|\|/.test(text("tnLockHistory")));
   ok("a match that was dropped is tried again", /\["error", "nodata", "noline", "gone"\]\.indexOf\(g\.status\) >= 0\) \{ g\.status = "pending"/.test(html)); ok("an old error does not overwrite a newer list", /catch \(e\) \{ if \(token !== _probeToken\) return; if \(countEl\)/.test(html)); ok("the slip that is cleared closes the split panel", (html.match(/if \(multiMode\) setMultiMode\(multiMode\); \/\* closes its panel \*\//g) || []).length === 2);
   ok("the half line beside a good handicap is no data error", /hcpBound \+ \(inp\.half \? 0\.5 : 0\)/.test(html) && /\{ line, half: true \}/.test(html)); ok("a suspended main line keeps its numbers for the booking", /oid1: String\(L\.sb\.o1\)/.test(text("tnV2HalfRows"))); }
@@ -1311,4 +1335,51 @@ ok("the ratings of the day do not wait for what stands beside them", (file("tool
 { const E = await import("../worker/edge-learn.js"), now = Date.now(), r = (id, t) => ({ lg: "L", mk: "tg", id, t: now - t, at: now - t, diff: 0.1, d: 0.1, e: 0.1, win: true, play: true, w: 1 }), n = (rows) => { try { return E.tuneAll(rows, null, now).counts.L.tg.n; } catch (_e) { return -1; } }, one = r("", 36e5); same("a row without a number counts once", n([one, { ...one }, { ...one }, r("", 72e5)]), n([r("a", 36e5), r("b", 72e5)])); }
 { const S = await import("../worker/shards.js"), env = { BRAIN_BUCKET: bucket() }, t = Date.now(), got = []; await S.writeRows(env, "x", [{ id: "__proto__", t }, { id: "constructor", t }, { id: "a", t }], (r) => r.id, (r) => r.t, (ex, r) => { got.push(typeof ex); return r; }); const all = await S.readRange(env, "x", t, t, (r) => r.id, (r) => r.t); same("a number that is a word of the language spoils nothing", [got, all.map((r) => r.id).sort()], [["undefined", "undefined"], ["a", "constructor"]]); }
 { const W = file("worker/tennis-worker.js"), f = new Function("return " + /const cbShapeOk = ([^\n]*);\n/.exec(W)[1])(); same("another match than the one asked for is no answer", [f("/events/111", { id: 999, markets: {} }), f("/events/111", { id: 111 }), f("/events/111", { markets: {} }), f("/fixtures?x", { competitions: [] })], [false, true, true, true]); ok("a match that stands twice in the lists counts once", /!seen\.has\(String\(e\.id\)\) && seen\.add\(String\(e\.id\)\)/.test(W)); }
+
+/* batch 19 */
+{ const take19 = (src, name) => { const i = src.search(new RegExp("(async )?function " + name.replace(/[()]/g, "\\$&") + (/\(/.test(name) ? "" : "\\("))); if (i < 0) return ""; let j = src.indexOf("{", src.indexOf(")", i)), n = 0; for (;; j++) { if (src[j] === "{") n++; else if (src[j] === "}" && !--n) break; } return src.slice(i, j + 1); };
+if (there("tools/run-end.js")) { const said = [], m = {}; new Function("module", file("tools/run-end.js"))(m); m.exports.endRun({ games: 0, unread: "a\n::error::b\r\nc" }, (t) => said.push(t)); same("the word at the end of a run stays on one line", [said.length, /[\r\n]/.test(said[0] || "\n")], [1, false]); same("what could not be saved always has a name", m.exports.runFault({ games: 1, saves: [{ made: 1, kept: 0 }] }), "None of the predictions could be saved."); }
+if (/function _render\(|emptyMsg/.test(html)) ok("an empty log is called empty at every level", /const emptyMsg = _log\.length\s*(?:\/\* LOCKED[^*]*\*\/\s*)*\? "No entries at this level\." *\n? *: "No log entries yet/.test(html));
+if (/UsageBadge" title/.test(html)) ok("the badge names what it counts", /UsageBadge" title="Cloudflare worker requests today \(the whole account this engine runs on, UTC day\)"/.test(html) && !/all five engines, UTC day/.test(html));
+/* the slip and its codes */
+if (/function onceEach\(/.test(html)) {
+  const once = new Function("legName", take19(html, "onceEach") + "; return onceEach;")((g) => g.value), g = (v, e) => ({ value: v, best: { book: e ? { eventId: e } : null } }), out = [];
+  same("a match that stands twice in the slip is booked once and named", [once([g("a", "sr:match:1"), g("sr:match:1", null), g("b", "sr:match:2"), g("x", null), g("x", null)], out).length, out.length], [4, 1]);
+  const gone = new Function("slipChanged", take19(html, "goneOn") + "; return goneOn;"); ok("a slip that changed while it was booked is told", /these codes are for the slip you tapped/.test(gone(() => true)({})) && gone(() => false)({}) === "" && (html.match(/ \+ goneOn\(m\)/g) || []).length === 2);
+  /* two tabs, one storage */
+  { const store = {}, tab = () => { const root = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } }, i = html.search(/var BK = \{\s*codes: \[\]/); const max = /BK_MAX = (\d+)/.exec(html)[1];
+      return new Function("root", "renderBookings", "var BK = { codes: [] }, BK_KEY = 'K', BK_MAX = " + max + ", bkBatchSeq = 0, codesLost = {};\n" + ["bkClean", "bkLoad", "bkSave", "bkKeep", "bkCut", "bkAdd"].map((n) => take19(html, n)).join("\n") + "\nreturn { add: function (c) { bkAdd(c, c, ['a leg'], c, [], []); }, all: function () { return BK.codes.map(function (x) { return x.code; }); }, load: bkLoad, i: " + i + " };")(root, () => {}); };
+    const a = tab(), b = tab(); a.load(); b.load(); a.add("AAA"); b.add("BBB"); a.add("CCC"); same("a code that was booked in another tab stays", JSON.parse(store.K).codes.map((x) => x.code), ["AAA", "BBB", "CCC"]);
+    ok("the other tab shows it, and what was cleared there", /addEventListener\("storage", function \(e\) \{ if \(!e\) return; if \(e\.key === BK_KEY\) \{ bkLoad\(\); renderBookings\(\); \} else if \(e\.key === RND_KEY\) \{ rndLoad\(\); renderRand\(\); updateMultiHint\(\); \} \}\)/.test(html) && /if \(!codesLost\.rnd\) rndLoad\(\);/.test(html)); }
+  if (!/function afOwnSide|function bzOwnSide/.test(html)) ok("a line read from SportyBet itself is marked so", /\bsure: (sure|check\.sr === true|fresh\.own === true|!!data && data\.own === true)/.test(html));
+  ok("the switch to all picks stands only over picks", /ctx\.shown = groups\.length;/.test(html) && /anyPlay = ctx\.shown > 0 && scopeGames\(/.test(html));
+  ok("a random code without games shows no list", /\(lines \? ('|")<details/.test(html));
+  /* which rule picks the lock: a match without a day is left out of the test */
+  { const i = html.indexOf('<script id="lock-rank-v1">'), w = {}; let src = html.slice(html.indexOf("\n", i), html.indexOf("</scr" + "ipt>", i)); new Function("window", "globalThis", "self", src)(w, w, w); const L = Object.values(w).find((x) => x && typeof x.backtest === "function");
+    const rows = (n, at) => Array.from({ length: n }, (_, k) => ["a", "b"].map((m, j) => ({ match: String(at ? "d" + k : "u" + k), at: at ? 1.7e12 + k * 864e5 : NaN, market: m, league: "x", p: j ? .6 : .55, grade: "B", result: j ? "win" : "loss", eligible: true }))).flat();
+    ok("a match without a day changes nothing in the test of the lock", !!L && JSON.stringify(L.backtest(rows(30, 1))) === JSON.stringify(L.backtest(rows(30, 1).concat(rows(30, 0))))); }
+}
+/* the results: a date that is none empties nothing */
+if (/8e15 \? new Date\(/.test(html)) { const k = /\((Math\.abs\(Number\(t\) \|\| 0\) < 8e15 \? new Date\(Number\(t\) \|\| 0\)\.toISOString\(\)\.slice\(0, 10\) : "")\)/.exec(html)[1], day = new Function("t", "return " + k); same("a date that can not be is no date", [day(1e20), day(0), day(NaN), day(1.7e12)], ["", "1970-01-01", "1970-01-01", "2023-11-14"]); }
+else ok("the results name a day only through a check", there("app/phone.html"));
+/* the notifications */
+{ const src = take19(html, "tell(k, title, body)") + "\n" + take19(html, "pay(k)"), said = []; let may = false, now = 1e12;
+  const show = (kind, title) => { said.push(title); return Promise.resolve(may); }, api = new Function("show", "notify", "cfg", "P", "Date", "window", "var owed = {}; " + src + "; return { tell: tell, again: function () { Object.keys(owed).forEach(pay); }, left: function () { return Object.keys(owed).length; } };")(show, show, () => ({ settled: true }), "x", { now: () => now }, {});
+  api.tell("k", "WIN", "b"); await new Promise((r) => setTimeout(r, 5)); may = true; api.again(); await new Promise((r) => setTimeout(r, 5)); api.again(); await new Promise((r) => setTimeout(r, 5)); same("a settled pick that could not be told is told when it can be, once", [said.length, api.left()], [2, 0]);
+  may = false; api.tell("z", "LOSS", "b"); await new Promise((r) => setTimeout(r, 5)); now += 2 * 36e5; api.again(); same("but not hours later", [said.length, api.left()], [3, 0]); }
+ok("the notifications panel can be closed with a key and has a name", /data-x aria-label=\\"Close notifications\\"/.test(html) && /e\.key === "Escape"\) \{ e\.stopPropagation\(\); shut\(\); \}/.test(html) && /d\.setAttribute\("role", "dialog"\)/.test(html));
+ok("the refresh button works one at a time", /async function refreshToNewest\(btn\) \{\s*(?:\/\* LOCKED[^*]*\*\/\s*)*if \(btn\.disabled\) return;/.test(html));
+ok("every button that copies the page asks first", /ev\.target\.closest\("#trackerCopyDataBtn, \[/.test(html));
+if (there("shared/brain-watch.js")) ok("a status of the brain from the future is refused", /f\.at > Date\.now\(\) \+ 6e5/.test(file("shared/brain-watch.js")));
+/* the PIN question: read as far as it can matter */
+{ const f = there("worker/engine-lock.js") ? "worker/engine-lock.js" : "new-worker.js", src = file(f), shortText = new Function(take19(src, "shortText") + "; return shortText;")(); let given = 0; const long = new ReadableStream({ pull(c) { given++; c.enqueue(new TextEncoder().encode("x".repeat(100))); if (given > 1000) c.close(); } });
+  const t = await shortText({ body: long, text: async () => "" }, 200); ok("a long question at the lock is not read to its end", t.length === 200 && given < 10, given); same("a short one is whole", await shortText(new Request("https://x.example/", { method: "POST", body: '{"pin":"é"}' }), 200), '{"pin":"é"}');
+ }
+}
+{ const B = await import("../worker/backend.js"), S = await import("../worker/shards.js"), D = 864e5, now = 1.7e12;
+  const w = {}; same("a start a year away is not watched", [B.watchAdd(w, { events: [{ id: "a", t: now + 400 * D, h: "A", a: "B" }, { id: "b", t: now + D, h: "A", a: "B" }] }, now), Object.keys(w).join()], [1, "b"]);
+  same("a long stretch of days is read whole", S.dayKeys("picks", Date.UTC(2025, 0, 1), Date.UTC(2026, 11, 31)).length, 730);
+  ok("no note names a commit nobody can look up", !file("tools/locked-notes.json").includes("b210" + "35a"));
+  ok("a list where names belong is made anew", /\|\| Array\.isArray\(S\.run\.available\[dk\]\)\)/.test(html)); ok("no league chosen: how many are shown is still said", /" shown · 0 selected"/.test(html));
+  { const i = html.search(/function actualText\(p, A, B\)/), src = html.slice(i, html.indexOf("\n  function winPct", i)), f = new Function("TableView", src + "; return actualText;")({ score: (x) => x }); same("a result that is none is not called 0 games", [f({ actual: false, marketKey: "tg" }), f({ actual: " ", marketKey: "tg" }), f({ actual: 19, marketKey: "zz" }), f({ actual: 19, marketKey: "tg" })], ["", "", "Result : 19", "Total games : 19"]); } }
 console.log(good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

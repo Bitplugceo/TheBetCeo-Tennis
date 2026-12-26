@@ -197,7 +197,7 @@ async function picksRoute(request, url, env, json) {
   const cut = Date.now() - PICKS_KEEP_DAYS * DAY;
   const dropped = picks.filter((p) => REMOVED_MARKETS.has(p.marketKey)).length;
   const incoming = picks.filter((p) => Number(p.eventDate) >= cut && !REMOVED_MARKETS.has(p.marketKey)).map((p) => { const clean = dropPrices(JSON.parse(JSON.stringify(p))); if (Number(clean.createdAt) > Date.now() + 60e3) clean.createdAt = Date.now(); if (Number(clean.movedAt) > Date.now() + 60e3 && Number(clean.movedAt) < Number(clean.eventDate)) clean.movedAt = Date.now(); /* a phone whose clock is ahead */ delete clean.synced; delete clean.syncFail; return { sig: p.signature, p: clean }; });
-  await writeRows(env, PK.kind, incoming, PK.key, PK.time, (ex, r) => {
+  const take = (ex, r) => {
     if (!ex) { outcome.set(r.sig, "added"); return byHand({ sig: r.sig, status: "pending", actual: null, settled: 0, p: r.p, at: Date.now() }); }
     /* LOCKED NOTE #414: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (ex.del) { outcome.set(r.sig, "updated"); if (!(aliveAt(r.p) > ex.del) || (r.p.src === "shadow" || r.sig.startsWith("auto|")) && !(Number(r.p.back) > ex.del)) return undefined; return byHand({ sig: r.sig, status: "pending", actual: null, settled: 0, p: r.p, at: Date.now() }); }
@@ -211,9 +211,12 @@ async function picksRoute(request, url, env, json) {
     if (!sameBet(ex.p, r.p) && (ex.status !== "pending" || !(Date.now() < Number(ex.p.eventDate)))) { outcome.set(r.sig, "updated"); return handOnly(ex, r.p); }
     if (!sameBet(ex.p, r.p)) { ex.status = "pending"; ex.actual = null; ex.settled = 0; delete ex.score; ex.note = "re-run changed the bet"; }
     ex.p = r.p; ex.at = Date.now(); outcome.set(r.sig, "updated"); return byHand(ex);
-  });
-  const added = [...outcome.map.values()].filter((v) => v === "added").length;
-  return json({ ok: true, added, updated: outcome.map.size - added, dropped });
+  };
+  /* a copy that changed nothing here is counted as kept, not as updated */
+  /* LOCKED NOTE #901: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  await writeRows(env, PK.kind, incoming, PK.key, PK.time, (ex, r) => { const first = !outcome.map.has(r.sig), x = take(ex, r); if (first && x === undefined) outcome.map.set(r.sig, "kept"); return x; });
+  const count = (w) => [...outcome.map.values()].filter((v) => v === w).length;
+  return json({ ok: true, added: count("added"), updated: count("updated"), kept: count("kept"), dropped });
 }
 
 export const FAST_MAX_AGE = 6 * 3600e3, FAST_MAX_BYTES = 24000, FAST_MAX_ROWS = 400;
@@ -499,7 +502,7 @@ export async function rebuildDerived(env) {
   return { days: keys.length, matches: rows.length, cats: Object.keys(cats).length, players: Object.keys(ratings).length };
 }
 
-const SETTLE_EVERY = 10 * 60e3, RUN_MS = 5 * 60e3, HARVEST_PER_PASS = 15, HARVEST_RECHECK = 15 * 60e3, WATCH_KEEP = 2 * DAY;
+const SETTLE_EVERY = 10 * 60e3, RUN_MS = 5 * 60e3, HARVEST_PER_PASS = 15, HARVEST_RECHECK = 15 * 60e3, WATCH_KEEP = 2 * DAY, WATCH_AHEAD = 30 * DAY /* a start a year away is a slip of the source */;
 export function snapshotDue(snap, now, slot) {
   if (!snap || !snap.pageAt || snap.partial) return true;
   /* LOCKED NOTE #710: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -511,7 +514,8 @@ export function pickJob(meta, snap, now, slot) { return snapshotDue(snap, now, s
 
 export function watchAdd(watch, snap, now) {
   /* LOCKED NOTE #552: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  let added = 0; (snap && snap.events || []).forEach((c) => { if (!c || !c.id || !(c.t > now - WATCH_KEEP)) return; if (watch[c.id]) { const w = watch[c.id]; w.t = c.t; /* the match was moved: the new start counts */ if (c.h && c.a) Object.assign(w, { h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }); ["cat", "tn", "tid"].forEach((k) => { if (c[k]) w[k] = c[k]; }); /* names that were put right count too */ return; } watch[c.id] = { t: c.t, cat: c.cat, tn: c.tn, tid: c.tid, h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }; added++; });
+  /* LOCKED NOTE #902: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  let added = 0; (snap && snap.events || []).forEach((c) => { if (!c || !c.id || !(c.t > now - WATCH_KEEP) || c.t > now + WATCH_AHEAD) return; if (watch[c.id]) { const w = watch[c.id]; w.t = c.t; /* the match was moved: the new start counts */ if (c.h && c.a) Object.assign(w, { h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }); ["cat", "tn", "tid"].forEach((k) => { if (c[k]) w[k] = c[k]; }); /* names that were put right count too */ return; } watch[c.id] = { t: c.t, cat: c.cat, tn: c.tn, tid: c.tid, h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }; added++; });
   return added;
 }
 /* since when a match waits for its question: an hour after its start, or since it was due again */
@@ -526,7 +530,7 @@ export function harvestTournament(w, id, row) {
 }
 async function harvest(env, snap, now) {
   const wj = await getJson(env, "watch.json", { m: {} }); const watch = (wj.value && wj.value.m) || {};
-  Object.keys(watch).forEach((id) => { if (!(watch[id].t > now - WATCH_KEEP)) delete watch[id]; });
+  Object.keys(watch).forEach((id) => { if (!(watch[id].t > now - WATCH_KEEP) || watch[id].t > now + WATCH_AHEAD) delete watch[id]; });
   const added = watchAdd(watch, snap, now), tours = []; let asked = 0, done = 0;
   for (const [id, w] of watchDue(watch, now, HARVEST_PER_PASS)) {
     asked++; w.c = now;
