@@ -220,10 +220,9 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const legNeg = g({ best: { marketKey: "sh", side: "A", pick: "Fernandez -1.5", line: -1.5, book: { eventId: "sr:match:77651972", marketId: "188", specifier: "hcp=-1.5", outcomeId: "1714" } } });
     const legStarted = g({ best: { marketKey: "tg", side: "OVER", pick: "X", line: 20.5, book: { eventId: "sr:match:404", marketId: "189", specifier: "total=20.5", outcomeId: "12" } } });
     const before = window.__snapCallsSeen || 0;
-    const pf = T.preflightLegs([legOk, legMoved, legGone, legNeg, legStarted]); const skipped = pf.skipped.slice();
-    /* the four legs are of one match, and a match is booked once: each is a slip of its own here */
-    const once = []; const both = (await T.validateLegs([pf.candidates[0], pf.candidates[2]], once)).length + "|" + once.length;
-    const acc = []; for (const c of pf.candidates) acc.push(...await T.validateLegs([c], skipped));
+    /* the legs are of one match, and a match is booked once: each is a slip of its own here */
+    const once = T.preflightLegs([legOk, legGone]), both = once.candidates.length + "|" + once.skipped.length;
+    const skipped = [], acc = []; for (const l of [legOk, legMoved, legGone, legNeg, legStarted]) { const pf = T.preflightLegs([l]); skipped.push(...pf.skipped); acc.push(...await T.validateLegs(pf.candidates, skipped)); }
     const warn = (T.ctx.bookWarn || []).slice();
     const tokNow = window.__engineLock && window.__engineLock.token();
     const code = await T.postBook(acc);
