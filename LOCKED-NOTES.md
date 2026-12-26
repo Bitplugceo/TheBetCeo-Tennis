@@ -246,7 +246,7 @@ Where: `CLAUDE.md`
 
 **#49 The repository has a new name**  
 Before: The repository was renamed, and GitHub sends no visitor on from the old page address. The server's second way to the app still read the old address, so an app on the home screen under the old name could get no new version.  
-Now: The server reads the new address, and the old one only while the new one does not have the file. So an app that was put on the home screen under the old name still gets its new versions. Basketball and baseball kept their names and do not need this.  
+Now: The server reads the new address, and the old one only while the new one does not have the file. So an app that was put on the home screen under the old name still gets its new versions. Basketball and baseball kept their names and do not need this. (Since 26 Dec 2026 any trouble at the new address asks the old one, issue 2071.)  
 Where: `worker/tennis-worker.js`
 
 **#50 Cloudbet's line first, SportyBet asked less often**  
@@ -4341,7 +4341,7 @@ Where: `tools/room.mjs`
 
 **#868 Audit issue 1661: two people of one family in the check against a second source**  
 Before: A control tool takes "A. Smith" and "B. Smith" for one person.  
-Now: Their initials must agree. Only tennis has this part.  
+Now: Their initials must agree. Only tennis has this part. (Since 26 Dec 2026 the first given name must fit too, issue 2226.)  
 Where: `tools/season-check.mjs`
 
 **#869 Audit issue 1662: a time limit that is no time, and the time for the day lists**  
@@ -4543,3 +4543,198 @@ Where: `shared/brain-watch.js`
 Before: Reading more than 400 days of saved picks would stop silently; nobody asks for that much.  
 Now: It is read whole. Only tennis has this part.  
 Where: `worker/shards.js`
+
+**#909 Audit issue 1964: a kind of tournament with only two-set or only three-set matches**  
+Before: A category in which every match had the same number of sets gets no averages.  
+Now: It has its averages too. Only tennis has this part.  
+Where: `worker/results.js`
+
+**#910 Audit issue 1966: a final without the name of a player**  
+Before: Matches without a player name would be rated as one invented player.  
+Now: It rates nobody, and nobody plays against himself. Only tennis has this part.  
+Where: `worker/results.js`
+
+**#911 Audit issue 1968: the badge of the data quality**  
+Before: True: a broken first note hides a good one behind it. No pick of now carries such a broken note.  
+Now: A note that can not be read hides no good one behind it.  
+Where: `shared/data-quality.js`
+
+**#912 Audit issue 1969: a backup of the Edge Lab**  
+Before: True: a backup row without a name is let in. Our own backup never makes such a row.  
+Now: A row without a name stays out. The other engines have no such file.  
+Where: `shared/edge-lab.js`
+
+**#913 Audit issue 2071: the new version of the app when GitHub is in trouble**  
+Before: The old address is asked only when the new one says "not there", not when GitHub has a hiccup; the app keeps its saved copy then.  
+Now: Any trouble at the new address asks the old one, not only a missing file. Basketball, baseball and football never had another address.  
+Where: `worker/tennis-worker.js`
+
+**#914 Audit issue 2086: a result typed in on a phone whose clock is ahead**  
+Before: A phone with a wrong clock can save a result with a date in the future; it is then sent at every sync.  
+Now: It gets the time of the server, so it is sent once and not at every sync. Basketball and ice hockey send the whole list; football has no typed results.  
+Where: `worker/backend.js`
+
+**#915 Audit issue 2088: the distance the learner works with**  
+Before: The edge is rounded before it is compared; it matters only at the fifth digit.  
+Now: It is kept as it is and not rounded. The learner of American football and baseball never rounded it.  
+Where: `worker/edge-learn.js`
+
+**#916 Audit issue 2090: a pause of a league without a date**  
+Before: A pause without a date would count the old plays; the date is always written.  
+Now: It begins now: old plays never end it. The other engines keep it in another way.  
+Where: `worker/league-trust.js`
+
+**#917 Audit issue 2092: a time of the last read that is still to come**  
+Before: A time stamp in the future stops one reading of the line recorder.  
+Now: It is no read, so the lines are asked for again. Basketball keeps no such list.  
+Where: `worker/lines.js`
+
+**#918 Audit issue 2094: a very long name in a notification**  
+Before: A notification with very long names could be too long to send.  
+Now: It is cut, so the message can be sent. Basketball and ice hockey cut it already.  
+Where: `worker/push.js`
+
+**#919 Audit issue 2095: a retired match whose number of sets stands under the other name**  
+Before: A retired match reads the number of sets from one field only; the app always fills that one.  
+Now: It is read too. Only tennis has this part.  
+Where: `worker/results.js`
+
+**#920 Audit issue 2098: a login message while booking**  
+Before: "Invalid token" is read as a wrong selection. Booking asks for no login today.  
+Now: It is called that, and not a wrong selection. Football books nothing.  
+Where: `worker/sporty.js`
+
+**#921 Audit issue 2101: the names of the grounds**  
+Before: True, I ran it: six rare names of grounds are not known here. Sportradar writes the ground as "Hardcourt", "Clay" or "Grass", and those are known.  
+Now: The rating knows the same ones as the page. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#922 Audit issue 2102: a match tiebreak written 1:0**  
+Before: True, I ran it: a match tiebreak written as 1-0 counts one game more than one written as 10-8. One game in the tiredness count changes nothing you can see.  
+Now: It is not counted as a game. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#923 Audit issue 2103: a stored match with a broken set**  
+Before: True: one broken set stops the reading of the whole pool. The source rows are checked before they get here.  
+Now: It is left out and stops nothing. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#924 Audit issue 2104: the order in which the matches come in**  
+Before: True only when the rows are not sorted. They are always sorted before they get here.  
+Now: It changes nothing in the ratings. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#925 Audit issue 2116: one day of recorded lines that can not be read**  
+Before: True: one broken stored piece stops this counting tool. It is a tool that is started by hand and it decides nothing.  
+Now: The count goes on without it. Only tennis has this part.  
+Where: `tools/kinds-job.mjs`
+
+**#926 Audit issue 2117: matches where men or women is not known**  
+Before: True: matches where men or women is not known are counted as men in one table of the backtest report. No pick uses it.  
+Now: They have a row of their own and are not called men. Only tennis has this part.  
+Where: `tools/backtest-core.mjs`
+
+**#927 Audit issue 2118: the plus and minus of one single game**  
+Before: True, I ran it: with only one match the report shows "±0.0", as if it were certain. Only the text of the report.  
+Now: There is none: one game says nothing about how sure a number is. Football has no such sum.  
+Where: `tools/money-core.mjs`
+
+**#928 Audit issue 2119: a broken row among the recorded prices**  
+Before: True, I ran it: one broken price row stops the daily report. Our recorder does not write such rows.  
+Now: It is passed over. Football has no such sum.  
+Where: `tools/money-core.mjs`
+
+**#929 Audit issue 2121: a stored result with a broken set**  
+Before: True, I ran it: one broken set in a stored result stops the daily report. Our settler does not write such sets.  
+Now: It is no result, and the daily report goes on. Only tennis has this part.  
+Where: `tools/own-core.mjs`
+
+**#930 Audit issue 2122: an empty list of sets**  
+Before: True: an empty list of sets overwrites a good one. Our source rows either have the sets or are not stored.  
+Now: It takes no good one away. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#931 Audit issue 2123: a match of a player against himself**  
+Before: True: a match of a player against himself would be counted. Sportradar does not list one.  
+Now: It is not taken. Only tennis has this part.  
+Where: `tools/pool-fit.mjs`
+
+**#932 Audit issue 2124: a market that stands twice in one saved prediction**  
+Before: True, but the same market never stands twice in one saved prediction.  
+Now: It is one bet. Only tennis has this part.  
+Where: `tools/own-core.mjs`
+
+**#933 Audit issue 2126: a source that says no again and again**  
+Before: True: the counter of refusals never goes back, so after five refusals in one run the tool stops asking, even when good answers came between them.  
+Now: It is left alone after five times in a row, or 25 in one run. Basketball and baseball read their past games in another way.  
+Where: `tools/season-store.mjs`
+
+**#934 Audit issue 2127: a thread that ends without an answer**  
+Before: True: if a helper dies without a word the tool waits for ever. GitHub ends it after its own time limit, so it costs minutes, not results.  
+Now: The run ends with an error and does not wait for ever. The other engines watch their threads already.  
+Where: `tools/ratings-duel.mjs`
+
+**#935 Audit issue 2128: a list of requests that is cut off**  
+Before: True: the usage report would miss rows above 1,000. With our engines there are about 100.  
+Now: It is no answer: the sum would be too small. Basketball and football have no such tool.  
+Where: `tools/room.mjs`
+
+**#936 Audit issue 2129: an odd number for the most to read**  
+Before: True for odd values typed by hand. The planned runs use none of them.  
+Now: It ends the run before a question and does not mean "all". The other engines do not take that number there.  
+Where: `tools/season-fill.mjs`
+
+**#937 Audit issue 2130: an empty file in the storage**  
+Before: True: an empty stored file stops the reader. The engine never writes an empty file.  
+Now: It holds nothing and stops no reader, and nothing is never saved.  
+Where: `tools/r2-store.mjs`
+
+**#938 Audit issue 2133: a locked note without a title or a file**  
+Before: True, I ran it: a note without a title prints "undefined". The check before it already refuses such a note.  
+Now: No word "undefined" is printed.  
+Where: `tools/locked-notes.mjs`
+
+**#939 Audit issue 2226: two people of one family with a first name in common**  
+Before: True, I ran it: "Zverev, Alexander" and "Mischa Alexander Zverev" count as the same person, and so do Francisco and Juan Francisco Cerundolo. It only touches the check report (tools/season-check.mjs), no prediction.  
+Now: The first given name must fit too. Only tennis has this part.  
+Where: `tools/season-check.mjs`
+
+**#940 Audit issue 2254: the first 70% and the last 30% of the days**  
+Before: True. The 70/30 split takes its days from the PLAY bets only. Without PLAY bets the two lines say "none", although the ratings have bets.  
+Now: The days come from every finished bet, not only from those that were played. Only tennis has this part.  
+Where: `tools/own-job.mjs`
+
+**#941 Audit issue 2255: a saved market that nobody knows, or a chance that is none**  
+Before: True, I ran it: a saved row with a market the engine does not know stops the whole job ("undefined is not iterable"). A chance above 1 also passes. The app writes no such rows today.  
+Now: It is left out and stops nothing. Only tennis has this part.  
+Where: `tools/own-job.mjs`
+
+**#942 Audit issue 2256: the two files of the daily report**  
+Before: True, but harmless: the two files are written one after another, both are made new in the next run, and nothing reads them as a pair.  
+Now: The one the app reads is written last. The other engines write one file.  
+Where: `tools/own-job.mjs`
+
+**#943 Audit issue 2262: a few matches that fall apart by chance**  
+Before: True in theory. I ran it: with 210 rows that separate perfectly the slope becomes 408. With 400 honest made-up samples the biggest slope was 2.9. Such a fit would also have to pass the test on held-out matches.  
+Now: They never make a certainty of 51%: the correction stays within its limits. Basketball and ice hockey hold it in another way; the others have no such correction.  
+Where: `engine/tn-app-v2.js`
+
+**#944 Audit issue 2266: a stored list of quick predictions of a wrong shape**  
+Before: True: the list is taken as it is stored. The engine itself always writes a good one, so it needs a broken file first.  
+Now: It counts as empty. Only tennis has this part.  
+Where: `worker/backend.js`
+
+**#945 Audit issue 2267: a saved prediction without a time**  
+Before: True, I ran it: a background row without a time wins the choice of the newest formula and keeps it. The background job always writes a time, so it needs a broken row first.  
+Now: It never names the formula of today. Only tennis has this part.  
+Where: `worker/backend.js`
+
+**#946 Audit issue 2269: an empty entry in the list of watched matches**  
+Before: True: one empty entry in watch.json would stop the fetching of final scores in every pass. The engine never writes one, so it needs a broken file first; but then it would not heal by itself.  
+Now: It is taken out, and the others are read. Only tennis has this part.  
+Where: `worker/backend.js`
+
+**#947 Audit issue 2270: the state of the five-minute job in a wrong shape**  
+Before: True in theory: meta.json of a wrong shape stops the five-minute job. The engine always writes a good one.  
+Now: It counts as empty and is written new. Only tennis has this part.  
+Where: `worker/backend.js`

@@ -26,7 +26,8 @@ export function edgeRowsOfRecord(rec, grade) {
     const own = num(q.d), byEdge = q.xb === 0 && Number.isFinite(own) && own < me - 1e-9;
     if (!played && diff >= me - 1e-9 && !byEdge) return;
     const g = grade(q, rec); if (g !== "win" && g !== "loss") return;
-    out.push({ lg: String(rec.league), mk: String(q.k), t: Number(rec.start), id: String(rec.eventId || ""), diff: round4(diff), play: played, win: g === "win" });
+    /* LOCKED NOTE #915: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    out.push({ lg: String(rec.league), mk: String(q.k), t: Number(rec.start), id: String(rec.eventId || ""), diff, play: played, win: g === "win" });
   });
   return out;
 }

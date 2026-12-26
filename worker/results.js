@@ -133,7 +133,8 @@ export function settleRetiredRow(p, row, opt) {
     const done = !!s && ((w === 6 && l <= 4) || (w === 7 && (l === 5 || l === 6)));
     a = s ? s[0] + s[1] : NaN; decided = Number.isFinite(a) && (done || a > line);
   } else if (p.marketKey === "tg" || p.marketKey === "pa" || p.marketKey === "pb") {
-    const dec = Number(p.bo) || 3, mtbPossible = !!(opt && typeof opt.mtbPossible === "function" && opt.mtbPossible(p));
+    /* LOCKED NOTE #919: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const dec = Number(p.bo || p.bestOf) || 3, mtbPossible = !!(opt && typeof opt.mtbPossible === "function" && opt.mtbPossible(p));
     /* LOCKED NOTE #323: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const g = S.filter((x, i) => !(mtbPossible && dec === 3 && i === 2)); /* only the third set of a best of three can be a match tiebreak */
     const gA = g.reduce((t, x) => t + x[0], 0), gB = g.reduce((t, x) => t + x[1], 0);
@@ -186,10 +187,11 @@ export function catStats(rows, minN) {
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   const out = {};
   by.forEach((o, cat) => {
-    if (o.n < (minN || 1) || !o.two.length || !o.deciders) return;
+    /* LOCKED NOTE #909: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (o.n < (minN || 1)) return;
     const p3 = o.deciders / o.n;
-    const t3 = o.three.length ? mean(o.three) : mean(o.firstTwo) + mean(o.setGames);
-    out[cat] = { n: o.n, avgTotal: +((1 - p3) * mean(o.two) + p3 * t3).toFixed(3), p3: +p3.toFixed(4), mtb: +(o.mtbDeciders / o.deciders).toFixed(4), src: "worker finals" };
+    const t3 = !o.deciders ? 0 : o.three.length ? mean(o.three) : mean(o.firstTwo) + mean(o.setGames); /* a kind of tournament with only two-set or only three-set matches has its numbers too */
+    out[cat] = { n: o.n, avgTotal: +((1 - p3) * (o.two.length ? mean(o.two) : 0) + p3 * t3).toFixed(3), p3: +p3.toFixed(4), mtb: +(o.deciders ? o.mtbDeciders / o.deciders : 0).toFixed(4), src: "worker finals" };
   });
   return out;
 }
@@ -198,7 +200,8 @@ export function fitRatings(rows, opt) {
   const lambda = (opt && opt.lambda) || 3, iters = (opt && opt.iters) || 40;
   const pools = new Map();
   rows.forEach((row) => {
-    if (isDoubles(row.h, row.a) || isSimulated(row.cat)) return; const f = finalOf(row); if (!f) return;
+    /* LOCKED NOTE #910: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (isDoubles(row.h, row.a) || isSimulated(row.cat)) return; const f = finalOf(row); if (!f) return; if (!nameKey(row.h) || !nameKey(row.a) || nameKey(row.h) === nameKey(row.a)) return; /* two players, each with a name */
     const g = genderOf(row.cat, row.tn) || "x"; const P = pools.get(g) || { m: [], idx: new Map(), names: [] }; pools.set(g, P);
     const id = (nm) => { const k = nameKey(nm); if (!P.idx.has(k)) { P.idx.set(k, P.names.length); P.names.push(nm); } return P.idx.get(k); };
     P.m.push([id(row.h), id(row.a), Math.log((f.gA + 0.5) / (f.gB + 0.5))]);

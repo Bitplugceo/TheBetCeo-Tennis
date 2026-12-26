@@ -779,7 +779,12 @@ function tnV2FitPlatt(rows) {
     const det = haa * hbb - hab * hab; if (!(det > 1e-12)) break;
     const da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det; a += da; b += db; if (Math.abs(da) + Math.abs(db) < 1e-9) break;
   }
-  return Number.isFinite(a) && Number.isFinite(b) ? { a, b } : null;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const B = Math.min(3, Math.max(0, b)); if (B === b && Math.abs(a) <= 3) return { a, b };
+  /* LOCKED NOTE #943: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  /* a few matches that fall apart by chance would make 51% a certainty: the slope stays between 0 and 3, the shift within 3 */
+  a = 0; for (let it = 0; it < 100; it++) { let g = 0, h = 1e-6; rows.forEach(([x, y]) => { const p = TNEngine.util.sigm(a + B * x); g += y - p; h += p * (1 - p); }); const d = Math.max(-1, Math.min(1, g / h)); a = Math.max(-3, Math.min(3, a + d)); if (Math.abs(d) < 1e-9) break; }
+  return { a, b: B };
 }
 function tnV2Calibration(useKey) {
   const key = useKey || TN_V2_FIRST, by = {}, report = {}, use = {};
@@ -943,7 +948,7 @@ function tnPastRows() {
   out.push(["Player ratings", F ? `${Object.keys(F.p).length.toLocaleString()} players, made ${fmtDT(F.at)}` : "not read yet from the server" + (tnForm.state.error ? " (" + tnForm.state.error + ")" : "")]); if (!F) return out;
   if (P) { out.push(["Past matches played again", `${P.games.toLocaleString()} matches, ${date(P.from)} to ${date(P.to)}; the numbers below are for the matches since ${date(P.since)}`], ["Other settings that did better", P.near ? P.near + " (being looked at)" : "none"]); TN_V2_MARKETS.forEach((m) => { const x = P.markets[m.k]; if (x) out.push([TN_V2_LABEL[m.k], `misses by ${x[1].toFixed(2)} (the last ten matches alone: ${x[2].toFixed(2)}); ${x[3].toLocaleString()} calls of 58% or more were called ${per(x[4])} and won ${per(x[5])}`]); }); }
   else out.push(["Past matches", "they are being played again with this version"]);
-  if (O) out.push(["Own matches at the bookmaker's main line, played", tl(O.play)], ["Played and not played together", tl(O.all) + (O.games < 300 ? `. Too few matches to believe it yet (${O.games} of 300)` : "")], ["Profit at the prices really offered", (function (m) { return m && m.n ? "100 on each of " + m.n + " played picks with a recorded price (average " + Number(m.odds).toFixed(2) + ") brought back " + Number(m.back).toFixed(1) + " ±" + Number(m.se).toFixed(1) + (m.games < 300 ? ". Too few games to believe it yet (" + m.games + " of 300)." : ".") : "no played pick with a recorded price yet"; })(O.money)]);
+  if (O) out.push(["Own matches at the bookmaker's main line, played", tl(O.play)], ["Played and not played together", tl(O.all) + (O.games < 300 ? `. Too few matches to believe it yet (${O.games} of 300)` : "")], ["Profit at the prices really offered", (function (m) { return m && m.n ? "100 on each of " + m.n + " played picks with a recorded price (average " + Number(m.odds).toFixed(2) + ") brought back " + Number(m.back).toFixed(1) + (m.se > 0 ? " ±" + Number(m.se).toFixed(1) : "") + (m.games < 300 ? ". Too few games to believe it yet (" + m.games + " of 300)." : ".") : "no played pick with a recorded price yet"; })(O.money)]);
   const R = F.real; if (R) { const w = (x) => ["Normal", "Hard"].map((n) => n + ": " + tl(x && x[n])).join("; "); out.push(["Every match with recorded lines, worked out again", `${R.games.toLocaleString()} matches in ${R.days} days` + (R.games < 300 ? `. Too few to believe it yet (${R.games} of 300)` : "")]); if (R.first) out.push(["At the bookmaker's first line", w(R.first)]); if (R.last) out.push(["At the bookmaker's last line", w(R.last)]); }
   if (H) out.push(["Honest win chance", H.state === "LIVE" ? `LIVE since ${date(H.live)}: the shown chances and grades are the honest ones` : `TESTING itself: ${(H.needs || []).join("; ")}. It goes live by itself when it passes; until then the shown chance is the model's own`]);
   return out;

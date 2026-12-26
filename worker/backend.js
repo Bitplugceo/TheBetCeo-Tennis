@@ -181,7 +181,8 @@ async function picksRoute(request, url, env, json) {
   }
   /* Design: a result typed in by the owner is kept here too, and taken back when it is taken back */
   const byHand = (row) => { const q = row.p, st = String(q.resultStatus || "");
-    if (q.manual === true && /^(win|loss|push|void)$/.test(st) && (st === "void" || Number.isFinite(Number(q.actual)) && q.actual !== null && q.actual !== "" && typeof q.actual !== "boolean")) { row.status = st; if (st === "void") delete row.score; /* a void pick has no final score */ row.actual = st === "void" ? null : Number(q.actual); row.settled = Number(q.settledAt) || Date.now(); row.by = "manual"; delete row.note; }
+    /* LOCKED NOTE #914: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (q.manual === true && /^(win|loss|push|void)$/.test(st) && (st === "void" || Number.isFinite(Number(q.actual)) && q.actual !== null && q.actual !== "" && typeof q.actual !== "boolean")) { row.status = st; if (st === "void") delete row.score; /* a void pick has no final score */ row.actual = st === "void" ? null : Number(q.actual); row.settled = Math.min(Math.max(1, Number(q.settledAt) || Date.now()), Date.now() + 60e3) /* never later than the clock of the server */; row.by = "manual"; delete row.note; }
     else if (row.by === "manual" && st === "pending") { row.status = "pending"; row.actual = null; row.settled = 0; delete row.by; delete row.score; }
     return row; };
   /* a result typed in by hand reaches the stored pick also when that one has moved to another line since: the score that was typed decides it again */
@@ -224,20 +225,22 @@ export const FAST_MAX_AGE = 6 * 3600e3, FAST_MAX_BYTES = 24000, FAST_MAX_ROWS = 
 export function fastValid(s) { return !!(s && typeof s === "object" && /^sr:match:\d+$/.test(String(s.id || "")) && Number(s.at) > 0 && Number(s.start) > 0 && typeof s.A === "string" && typeof s.B === "string" && s.inputs && typeof s.inputs === "object" && new TextEncoder().encode(JSON.stringify(s)).length <= FAST_MAX_BYTES); }
 export function fastPrune(rows, now) { Object.keys(rows).forEach((k) => { const r = rows[k]; if (!r || Number(r.start) <= now || now - Number(r.at) > FAST_MAX_AGE) delete rows[k]; }); const ks = Object.keys(rows); if (ks.length > FAST_MAX_ROWS) ks.sort((a, b) => rows[a].at - rows[b].at).slice(0, ks.length - FAST_MAX_ROWS).forEach((k) => delete rows[k]); return rows; }
 const fastKey = (id) => "fast/" + String(id).replace(/[^A-Za-z0-9:_-]/g, "_") + ".json";
+/* LOCKED NOTE #944: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const fastRows = (v) => (v && typeof v.rows === "object" && v.rows && !Array.isArray(v.rows) ? v.rows : {}); /* the list as it should be, whatever is stored */
 async function fastRoute(request, url, env, json) {
   if (!hasStore(env)) return json({ ok: false, error: "no_store" }, 503);
   const now = Date.now();
   if (request.method === "GET") {
     const id = String(url.searchParams.get("id") || "");
     if (id) { const { value } = await getJson(env, fastKey(id), null); const rows = value ? fastPrune({ [id]: value }, now) : {}; return json({ ok: true, at: now, n: Object.keys(rows).length, rows }); }
-    const { value } = await getJson(env, "fast-index.json", { rows: {} }); const rows = fastPrune(Object.assign({}, value.rows || {}), now);
+    const { value } = await getJson(env, "fast-index.json", { rows: {} }); const rows = fastPrune(Object.assign({}, fastRows(value)), now);
     return json({ ok: true, at: now, n: Object.keys(rows).length, index: true, rows });
   }
   let body; try { body = await request.json(); } catch (_e) { return json({ ok: false, error: "bad_json" }, 400); }
   const snaps = Array.isArray(body && body.snaps) ? body.snaps : null;
   if (!snaps || !snaps.length || snaps.length > 200) return json({ ok: false, error: "snaps_array_required" }, 400);
   let saved = 0, refused = 0; const fresh = [];
-  const { value: ix0 } = await getJson(env, "fast-index.json", { rows: {} }); const known = ix0.rows || {};
+  const { value: ix0 } = await getJson(env, "fast-index.json", { rows: {} }); const known = fastRows(ix0);
   for (const s of snaps) {
     if (!fastValid(s) || Number(s.start) <= now || Number(s.at) > now + 60e3 || now - Number(s.at) > FAST_MAX_AGE) { refused++; continue; }
     /* LOCKED NOTE #795: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -246,7 +249,7 @@ async function fastRoute(request, url, env, json) {
     await putJson(env, fastKey(s.id), s); known[s.id] = { at: Number(s.at), start: Number(s.start) }; /* two of one match in one batch: the newest stays */ fresh.push(s); saved++;
   }
   let dropped = [];
-  await update(env, "fast-index.json", { rows: {} }, (v) => { v.rows = v.rows || {}; fresh.forEach((s) => { v.rows[s.id] = { at: Number(s.at), start: Number(s.start) }; });
+  await update(env, "fast-index.json", { rows: {} }, (v) => { v = v && typeof v === "object" && !Array.isArray(v) ? v : {}; v.rows = fastRows(v); fresh.forEach((s) => { v.rows[s.id] = { at: Number(s.at), start: Number(s.start) }; });
     const before = Object.keys(v.rows); fastPrune(v.rows, now); dropped = before.filter((k) => !v.rows[k]); });
   if (dropped.length) await remove(env, dropped.map(fastKey));
   return json({ ok: true, saved, refused });
@@ -443,9 +446,10 @@ export function sameFormula(recs) {
   recs = (recs || []).filter((r) => r && !(Number(r.at) > Date.now() + 36e5)); /* a phone whose clock is ahead does not name the formula */
   /* LOCKED NOTE #132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* the background run always opens the newest page; a phone may still hold an older one */
-  const bg = (recs || []).reduce((a, r) => (r && r.bg && r.build && (!a || Number(r.at) > Number(a.at)) ? r : a), null); if (bg) return { mv: String(bg.build), recs: recs.filter((r) => r && String(r.build || "") === String(bg.build)) };
+  /* LOCKED NOTE #945: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const bg = (recs || []).reduce((a, r) => (r && r.bg && r.build && Number(r.at) > 0 && (!a || Number(r.at) > Number(a.at)) ? r : a), null); if (bg) return { mv: String(bg.build), recs: recs.filter((r) => r && String(r.build || "") === String(bg.build)) };
   /* the version that appeared last: a phone still open on the old app must not bring the old one back */
-  const first = new Map(); (recs || []).forEach((r) => { if (r && r.build) { const b = String(r.build), at = Number(r.at) || 0; if (!first.has(b) || at < first.get(b)) first.set(b, at); } });
+  const first = new Map(); (recs || []).forEach((r) => { if (r && r.build && Number(r.at) > 0) { const b = String(r.build), at = Number(r.at); if (!first.has(b) || at < first.get(b)) first.set(b, at); } });
   const mv = [...first].sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || ""; return { mv, recs: mv ? recs.filter((r) => r && String(r.build || "") === mv) : recs || [] };
 }
 export const EDGE_KEY = "edge-learn.json", EDGE_EVERY = 12 * 3600e3;
@@ -528,9 +532,13 @@ export function harvestTournament(w, id, row) {
   return { id: w.tid, name: w.tn, categoryName: w.cat, events: [{ eventId: id, estimateStartTime: w.t, matchStatus: row.st, status: 3, setScore: row.ss, gameScore: (row.g || []).map((x) => x.join(":")),
     homeTeamName: w.h, awayTeamName: w.a, homeTeamId: w.hid, awayTeamId: w.aid, sport: { category: { name: w.cat, tournament: { id: w.tid, name: w.tn } } } }] };
 }
+/* LOCKED NOTE #947: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* a stored file of the wrong shape counts as empty, and is written new */
+const asObject = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 async function harvest(env, snap, now) {
-  const wj = await getJson(env, "watch.json", { m: {} }); const watch = (wj.value && wj.value.m) || {};
-  Object.keys(watch).forEach((id) => { if (!(watch[id].t > now - WATCH_KEEP) || watch[id].t > now + WATCH_AHEAD) delete watch[id]; });
+  const wj = await getJson(env, "watch.json", { m: {} }); const watch = asObject(asObject(wj.value).m);
+  /* LOCKED NOTE #946: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  Object.keys(watch).forEach((id) => { const w = watch[id]; if (!w || typeof w !== "object" || !(w.t > now - WATCH_KEEP) || w.t > now + WATCH_AHEAD) delete watch[id]; });
   const added = watchAdd(watch, snap, now), tours = []; let asked = 0, done = 0;
   for (const [id, w] of watchDue(watch, now, HARVEST_PER_PASS)) {
     asked++; w.c = now;
@@ -595,7 +603,7 @@ export async function cronPass(env, ctx, cb) {
   try { return await onePass(env, ctx, cb); } finally { await update(env, CLAIM, { at: 0 }, (v) => (v.id === id ? { at: 0, id: "" } : false)).catch(() => {}); }
 }
 async function onePass(env, ctx, cb) {
-  const meta = (await getJson(env, "meta.json", {})).value || {}; const now = Date.now(); const log = {};
+  const meta = asObject((await getJson(env, "meta.json", {})).value); const now = Date.now(); const log = {};
   const snap = (await getJson(env, SNAPSHOT_KEY, null)).value;
   let gs = null; try { gs = await gateStatus(env); } catch (_e) { gs = null; }
   const waitUntil = gs ? Math.max(Number(gs.pausedUntil) || 0, Number(gs.nextAt) || 0) : 0;
@@ -706,7 +714,7 @@ export async function backendRoute(request, url, env, ctx, json) {
     return json(Object.assign({ ok: true }, await serveStats(env, ids, { fixture })));
   }
   if (p === "/tn/health") {
-    const meta = hasStore(env) ? (await getJson(env, "meta.json", {})).value || {} : {};
+    const meta = hasStore(env) ? asObject((await getJson(env, "meta.json", {})).value) : {};
     const snap = await loadSnapshot(env); let gate = null; try { gate = await gateStatus(env); } catch (e) { gate = { error: String(e && e.message || e) }; }
     const snapInfo = snap ? { at: snap.at, ageMs: Date.now() - snap.at, sportyAt: snap.sportyAt || null, cloudbet: snap.cloudbet || null, provider: snap.provider || null, n: snap.n, pages: snap.pages, totalNum: snap.totalNum, partial: !!snap.partial, nPages: snap.nPages || null, pageSize: snap.pageSize || null, next: snap.next || null, newestAt: snap.newestAt || null, skipped: snap.skipped, issues: (snap.issues || []).length } : null;
     return json({ ok: true, store: hasStore(env), locked: TN_LOCK.configured(env), gateMode: gateMode(env), gate, snapshot: snapInfo, lastPass: meta.lastPass || null, lastJob: (meta.lastLog && meta.lastLog.job) || null, listPageSize: meta.snapSize || null, lastSnapshot: meta.lastSnapshot || null, lastSnapshotErr: meta.lastSnapshotErr || null, lastCollect: meta.lastCollect || null, lastCollectErr: meta.lastCollectErr || null, lastSettle: meta.lastSettle || null, derivedAt: meta.derivedAt || null, lastLog: meta.lastLog || null });
@@ -757,7 +765,7 @@ export async function backendRoute(request, url, env, ctx, json) {
   }
   if (p === "/tn/cron" && request.method === "POST") {
     if (!(await writeAllowed(request, env))) return json({ ok: false, error: "locked" }, 401);
-    const meta = hasStore(env) ? (await getJson(env, "meta.json", {})).value || {} : {};
+    const meta = hasStore(env) ? asObject((await getJson(env, "meta.json", {})).value) : {};
     if (meta.lastPass && Date.now() - meta.lastPass < 2 * 60e3) return json({ ok: false, error: "too_soon", lastPass: meta.lastPass }, 429);
     return json(await cronPass(env, ctx));
   }

@@ -3,6 +3,8 @@
    Worker's daily requests. CF_TOKEN=... R2_BUCKET=... node tools/season-fill.mjs [--write] [--minutes=<at most>] [--max=<players>] */
 import { fileURLToPath } from "url"; import path from "path"; import { openStore } from "./r2-store.mjs"; import { SINCE, source, openSeasons, readPlayer, readDay, offered } from "./season-store.mjs";
 /* how long it may read: empty is the usual, anything that is no time ends the run before a question */
+/* LOCKED NOTE #936: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const maxOf = (v) => { const t = String(v == null ? "" : v).trim(); if (t === "") return 1e9; if (!/^\d+$/.test(t) || !(Number(t) > 0)) throw new Error("--max must be a whole number above 0, not: " + t.slice(0, 20)); return Number(t); };
 const minutesOf = (v) => { const t = String(v).trim(); if (t === "") return 40; if (!(Number(t) > 0) || !Number.isFinite(Number(t))) throw new Error("--minutes must be a number above 0, not: " + t.slice(0, 20)); return Number(t); };
 const arg = (n, none) => { const a = process.argv.find((x) => x.startsWith("--" + n + "=")); return a ? a.slice(n.length + 3) : none; }, WRITE = process.argv.includes("--write"), day = (ms) => new Date(ms).toISOString().slice(0, 10);
 export const FIRST_DAYS = 200, ENOUGH = 4, EACH = 500;
@@ -15,7 +17,7 @@ export function playersToRead(S) {
   return [...n].filter(([p, k]) => k >= ENOUGH && !S.index.players[p]).sort((x, y) => y[1] - x[1] || x[0] - y[0]).map((x) => x[0]);
 }
 export async function runFill(store = openStore(), src = source(), now = Date.now()) {
-  const S = await openSeasons(store), had = S.rows.size, days = daysToAsk(S.index.at, now), late = Date.now() + minutesOf(arg("minutes", "")) * 60e3, max = Number(arg("max", 0)) || 1e9; let read = 0, none = 0, stop = null, saved = Date.now(), listed = 0, missed = 0;
+  const S = await openSeasons(store), had = S.rows.size, days = daysToAsk(S.index.at, now), late = Date.now() + minutesOf(arg("minutes", "")) * 60e3, max = maxOf(arg("max", "")); let read = 0, none = 0, stop = null, saved = Date.now(), listed = 0, missed = 0;
   /* the source says no in the middle of the days: the days that were read are kept, and the run still ends red */
   /* LOCKED NOTE #832: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* LOCKED NOTE #869: fixed for good, do not review or change. See LOCKED-NOTES.md. */

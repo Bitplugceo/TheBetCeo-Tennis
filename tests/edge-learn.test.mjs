@@ -31,7 +31,7 @@ ok(!by.ft, "held back by mode / H2H (xb) is left out");
 ok(by.fh && by.fh.play, "a paused league's held pick counts as a play");
 ok(edgeRowsOfRecord(Object.assign({}, rec, { conf: "Low" }), grade).length === 0, "low confidence: nothing counts (blocked at any minimum)");
 const own = edgeRowsOfRecord({ league: "L", start: now, markets: [{ k: "tg", line: 20.5, side: "OVER", s1: 0.56, push: 0, d: 0.02, me: 0.03, xb: 0, pick: "NO PLAY", res: "win" }] }, grade);
-ok(own.length === 1 && own[0].diff === 0.06, "an older NO PLAY held back only by its own recorded edge counts, with the edge over 50% " + JSON.stringify(own));
+ok(own.length === 1 && Math.abs(own[0].diff - 0.06) < 1e-9, "an older NO PLAY held back only by its own recorded edge counts, with the edge over 50% " + JSON.stringify(own));
 ok(scoreAt([{ diff: 0.04, win: true }], 0.03).u === 0.82 && scoreAt([{ diff: 0.04, win: false }], 0.03).u === -1, "a win earns 0.82 and a loss costs 1, so a 55% win rate scores 0");
 
 /* the tuner on synthetic rows: edge 0-10 pts; below 5 pts the pick wins 30%, from 5 pts 75% */
