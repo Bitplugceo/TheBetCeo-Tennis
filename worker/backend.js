@@ -387,7 +387,8 @@ const levelOf = (cat) => /^(atp|wta)$/i.test(cat) ? "main" : /challenger|125k/i.
 /* Design: A league that performs poorly is paused by itself and reopened by itself when its shadow picks win again. */
 export const TRUST_KEY = "league-trust.json", TRUST_EVERY = 3600e3;
 function finalFromResult(res) {
-  if (!res || !Array.isArray(res.sets) || !res.sets.length) return null;
+  /* LOCKED NOTE #1028: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (!res || res.void || !Array.isArray(res.sets) || !res.sets.length) return null; /* called off: never graded, also with sets */
   const sets = res.sets.map((x) => (Array.isArray(x) && x.length >= 2 ? [Number(x[0]), Number(x[1])] : [NaN, NaN])), n = sets.length, mtb = !!res.mtb;
   /* LOCKED NOTE #541: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (sets.some((x) => !x.every((y) => Number.isInteger(y) && y >= 0) || x[0] === x[1])) return null; /* one broken set never stops the learning */

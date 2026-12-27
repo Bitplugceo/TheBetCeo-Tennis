@@ -1,13 +1,15 @@
-/* SportyBet line mapping and the SportyBet gate, replayed on REAL SportyBet replies captured on 17 Dec 2026:
+/* LOCKED NOTE #1413 (LOCKED #1413): issue 644, LOCKED NOTE #1415 (LOCKED #1415): issue 708, LOCKED NOTE #1417 (LOCKED #1417): issue 1064, LOCKED NOTE #1418 (LOCKED #1418): issue 1065, LOCKED NOTE #1419 (LOCKED #1419): issue 1066, LOCKED NOTE #1420 (LOCKED #1420): issue 1067, LOCKED NOTE #1421 (LOCKED #1421): issue 1068, LOCKED NOTE #1422 (LOCKED #1422): issue 1069, LOCKED NOTE #1423 (LOCKED #1423): issue 1070, LOCKED NOTE #1424 (LOCKED #1424): issue 1072, LOCKED NOTE #1429 (LOCKED #1429): issue 1302, LOCKED NOTE #1431 (LOCKED #1431): issue 1468, LOCKED NOTE #1432 (LOCKED #1432): issue 1469, LOCKED NOTE #1443 (LOCKED #1443): issue 2225, LOCKED NOTE #1444 (LOCKED #1444): issue 2319, LOCKED NOTE #1445 (LOCKED #1445): issue 2431. Fixed for good, see LOCKED-NOTES.md. */
+/* SportyBet line mapping, replayed on REAL SportyBet replies captured on 17 Dec 2026:
      tests/fixtures/sb-event-77651972.json   event reply, 24 markets (Fernandez v Ambrogi, Challenger La Paz 2)
      tests/fixtures/sb-list-186-187-189.json pcUpcomingEvents list with marketId=186,187,189 (trimmed to 5 events)
    Run: node tests/sb-lines.test.mjs */
 import { readFileSync } from "node:fs";
 import * as L from "../worker/sb-lines.js";
-import { SbGate, sbJson, _resetLocalGate, DAILY_CAP, widenGap, narrowGap, GAP_MAX_MS, GAP_MS, BOOK_GAP_MS } from "../worker/gate.js";
 
 let pass = 0, fail = 0; const failures = [];
 const ok = (n, c, d) => { if (c) pass++; else { fail++; failures.push(n + (d ? " — " + d : "")); } };
+/* one early failure must not hide the rest: what stops the test is told beside what had failed until then */
+process.on("uncaughtException", (e) => { failures.forEach((x) => console.log("  FAIL " + x)); console.log("  FAIL the test stopped at: " + String(e && e.stack || e).split("\n").slice(0, 2).join(" ")); console.log(`sb-lines tests: ${pass} passed, ${fail + 1} failed`); process.exit(1); });
 const EV = JSON.parse(readFileSync(new URL("./fixtures/sb-event-77651972.json", import.meta.url)));
 const LIST = JSON.parse(readFileSync(new URL("./fixtures/sb-list-186-187-189.json", import.meta.url)));
 const e = EV.data || EV;
@@ -128,68 +130,32 @@ ok("pack/unpack keeps every alternative line", U.all.length === r.ev.all.length)
 const sh = L.sportyShape(P);
 ok("SportyBet shape for the fixture list", sh.eventId === "sr:match:77651972" && sh.homeTeamName === "Fernandez, Bruno" && sh.sport.category.tournament.name === "ATP Challenger La Paz 2, Bolivia Men Singles" && sh.status === 0);
 
-/* ---- the gate ---- */
-let calls = 0, mode = "ok"; const stamps = [];
-globalThis.fetch = async (u, o) => {
-  calls++; stamps.push(Date.now());
-  if (mode === "limited") return new Response(JSON.stringify({ bizCode: 19411, message: "Rate limit exceeded" }), { status: 200 });
-  if (mode === "blocked") return new Response("<html>Request blocked. The request could not be satisfied.</html>", { status: 403 });
-  if (o && o.method === "POST") return new Response(JSON.stringify({ bizCode: 10000, data: { shareCode: "ABC123", shareURL: "https://www.sportybet.com/?shareCode=ABC123" } }), { status: 200 });
-  return new Response(JSON.stringify({ bizCode: 10000, data: { totalNum: 0, tournaments: [] } }), { status: 200 });
-};
-globalThis.__TN_GATE_GAP_MS = 120;
-const G = new SbGate(null, {});
-await Promise.all([G.run({ path: "a" }), G.run({ path: "b" }), G.run({ path: "c" })]);
-ok("gate: three callers at once -> one at a time, gap respected", calls === 3 && stamps[1] - stamps[0] >= 115 && stamps[2] - stamps[1] >= 115, JSON.stringify(stamps.map((x) => x - stamps[0])));
-let g = await G.run({ path: "a", reuseMs: 60e3 }); const c1 = calls; g = await G.run({ path: "a", reuseMs: 60e3 });
-ok("gate: identical GET within reuse -> no new request", calls === c1 && g.reused === true);
-g = await G.run({ path: "a", reuseMs: 0 }); ok("gate: reuse 0 -> real request", calls === c1 + 1 && !g.reused);
-G.s.nextAt = Date.now() + 5000; g = await G.run({ path: "z", maxWaitMs: 1000 });
-ok("gate: caller that cannot wait gets busy, no request", g.gate === "busy" && calls === c1 + 1); G.s.nextAt = 0;
-mode = "limited"; g = await G.run({ path: "x" }); const c2 = calls;
-ok("gate: bizCode 19411 pauses the read lane for 10 min", g.gate === "limited" && G.s.pausedUntil - Date.now() > 9 * 60e3 && G.s.pausedUntil - Date.now() <= 10 * 60e3);
-g = await G.run({ path: "y" }); ok("gate: while paused no request is sent", g.gate === "paused" && calls === c2);
-G.s.pausedUntil = 0; g = await G.run({ path: "y" }); ok("gate: second rate limit doubles the pause (20 min)", g.gate === "limited" && G.s.pauseMs === 20 * 60e3);
-G.s.pausedUntil = 0; mode = "blocked"; g = await G.run({ path: "y" }); ok("gate: CloudFront 403 'Request blocked' also pauses (40 min)", g.gate === "limited" && G.s.pauseMs === 40 * 60e3);
-G.s.pausedUntil = 0; mode = "ok"; g = await G.run({ path: "y" }); ok("gate: a clean answer resets the backoff", g.gate === "ok" && G.s.pauseMs === 0);
-for (let i = 0; i < 6; i++) { G.s.pausedUntil = 0; G.s.pauseMs = G.s.pauseMs ? G.s.pauseMs * 2 : 10 * 60e3; }
-G.s.pauseMs = 3 * 3600e3; mode = "limited"; await G.run({ path: "q" }); ok("gate: pause never longer than 4 h", G.s.pauseMs === 4 * 3600e3);
-G.s.pausedUntil = 0; G.s.pauseMs = 0; mode = "ok";
-G.s.count = DAILY_CAP; const c3 = calls; g = await G.run({ path: "cap" }); ok("gate: daily ceiling never exceeded", g.gate === "cap" && calls === c3);
-G.s.day = "2000-01-01"; g = await G.run({ path: "cap" }); ok("gate: new day resets the count", g.gate === "ok" && G.s.count === 1);
-g = await G.run({ path: "orders/share", method: "POST", body: "{}", reuseMs: 60e3 }); const c4 = calls; await G.run({ path: "orders/share", method: "POST", body: "{}", reuseMs: 60e3 });
-ok("gate: a booking POST is never answered from memory", calls === c4 + 1);
-/* adaptive gap: a rate-limit answer widens the spacing, clean answers narrow it back slowly */
-ok("gap: first limit -> at least 3x the base (10 s -> 30 s)", widenGap(10e3, 10e3) === 30e3);
-ok("gap: later limits double (30 s -> 60 s)", widenGap(30e3, 10e3) === 60e3);
-ok("gap: never wider than 30 min", widenGap(20 * 60e3, 10e3) === GAP_MAX_MS && GAP_MAX_MS === 30 * 60e3);
-ok("read floor is 30 min, booking 10 s", GAP_MS === 30 * 60e3 && BOOK_GAP_MS === 10e3);
-ok("gap: clean answer narrows by 10% (60 s -> 54 s)", narrowGap(60e3, 10e3) === 54e3);
-ok("gap: never below the base", narrowGap(11e3, 10e3) === 10e3 && narrowGap(10e3, 10e3) === 10e3);
-{ const GA = new SbGate(null, {}); mode = "limited"; await GA.run({ path: "ga" });
-  ok("gate: after a limit the status reports the wider gap", GA.status().gapMs === 360 && GA.status().baseGapMs === 120, JSON.stringify(GA.status()));
-  GA.s.pausedUntil = 0; GA.s.nextAt = 0; mode = "ok"; await GA.run({ path: "gb" });
-  ok("gate: a clean answer narrows it (360 -> 324 ms)", GA.status().gapMs === 324, String(GA.status().gapMs));
-  /* lanes: a read pause never holds up a booking, and the other way round */
-  GA.s.pausedUntil = 0; GA.s.nextAt = 0; mode = "limited"; await GA.run({ path: "gc" }); const cb = calls;
-  mode = "ok"; let gb = await GA.run({ path: "orders/share", method: "POST", body: "{}", kind: "book" });
-  ok("gate: reads paused -> a booking still goes out", gb.gate === "ok" && calls === cb + 1, JSON.stringify(gb).slice(0, 120));
-  gb = await GA.run({ path: "gd" }); ok("gate: ... while reads stay paused", gb.gate === "paused" && calls === cb + 1);
-  GA.s.pausedUntil = 0; GA.s.nextAt = 0; mode = "limited"; GA.s.book.nextAt = 0; await GA.run({ path: "orders/share", method: "POST", body: "{}", kind: "book" });
-  mode = "ok"; const cc = calls; gb = await GA.run({ path: "ge" });
-  ok("gate: booking paused -> reads still go out", gb.gate === "ok" && calls === cc + 1 && GA.s.book.pausedUntil > Date.now());
-  const t0 = Date.now(); GA.s.nextAt = Date.now() + 5000; GA.s.book = { nextAt: 0, pausedUntil: 0, pauseMs: 0 };
-  const pr = GA.run({ path: "gf", maxWaitMs: 10000 }); gb = await GA.run({ path: "orders/share", method: "POST", body: "{}", kind: "book" });
-  ok("gate: a booking never waits behind a queued read", gb.gate === "ok" && Date.now() - t0 < 2000, String(Date.now() - t0)); await pr; }
-/* storage survives a restart (Durable Object storage) */
-const store = new Map(); const st = { storage: { get: async (k) => store.get(k), put: async (k, v) => { store.set(k, JSON.parse(JSON.stringify(v))); } } };
-const G1 = new SbGate(st, {}); mode = "limited"; await G1.run({ path: "p" });
-const G2 = new SbGate(st, {}); mode = "ok"; const c5 = calls; g = await G2.run({ path: "p2" });
-ok("gate: a pause survives a restart", g.gate === "paused" && calls === c5);
-/* sbJson: business errors are errors, never data */
-_resetLocalGate(); mode = "limited"; let j = await sbJson({}, "factsCenter/x");
-ok("sbJson: rate limit -> error, no body", !j.body && j.error === "gate_limited");
-_resetLocalGate(); mode = "ok"; j = await sbJson({}, "factsCenter/x"); ok("sbJson: ok -> body", j.body && j.body.bizCode === 10000);
-
-console.log(`sb-lines + gate tests: ${pass} passed, ${fail} failed`);
+/* weak tests of the list, part 11 */
+{ const j = JSON.stringify, at0 = 1797510025621, row = (x, ch) => [x[0], x[1], x[2], x[3], ...(["sh", "gh", "fh"].includes(x[0]) ? ["1714", 1, "1715", 1] : ["12", 1, "13", 1]), x[4] || 0, ch || null], want = [row(["sh", -1.5, "188", "hcp=-1.5"], at0), row(["sh", 1.5, "188", "hcp=1.5", 1], at0), row(["gh", 3.5, "187", "hcp=3.5", 1], at0), ...[18.5, 19.5, 20.5, 21.5, 22.5, 23.5, 24.5].map((x) => row(["tg", x, "189", "total=" + x, x === 22.5 ? 1 : 0])), row(["pa", 9.5, "190", "total=9.5", 1]), row(["pb", 12.5, "191", "total=12.5", 1]), row(["fh", 1.5, "203", "setnr=1|hcp=1.5", 1]), ...[6.5, 7.5, 8.5, 9.5, 10.5].map((x) => row(["ft", x, "204", "setnr=1|total=" + x, x === 9.5 ? 1 : 0]))];
+  ok("#644 #1065 #1066 every line of the match as it is stored: ten fields, each the right one, no price anywhere", j(P.L) === j(want), j(P.L.find((x, i) => j(x) !== j(want[i])))); ok("#1066 and nothing else is stored", j(Object.keys(P)) === j(["id", "t", "cat", "catId", "tid", "tn", "h", "a", "hid", "aid", "src", "nm", "L", "M"]) && j(P.M) === j({ sh: [1, "main"], gh: [2, "main"], tg: [7, "main"], pa: [10, "main"], pb: [11, "main"], fh: [12, "main"], ft: [16, "main"] }), j(P.M));
+  ok("#644 #1065 unpacked, each line is the one that was read", U.all.length === 18 && U.all.every((l, i) => { const a = r.ev.all[i]; return l.tnKey === a.tnKey && l.line === a.line && l.marketId === a.marketId && l.specifier === a.specifier && l.s1.outcomeId === a.s1.outcomeId && l.s2.outcomeId === a.s2.outcomeId && l.s1.open === !!a.s1.odds && l.s2.open === !!a.s2.odds && l.favourite === a.favourite && l.changedAt === a.changedAt && l.suspended === a.suspended && !("odds" in l.s1); }));
+  ok("#1072 the seven markets of the engine, each once", L.TN_KEYS.join() === "tg,gh,pa,pb,sh,ft,fh");
+  ok("#2431 the numbers of players, category and tournament stay with the match", j([U.hid, U.aid, U.catId, U.tid, U.h, U.a, U.cat, U.start, U.src]) === j(["sr:competitor:839036", "sr:competitor:652290", "sr:category:72", "sr:tournament:53528", "Fernandez, Bruno", "Ambrogi, Luciano Emanuel", "Challenger", 1797609600000, "BET_RADAR"]) && ["hid", "aid", "catId", "tid"].every((k) => U[k] === r.ev[k]), j(U));
+  ok("#708 the shape for the fixture list, field by field", j(sh) === j({ eventId: "sr:match:77651972", estimateStartTime: 1797609600000, status: 0, matchStatus: "Not start", homeTeamName: "Fernandez, Bruno", awayTeamName: "Ambrogi, Luciano Emanuel", homeTeamId: "sr:competitor:839036", awayTeamId: "sr:competitor:652290", sport: { id: "sr:sport:5", name: "Tennis", category: { id: "sr:category:72", name: "Challenger", tournament: { id: "sr:tournament:53528", name: "ATP Challenger La Paz 2, Bolivia Men Singles" } } } }), j(sh));
+  const posSh = r.ev.all.find((l) => l.tnKey === "sh" && l.line === 1.5); ok("#2319 set handicap: the first side is booked as 1714, the second as 1715, whatever the sign", [negSh, posSh].every((l) => l.s1.outcomeId === "1714" && l.s2.outcomeId === "1715") && negSh.specifier === "hcp=-1.5" && posSh.specifier === "hcp=1.5" && posSh.s1.odds === 1.96);
+  ok("#2225 a closed main line has no price and is not open, on either side", [m3.s1, m3.s2].every((s) => s.odds === null && s.active === false) && [sus].map(L.mapMarket).every((m) => !m.s1.active && !m.s2.active), j(m3));
+  /* a market whose words and number disagree stays out, and is told */
+  for (const [name, bad, id, spec] of [["handicap", gh, "187", "hcp=3.5"], ["total", tg, "189", "total=22.5"]]) { const x = clone(e); x.markets = x.markets.map((m) => (m.id === id && m.specifier === spec ? bad : m)); const v = L.compactSbEvent(x, null).ev, one = (l) => l.marketId === id && l.specifier === spec; ok("#1302 a refused " + name + " is neither among the lines nor the main one, the others stay", !v.all.some(one) && !Object.values(v.main).some(one) && v.all.length === 17 && v.issues.length === 1 && v.issues[0].startsWith("market " + id + " " + spec + ": outcome labels"), j([v.issues, v.all.length]));
+    const page = clone(LIST); page.data.tournaments[0].events[0].markets.push(clone(bad)); const S = L.buildSnapshot([page], {}), told = "sr:match:77651972: market " + id + " " + spec + ": outcome labels"; ok("#1069 the snapshot tells it with the match, on one page and after the next one", S.issues.length === 1 && S.issues[0].startsWith(told) && L.mergeSnapshotPage(null, page, 1, 1797500000000, 100).issues[0].startsWith(told), j(S.issues)); }
+  /* outcome numbers that SportyBet gave anew: the words decide, wrong words still refuse */
+  { const anew = (id, spec) => { const m = clone(e.markets.find((x) => x.id === id && x.specifier === spec)); m.outcomes = [m.outcomes[1], m.outcomes[0]]; m.outcomes.forEach((o) => { o.id = "9" + o.id; }); return m; }, a = L.mapMarket(anew("187", "hcp=3.5")), b = L.mapMarket(anew("189", "total=22.5")), c = anew("189", "total=22.5"); c.outcomes.forEach((o) => { o.desc = "Yes"; });
+    ok("#1469 new numbers for the outcomes: the sides are found by their words", a.line === 3.5 && a.s1.outcomeId === "91714" && a.s1.odds === 2.1 && a.s2.outcomeId === "91715" && a.s2.odds === 1.65 && b.s1.outcomeId === "912" && b.s1.odds === 2 && b.s2.odds === 1.72, j([a, b])); ok("#1469 neither number nor words: refused", /outcomes not recognised/.test(L.mapMarket(c).issue)); }
+  /* the reason stands in one place only */
+  const why = [["ITF", "M15 Antalya"], ["Other", "ITF M15"], ["Doubles", "Cup"], ["ATP", "Cup Doubles"], ["ATP", "Cup", "A / B", "C"], ["ATP", "Cup", "A", "C / D"], ["Simulated Reality", "Doha"], ["ATP", "Simulated Doha"], ["ATP SRL", "Doha"], ["ATP", "Doha SRL"]], names = why.map(([c, t, a = "A", b = "B"]) => B(c, t, a, b)); ok("#1064 blocked by the category alone, the tournament alone, or one player's name alone", names.join() === "itf,itf,doubles,doubles,doubles,doubles,simulated,simulated,simulated,simulated" && why.every(([c, t, a = "A", b = "B"]) => L.leagueAllowed(c, t, a, b) === false) && L.leagueAllowed("Other", "Cup", "A", "B", "BET_GENIUS") === false && L.leagueAllowed("ATP", "Doha", "A", "B", "BET_RADAR") === true, names.join());
+  /* the match that names no tournament takes that of the list */
+  { const x = clone(e), t = { id: "sr:tournament:9", name: "ATP Challenger X Men Singles", categoryName: "Challenger", categoryId: "sr:category:7" }; delete x.sport.category; const v = L.compactSbEvent(x, t).ev, itf = L.compactSbEvent(x, Object.assign({}, t, { categoryName: "ITF" })), own = L.compactSbEvent(e, t).ev; ok("#1070 a match without a tournament of its own takes that of its list, its own goes first", j([v.cat, v.tn, v.catId, v.tid, v.league]) === j(["Challenger", "ATP Challenger X Men Singles", "sr:category:7", "sr:tournament:9", "Challenger - ATP Challenger X Men Singles"]) && itf.skip === "itf" && own.tid === "sr:tournament:53528", j(v)); }
+  /* pages: order, the newest copy, the limits to the moment, what was left out */
+  { const base = LIST.data.tournaments[0].events[0], mk = (id, start, o) => Object.assign(clone(base), { eventId: "sr:match:" + id, estimateStartTime: start }, o), T0 = 1797500000000, M1 = 60e3, H = 3600e3, pg = (total, evs, more) => ({ bizCode: 10000, data: { totalNum: total, tournaments: [Object.assign(clone(LIST.data.tournaments[0]), { events: evs })].concat(more || []) } }), ids = (s) => s.events.map((c) => c.id.slice(9)).join();
+    const S = L.buildSnapshot([pg(3, [mk(3, T0 + 3 * H), mk(1, T0 + H), mk(2, T0 + 2 * H)])], {}); ok("#1468 the snapshot goes by the start, the earliest first", ids(S) === "1,2,3", ids(S));
+    const total = clone(base); total.markets = [clone(tg)]; total.markets[0].specifier = "total=30.5"; total.markets[0].outcomes[0].desc = "Over 30.5"; total.markets[0].outcomes[1].desc = "Under 30.5";
+    const p1 = L.mergeSnapshotPage(null, pg(4, [mk(1, T0 + H), mk(2, T0 + 2 * H)]), 1, T0, 2), p2 = L.mergeSnapshotPage(p1, pg(4, [mk(2, T0 + 5 * H, { homeTeamName: "New, Name", markets: total.markets }), mk(3, T0 + 3 * H)]), 2, T0 + M1, 2), two = p2.events.find((c) => c.id === "sr:match:2"); ok("#1067 a match on two pages: the newest reading stands, name, start and lines", ids(p2) === "1,3,2" && two.h === "New, Name" && two.t === T0 + 5 * H && two.pg === 2 && two.L.length === 1 && two.L[0][1] === 30.5, j(two));
+    const near = (min) => ids(L.mergeSnapshotPage(L.mergeSnapshotPage(null, pg(4, [mk(11, T0), mk(12, T0 + 9 * H)]), 1, T0 - M1, 2), pg(4, [mk(13, T0 + 9 * H)]), 2, T0 + min * M1, 2)).includes("11"), old = (ms) => L.mergeSnapshotPage(L.mergeSnapshotPage(null, pg(4, [mk(11, T0 + 20 * H), mk(12, T0 + 20 * H)]), 1, T0, 2), pg(4, [mk(13, T0 + 9 * H)]), 2, T0 + ms, 2).pages; ok("#1068 a match stays until 60 minutes after its start, and not at 60", near(59) && !near(60) && !near(61)); ok("#1068 a page counts for four hours, and no moment longer", old(4 * H - 1) === 2 && old(4 * H) === 2 && old(4 * H + 1) === 1);
+    const itf = clone(LIST.data.tournaments[2]), dbl = clone(LIST.data.tournaments[1]), q1 = L.mergeSnapshotPage(null, pg(4, [mk(1, T0 + H)], [itf]), 1, T0, 2), q2 = L.mergeSnapshotPage(q1, pg(4, [mk(3, T0 + 3 * H)], [itf, dbl]), 2, T0 + M1, 2), q3 = L.mergeSnapshotPage(q2, pg(4, [mk(3, T0 + 3 * H)]), 2, T0 + 2 * M1, 2), n = (s) => [s.skipped.itf, s.skipped.doubles]; ok("#644 what was left out is counted for each page and added up, and a page read again counts anew", j([q1, q2, q3].map(n)) === "[[1,0],[2,1],[1,0]]", j([q1, q2, q3].map(n))); }
+}
+console.log(`sb-lines tests: ${pass} passed, ${fail} failed`);
 if (fail) { failures.forEach((x) => console.log("  FAIL " + x)); process.exitCode = 1; }

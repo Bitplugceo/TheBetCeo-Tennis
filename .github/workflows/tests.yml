@@ -28,6 +28,7 @@ jobs:
           node tests/worker.test.mjs || bad="$bad worker.test.mjs"
           node tests/backend.test.mjs || bad="$bad backend.test.mjs"
           node tests/sb-lines.test.mjs || bad="$bad sb-lines.test.mjs"
+          node tests/gate.test.mjs || bad="$bad gate.test.mjs"
           node tests/next-page.test.mjs || bad="$bad next-page.test.mjs"
           node tests/lines.test.mjs || bad="$bad lines.test.mjs"
           node tests/cb-fallback.test.mjs || bad="$bad cb-fallback.test.mjs"
