@@ -7528,3 +7528,1908 @@ Where: `tests/backend.test.mjs`
 Before: True by reading: the test calls the inner route for the saved predictions, never the way through the worker. (When I took the inner route away the test did go red, so that half is guarded.)  
 Now: The test sees it now: a saved prediction, every field, asked for through the server itself.  
 Where: `tests/backend.test.mjs`
+
+**#1506 Audit issue 244: fifty at the same moment**  
+Before: The PIN test says five tries but would also accept six.  
+Now: The test sees it now: fifty at the same moment.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1507 Audit issue 610: a remark and a name that is only printed count for nothing**  
+Before: The check "every test is started by GitHub" also accepts a test that is only named in a remark.  
+Now: The test sees it now: a remark and a name that is only printed count for nothing.  
+Where: `tests/run-guard.mjs`
+
+**#1508 Audit issue 612: the five pairs that were checked at Cloudbet are proven, and no other**  
+Before: The test on "checked" Cloudbet markets compares the list with itself, so a mistake in the list is not seen.  
+Now: The test sees it now: the five pairs that were checked at Cloudbet are proven, and no other.  
+Where: `tests/worker.test.mjs`
+
+**#1509 Audit issue 614: another line later never opens a settled pick**  
+Before: The test "a settled pick keeps its line" reads a field that does not exist.  
+Now: The test sees it now: another line later never opens a settled pick.  
+Where: `tests/backend.test.mjs`
+
+**#1510 Audit issue 616: with two lines the one of the time of the pick decides**  
+Before: The test "the line at the time of the pick counts first" never gives two different lines.  
+Now: The test sees it now: with two lines the one of the time of the pick decides.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1511 Audit issue 618: only the results move**  
+Before: The test of mixing the results only looks at the home player.  
+Now: The test sees it now: only the results move.  
+Where: `tests/backtest.test.mjs`
+
+**#1512 Audit issue 619: a win moves a rating up; after a break of more than 90 days half as far again, …**  
+Before: The test of the rating after a long break only checks that something changes, not in which direction.  
+Now: The test sees it now: a win moves a rating up; after a break of more than 90 days half as far again, at a Grand Slam a tenth farther.  
+Where: `tests/backtest.test.mjs`
+
+**#1513 Audit issue 621: the meetings refuse the pick on the half line and the row of the whole line, …**  
+Before: A test falls back on old functions when the new one is gone.  
+Now: The test sees it now: the meetings refuse the pick on the half line and the row of the whole line, two rows of their own.  
+Where: `tests/buffer-line.test.js`
+
+**#1514 Audit issue 622: the made-up matches are matches that can be played**  
+Before: A made-up match in a test has a set of 6:6, which can not exist.  
+Now: The test sees it now: the made-up matches are matches that can be played.  
+Where: `tests/buffer-line.test.js`
+
+**#1515 Audit issue 629: the version stands on every pick, and there are picks**  
+Before: A test passes when no pick was made at all.  
+Now: The test sees it now: the version stands on every pick, and there are picks.  
+Where: `tests/form-page.test.mjs`
+
+**#1516 Audit issue 630: the list is asked for once, and only whether anything is newer**  
+Before: The test of the renewal passes when nothing was asked.  
+Now: The test sees it now: the list is asked for once, and only whether anything is newer.  
+Where: `tests/instant-page.test.mjs`
+
+**#1517 Audit issue 633: four of them are played, with the form of real sets behind them**  
+Before: The test of the exact SportyBet choice passes when no pick was played.  
+Now: The test sees it now: four of them are played, with the form of real sets behind them.  
+Where: `tests/page.test.js`
+
+**#1518 Audit issue 634: a longer entry was sent once, at the known length, and opened**  
+Before: The PIN test passes when nothing was sent.  
+Now: The test sees it now: a longer entry was sent once, at the known length, and opened.  
+Where: `tests/pin-own-page.test.mjs`
+
+**#1519 Audit issue 635: a step at the end that is slow is named, each one for itself, and still done, …**  
+Before: The test of the last steps of Military Raid tests a copy of the code inside the test.  
+Now: The test sees it now: a step at the end that is slow is named, each one for itself, and still done, in its order.  
+Where: `tests/phase5-tn-f.test.mjs`
+
+**#1520 Audit issue 636: the reason never prints one number on both sides, and prints the right ones**  
+Before: Three checks only look for a word in the code, not for what it does.  
+Now: The test sees it now: the reason never prints one number on both sides, and prints the right ones.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1521 Audit issue 638: the second answer comes from the copy and says the same**  
+Before: The test of the quick memory does not look at the answer itself.  
+Now: The test sees it now: the second answer comes from the copy and says the same.  
+Where: `tests/worker.test.mjs`
+
+**#1522 Audit issue 641: results that were mixed up on purpose are never stored**  
+Before: The test "nothing is stored with mixed-up results" never looks in the storage.  
+Now: The test sees it now: results that were mixed up on purpose are never stored.  
+Where: `tests/real.test.mjs`
+
+**#1523 Audit issue 645: the list of leagues opens on top, a press chooses and the next one lets go, and …**  
+Before: The Results test does not check which league has which number.  
+Now: The test sees it now: the list of leagues opens on top, a press chooses and the next one lets go, and what was chosen is still chosen the next time.  
+Where: `tests/results-view.test.mjs`
+
+**#1524 Audit issue 652: four of them are played, with the form of real sets behind them**  
+Before: In the big page test the made-up matches have no set scores, so the check of recent form is not really tried.  
+Now: The test sees it now: four of them are played, with the form of real sets behind them.  
+Where: `tests/page.test.js`
+
+**#1525 Audit issue 656: the typed handicap is kept with its own line**  
+Before: A check is skipped without a word when a row is missing.  
+Now: The test sees it now: the typed handicap is kept with its own line.  
+Where: `tests/page.test.js`
+
+**#1526 Audit issue 657: on a whole line over, under and the push share the chance, as the two half …**  
+Before: A check of the win chance uses a line where a push can not happen.  
+Now: The test sees it now: on a whole line over, under and the push share the chance, as the two half lines beside it say.  
+Where: `tests/page.test.js`
+
+**#1527 Audit issue 660: the pool of the tour really is fitted**  
+Before: A test passes also when no ratings are made at all.  
+Now: The test sees it now: the pool of the tour really is fitted.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1528 Audit issue 661: saved means that the value stands in the large storage**  
+Before: The test of the big storage does not check that the data are really there.  
+Now: The test sees it now: saved means that the value stands in the large storage.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1529 Audit issue 662: a stale unlock that could not be deleted is asked about at the next start, and …**  
+Before: The test of a failed delete of the unlock does not look in the storage.  
+Now: The test sees it now: a stale unlock that could not be deleted is asked about at the next start, and then it opens nothing.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1530 Audit issue 664: not one match is lost**  
+Before: A test accepts that 195 of 1,400 matches are lost.  
+Now: The test sees it now: not one match is lost.  
+Where: `tests/backtest.test.mjs`
+
+**#1531 Audit issue 669: a pick that did not move carries nothing of a move**  
+Before: A test does not check the row that did not move.  
+Now: The test sees it now: a pick that did not move carries nothing of a move.  
+Where: `tests/buffer-line.test.js`
+
+**#1532 Audit issue 670: each of the 400 reads is a good answer with something in it**  
+Before: 400 answers of the server are not looked at.  
+Now: The test sees it now: each of the 400 reads is a good answer with something in it.  
+Where: `tests/backend.test.mjs`
+
+**#1533 Audit issue 672: the whole match equals its sets put together**  
+Before: The test of best-of-five compares two sums inside the test and never asks the engine.  
+Now: The test sees it now: the whole match equals its sets put together.  
+Where: `tests/engine.test.js`
+
+**#1534 Audit issue 678: an unmoved line keeps the saved result, a moved line predicts again**  
+Before: A test passes also when nothing is predicted.  
+Now: The test sees it now: an unmoved line keeps the saved result, a moved line predicts again.  
+Where: `tests/instant-page.test.mjs`
+
+**#1535 Audit issue 691: the same rows four to a match are twice as unsure, and the model stays**  
+Before: The test of the learning can not tell "per match" from "per market".  
+Now: The test sees it now: the same rows four to a match are twice as unsure, and the model stays.  
+Where: `tests/page-audit.test.js`
+
+**#1536 Audit issue 692: my shows all but the automatic one**  
+Before: The test of the filter All/My/Auto does not count My.  
+Now: The test sees it now: my shows all but the automatic one.  
+Where: `tests/page.test.js`
+
+**#1537 Audit issue 693: which four bets are kept**  
+Before: The booking test counts the legs but does not look which ones.  
+Now: The test sees it now: which four bets are kept.  
+Where: `tests/page.test.js`
+
+**#1538 Audit issue 694: rule 1 in full**  
+Before: The test of your rules only looks for words.  
+Now: The test sees it now: rule 1 in full.  
+Where: `tests/owner-rules.test.mjs`
+
+**#1539 Audit issue 696: market lines**  
+Before: A check of visible boxes passes also when the whole table is hidden.  
+Now: The test sees it now: market lines.  
+Where: `tests/page.test.js`
+
+**#1540 Audit issue 697: a handicap is graded by hand as the engine grades it**  
+Before: A test has its own grading that is wrong for handicaps.  
+Now: The test sees it now: a handicap is graded by hand as the engine grades it.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1541 Audit issue 698: the games run by their start, and only at the same start by the chance**  
+Before: The test of the order by start time has matches that all start at the same time.  
+Now: The test sees it now: the games run by their start, and only at the same start by the chance.  
+Where: `tests/results-view.test.mjs`
+
+**#1542 Audit issue 699: turned round**  
+Before: The test of turned players leaves out the first-set handicap.  
+Now: The test sees it now: turned round.  
+Where: `tests/worker.test.mjs`
+
+**#1543 Audit issue 700: two open windows**  
+Before: A test of the big storage only compares 3 letters.  
+Now: The test sees it now: two open windows.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1544 Audit issue 701: a list that can not be read keeps exactly its phones and both halves of its key**  
+Before: A test of the notifications does not check that the same phones are kept.  
+Now: The test sees it now: a list that can not be read keeps exactly its phones and both halves of its key.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1545 Audit issue 757: the slow way and the quick way are two different things**  
+Before: A test compares the engine's sums with themselves.  
+Now: The test sees it now: the slow way and the quick way are two different things.  
+Where: `tests/backtest.test.mjs`
+
+**#1546 Audit issue 758: the meetings refuse the pick on the half line and the row of the whole line, …**  
+Before: A test catches whether the row moved, but never checks it.  
+Now: The test sees it now: the meetings refuse the pick on the half line and the row of the whole line, two rows of their own.  
+Where: `tests/buffer-line.test.js`
+
+**#1547 Audit issue 766: over is over and under is under**  
+Before: A test does not check which outcome is over and which is under.  
+Now: The test sees it now: over is over and under is under.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1548 Audit issue 767: the two really met, and the row that was to go is the one that went**  
+Before: A test counts what was cleared but not which.  
+Now: The test sees it now: the two really met, and the row that was to go is the one that went.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1549 Audit issue 768: the numbers of the pool are given as they stand, the Elo of the other source is …**  
+Before: A test does not check the rating itself.  
+Now: The test sees it now: the numbers of the pool are given as they stand, the Elo of the other source is not beside them.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1550 Audit issue 769: too many questions**  
+Before: The waiting time after "too many questions" is not tested.  
+Now: The test sees it now: too many questions.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1551 Audit issue 775: a game without advantage is another sum**  
+Before: A rule for games without advantage is only tested where it makes no difference.  
+Now: The test sees it now: a game without advantage is another sum.  
+Where: `tests/engine.test.js`
+
+**#1552 Audit issue 776: the serve of the second player and the four rates**  
+Before: A test checks one of the two players only.  
+Now: The test sees it now: the serve of the second player and the four rates.  
+Where: `tests/engine.test.js`
+
+**#1553 Audit issue 777: the mixer is the sum it says**  
+Before: A test of a sum would also pass with a constant.  
+Now: The test sees it now: the mixer is the sum it says.  
+Where: `tests/engine.test.js`
+
+**#1554 Audit issue 778: all three rows**  
+Before: A test checks the first row only.  
+Now: The test sees it now: all three rows.  
+Where: `tests/form-page.test.mjs`
+
+**#1555 Audit issue 779: the edge that is learnt is the one that parts the good from the bad games**  
+Before: A test of the learnt edge would accept a far too high value.  
+Now: The test sees it now: the edge that is learnt is the one that parts the good from the bad games.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1556 Audit issue 784: the picks of one match are listed together, the newest kickoff first**  
+Before: A test of the order accepts both orders.  
+Now: The test sees it now: the picks of one match are listed together, the newest kickoff first.  
+Where: `tests/instant-page.test.mjs`
+
+**#1557 Audit issue 785: the leg names the match, the market, the line and the side of SportyBet**  
+Before: A test does not check which leg would be booked.  
+Now: The test sees it now: the leg names the match, the market, the line and the side of SportyBet.  
+Where: `tests/instant-page.test.mjs`
+
+**#1558 Audit issue 800: every request goes to the engine's own server**  
+Before: A page test collects all asked addresses but never checks them.  
+Now: The test sees it now: every request goes to the engine's own server.  
+Where: `tests/page-audit.test.js`
+
+**#1559 Audit issue 802: without a browser a page test ends red and says why**  
+Before: A test looks for a word instead of the behaviour.  
+Now: The test sees it now: without a browser a page test ends red and says why.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1560 Audit issue 804: both matches that can be booked are on the code, once, and both codes are shown**  
+Before: A booking test does not count the booked legs.  
+Now: The test sees it now: both matches that can be booked are on the code, once, and both codes are shown.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1561 Audit issue 805: fifty at the same moment**  
+Before: A PIN test passes also when every try is refused by a fault.  
+Now: The test sees it now: fifty at the same moment.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1562 Audit issue 808: the table reads the picks of the engine, and one that became NO PLAY is not …**  
+Before: A Results test passes with an empty list.  
+Now: The test sees it now: the table reads the picks of the engine, and one that became NO PLAY is not among them.  
+Where: `tests/results-view.test.mjs`
+
+**#1563 Audit issue 813: with no games all weigh the same; with 300 the better weighs more, none below …**  
+Before: A test accepts weights below zero.  
+Now: The test sees it now: with no games all weigh the same; with 300 the better weighs more, none below nought.  
+Where: `tests/page.test.js`
+
+**#1564 Audit issue 814: and the read that waited is answered after it**  
+Before: A test waits for an answer but does not check it.  
+Now: The test sees it now: and the read that waited is answered after it.  
+Where: `tests/gate.test.mjs`
+
+**#1565 Audit issue 815: a refused booking gives no code, says why, is not sent twice, and only a …**  
+Before: A refused booking was prepared in a test but never tried.  
+Now: The test sees it now: a refused booking gives no code, says why, is not sent twice, and only a refusal of the selection itself lets the engine look which one it is.  
+Where: `tests/page.test.js`
+
+**#1566 Audit issue 827: the page of one match answers with its lines, turned to the player who was …**  
+Before: Three server answers that go well have no test.  
+Now: The test sees it now: the page of one match answers with its lines, turned to the player who was named first.  
+Where: `tests/worker.test.mjs`
+
+**#1567 Audit issue 835: the pool gives this Grand Slam its weight, its qualifying not**  
+Before: The test of the Grand Slams only tries Wimbledon.  
+Now: The test sees it now: the pool gives this Grand Slam its weight, its qualifying not.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1568 Audit issue 836: only the line with the missing label is gone**  
+Before: A test does not check that the other markets stay.  
+Now: The test sees it now: only the line with the missing label is gone.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1569 Audit issue 837: the two really met, and the row that was to go is the one that went**  
+Before: Tests of two writers at once do not check that they really met.  
+Now: The test sees it now: the two really met, and the row that was to go is the one that went.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1570 Audit issue 838: what is written during a write is written after it, before anyone is told it is …**  
+Before: A test of the big storage does not write while the first write is running.  
+Now: The test sees it now: what is written during a write is written after it, before anyone is told it is saved.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1571 Audit issue 839: the reports say that the whole slate runs every hour**  
+Before: Two tests only check that an old sentence is gone.  
+Now: The test sees it now: the reports say that the whole slate runs every hour.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1572 Audit issue 840: a quarter line gives a reason and nothing that can be played**  
+Before: Quarter lines are only tested for totals, not for handicaps.  
+Now: The test sees it now: a quarter line gives a reason and nothing that can be played.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1573 Audit issue 879: the games held and broken**  
+Before: A test of the serve numbers never has a good case.  
+Now: The test sees it now: the games held and broken.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1574 Audit issue 880: and it is not deleted either**  
+Before: The test of the unreadable copy does not notice when it is deleted.  
+Now: The test sees it now: and it is not deleted either.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1575 Audit issue 890: all 60 players have a rating of their own**  
+Before: A test does not count the players.  
+Now: The test sees it now: all 60 players have a rating of their own.  
+Where: `tests/backtest.test.mjs`
+
+**#1576 Audit issue 891: the look judges every match whose players both have seven matches**  
+Before: A test accepts that only part of the matches is judged.  
+Now: The test sees it now: the look judges every match whose players both have seven matches.  
+Where: `tests/backtest.test.mjs`
+
+**#1577 Audit issue 895: a pick that did not move carries nothing of a move**  
+Before: "Never more than two steps" is not checked.  
+Now: The test sees it now: a pick that did not move carries nothing of a move.  
+Where: `tests/buffer-line.test.js`
+
+**#1578 Audit issue 896: on a half line nothing of the pick changes, whatever else is on the list**  
+Before: A test of the safer line does not check chance and grade.  
+Now: The test sees it now: on a half line nothing of the pick changes, whatever else is on the list.  
+Where: `tests/buffer-line.test.js`
+
+**#1579 Audit issue 899: one name missing is enough to leave a match out; one with both names is listed, …**  
+Before: A test never tries only one missing name.  
+Now: The test sees it now: one name missing is enough to leave a match out; one with both names is listed, with its line.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1580 Audit issue 900: a quarter line gives a reason and nothing that can be played**  
+Before: A test of the quarter line only reads the text.  
+Now: The test sees it now: a quarter line gives a reason and nothing that can be played.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1581 Audit issue 908: the kinds of match are these seven**  
+Before: A test does not notice when a match form is taken out.  
+Now: The test sees it now: the kinds of match are these seven.  
+Where: `tests/engine.test.js`
+
+**#1582 Audit issue 909: the chance to hold from ${a}-${b}**  
+Before: A sum is not tested at 40:30 and the like.  
+Now: The test sees it now: the chance to hold from ${a}-${b}.  
+Where: `tests/engine.test.js`
+
+**#1583 Audit issue 910: the whole record**  
+Before: A test does not check all fields of a record.  
+Now: The test sees it now: the whole record.  
+Where: `tests/form-page.test.mjs`
+
+**#1584 Audit issue 911: how unsure the gap and the level are**  
+Before: How unsure a rating is, is not tested.  
+Now: The test sees it now: how unsure the gap and the level are.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1585 Audit issue 914: the test sees it now**  
+Before: A test does not check that the next question goes on from the last.  
+Now: The test sees it now: the test sees it now.  
+Where: `tests/instant-page.test.mjs`
+
+**#1586 Audit issue 929: not one page error during all the checks up to here**  
+Before: A test throws away page errors without looking.  
+Now: The test sees it now: not one page error during all the checks up to here.  
+Where: `tests/page-audit.test.js`
+
+**#1587 Audit issue 930: the ten newest matches that are over, newest first**  
+Before: A test does not check which ten matches are kept.  
+Now: The test sees it now: the ten newest matches that are over, newest first.  
+Where: `tests/page-audit.test.js`
+
+**#1588 Audit issue 931: the newest settled rows are kept, without a gap**  
+Before: A test does not check which rows are dropped when full.  
+Now: The test sees it now: the newest settled rows are kept, without a gap.  
+Where: `tests/page-audit.test.js`
+
+**#1589 Audit issue 934: no error on the page, to the very end**  
+Before: The last part of the big page test does not look for page errors.  
+Now: The test sees it now: no error on the page, to the very end.  
+Where: `tests/page.test.js`
+
+**#1590 Audit issue 935: each model has a row of its own**  
+Before: A test accepts the same model twice.  
+Now: The test sees it now: each model has a row of its own.  
+Where: `tests/page.test.js`
+
+**#1591 Audit issue 936: every issue that this file names has a check that really ran**  
+Before: Two tests stay green when a part of them is taken out.  
+Now: The test sees it now: every issue that this file names has a check that really ran.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1592 Audit issue 941: a corrected result reaches the other phone, and it stays one pick**  
+Before: A test looks at the first pick only.  
+Now: The test sees it now: a corrected result reaches the other phone, and it stays one pick.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1593 Audit issue 942: the phone really is full**  
+Before: A test does not check that the phone was really full.  
+Now: The test sees it now: the phone really is full.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1594 Audit issue 943: a prediction of the background run is marked, one of a phone is not**  
+Before: A test hides a missing mark.  
+Now: The test sees it now: a prediction of the background run is marked, one of a phone is not.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1595 Audit issue 945: the first look is after**  
+Before: A test accepts a first look that comes much too late.  
+Now: The test sees it now: the first look is after.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1596 Audit issue 950: the formula is that of the background run, also when a phone wrote last, and …**  
+Before: A test counts rows but not which.  
+Now: The test sees it now: the formula is that of the background run, also when a phone wrote last, and its own matches are the ones that count.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1597 Audit issue 956: actual Rublev 10 games, WON**  
+Before: A made-up score "6-5" is not a finished set.  
+Now: The test sees it now: actual Rublev 10 games, WON.  
+Where: `tests/results-view.test.mjs`
+
+**#1598 Audit issue 986: one press on PREDICTIONS locks the engine; there is one such button, to be seen …**  
+Before: The test of the PREDICTIONS button only sees that it stands there, not that it locks.  
+Now: The test sees it now: one press on PREDICTIONS locks the engine; there is one such button, to be seen and to be pressed.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1599 Audit issue 1071: a side with the price**  
+Before: A closed price (1.00) is not tested.  
+Now: The test sees it now: a side with the price.  
+Where: `tests/sb-lines.test.mjs`
+
+**#1600 Audit issue 1100: the two uploads met, and both picks are stored with what was sent**  
+Before: A test counts the picks but does not read them back.  
+Now: The test sees it now: the two uploads met, and both picks are stored with what was sent.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1601 Audit issue 1101: the games of**  
+Before: A test of a long final set only checks that something comes back.  
+Now: The test sees it now: the games of.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1602 Audit issue 1102: the second run asks Sportradar for nothing**  
+Before: A test only checks "at least 3 requests".  
+Now: The test sees it now: the second run asks Sportradar for nothing.  
+Where: `tests/backend.test.mjs`
+
+**#1603 Audit issue 1109: the kept answer is the same as the first one**  
+Before: The second answer is not looked at.  
+Now: The test sees it now: the kept answer is the same as the first one.  
+Where: `tests/backend.test.mjs`
+
+**#1604 Audit issue 1115: with shuffled results the past is worth nothing in any market, to neither side**  
+Before: A control test only looks at one side.  
+Now: The test sees it now: with shuffled results the past is worth nothing in any market, to neither side.  
+Where: `tests/backtest.test.mjs`
+
+**#1605 Audit issue 1116: real later results, all of them turned round, change nothing in what is known …**  
+Before: The "no look into the future" test uses numbers that would be refused anyway.  
+Now: The test sees it now: real later results, all of them turned round, change nothing in what is known before the match.  
+Where: `tests/backtest.test.mjs`
+
+**#1606 Audit issue 1117: every match has exactly the last twenty of both players and their last ten …**  
+Before: A test compares only the totals.  
+Now: The test sees it now: every match has exactly the last twenty of both players and their last ten meetings.  
+Where: `tests/backtest.test.mjs`
+
+**#1607 Audit issue 1118: a gap that the ratings call is that big in truth, and as many games are played …**  
+Before: Ratings ten times too big would pass.  
+Now: The test sees it now: a gap that the ratings call is that big in truth, and as many games are played as the level says.  
+Where: `tests/backtest.test.mjs`
+
+**#1608 Audit issue 1125: what the meetings and the form say, in every case**  
+Before: A value is read but not checked.  
+Now: The test sees it now: what the meetings and the form say, in every case.  
+Where: `tests/buffer-line.test.js`
+
+**#1609 Audit issue 1126: the words of the pick name that side and that line**  
+Before: The side of a whole handicap is not checked.  
+Now: The test sees it now: the words of the pick name that side and that line.  
+Where: `tests/buffer-line.test.js`
+
+**#1610 Audit issue 1131: an answer is kept and given again for as long as it may, then asked for anew, …**  
+Before: The memory of an answer is never read back in a test.  
+Now: The test sees it now: an answer is kept and given again for as long as it may, then asked for anew, and an older answer that comes late is not kept.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1611 Audit issue 1132: too many questions**  
+Before: A refusal for "too many requests" is not checked.  
+Now: The test sees it now: too many questions.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1612 Audit issue 1133: a match of five sets keeps all five**  
+Before: A match of five sets is not tested there.  
+Now: The test sees it now: a match of five sets keeps all five.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1613 Audit issue 1141: a match moves the rating of its own ground only**  
+Before: The rating per surface is not tested.  
+Now: The test sees it now: a match moves the rating of its own ground only.  
+Where: `tests/engine.test.js`
+
+**#1614 Audit issue 1142: log loss, Brier and the bins, worked out by hand**  
+Before: Three measuring functions are not tested.  
+Now: The test sees it now: log loss, Brier and the bins, worked out by hand.  
+Where: `tests/engine.test.js`
+
+**#1615 Audit issue 1144: meetings count for what they say beyond the form**  
+Before: A test of the meetings uses two equal players, so a part is not seen.  
+Now: The test sees it now: meetings count for what they say beyond the form.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1616 Audit issue 1146: the rows of the server stand in the list**  
+Before: The first load of predictions is not checked.  
+Now: The test sees it now: the rows of the server stand in the list.  
+Where: `tests/instant-page.test.mjs`
+
+**#1617 Audit issue 1161: a remark and a name that is only printed count for nothing**  
+Before: The guard for the test list can be fooled by a comment.  
+Now: The test sees it now: a remark and a name that is only printed count for nothing.  
+Where: `tests/run-guard.mjs`
+
+**#1618 Audit issue 1162: the whole text is copied; a refusal is told, by a message and by the answer**  
+Before: The copied text is not checked.  
+Now: The test sees it now: the whole text is copied; a refusal is told, by a message and by the answer.  
+Where: `tests/page-audit.test.js`
+
+**#1619 Audit issue 1165: a longer entry was sent once, at the known length, and opened**  
+Before: A test also passes when no PIN is sent.  
+Now: The test sees it now: a longer entry was sent once, at the known length, and opened.  
+Where: `tests/pin-own-page.test.mjs`
+
+**#1620 Audit issue 1171: a row that is right is taken, one that is not is refused**  
+Before: A test only checks that something is refused, never that a good one is taken.  
+Now: The test sees it now: a row that is right is taken, one that is not is refused.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1621 Audit issue 1174: a match may stand up to six hours away, not more**  
+Before: The 6 hours to match a game are not tested exactly.  
+Now: The test sees it now: a match may stand up to six hours away, not more.  
+Where: `tests/worker.test.mjs`
+
+**#1622 Audit issue 1228: no price under any name, at any depth**  
+Before: The test "no price in a pick" misses other names for a price.  
+Now: The test sees it now: no price under any name, at any depth.  
+Where: `tests/page.test.js`
+
+**#1623 Audit issue 1229: snapshot downloaded at most 3 times in the whole run**  
+Before: A test also passes with zero downloads.  
+Now: The test sees it now: snapshot downloaded at most 3 times in the whole run.  
+Where: `tests/page.test.js`
+
+**#1624 Audit issue 1230: match Winner, 1st Set Winner, Total Sets and Winner & Total are deleted from …**  
+Before: A test counts one row but not which.  
+Now: The test sees it now: match Winner, 1st Set Winner, Total Sets and Winner & Total are deleted from this device and never graded or scored.  
+Where: `tests/page.test.js`
+
+**#1625 Audit issue 1231: the new start is Sportradar**  
+Before: A test has a limit on one side only.  
+Now: The test sees it now: the new start is Sportradar.  
+Where: `tests/page.test.js`
+
+**#1626 Audit issue 1254: the served points of the player at home and away**  
+Before: The serve numbers are only tested for the first player.  
+Now: The test sees it now: the served points of the player at home and away.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1627 Audit issue 1255: copies that were not deleted come back, every one of them**  
+Before: A test never has a copy that must stay.  
+Now: The test sees it now: copies that were not deleted come back, every one of them.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1628 Audit issue 1256: the record counts wins, losses and real pushes**  
+Before: A test of the counts only has zeros.  
+Now: The test sees it now: the record counts wins, losses and real pushes.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1629 Audit issue 1262: every format, every value, the ones that can not happen too**  
+Before: Some match forms are not tested.  
+Now: The test sees it now: every format, every value, the ones that can not happen too.  
+Where: `tests/backtest.test.mjs`
+
+**#1630 Audit issue 1263: chances that are not sure enough are found too**  
+Before: A value above 1 is not tested.  
+Now: The test sees it now: chances that are not sure enough are found too.  
+Where: `tests/backtest.test.mjs`
+
+**#1631 Audit issue 1269: every market was tried on a whole line for both sides**  
+Before: A whole line is not tested for OVER.  
+Now: The test sees it now: every market was tried on a whole line for both sides.  
+Where: `tests/buffer-line.test.js`
+
+**#1632 Audit issue 1270: a line on the list that can not be taken**  
+Before: A "suspended" case is not really suspended in the test.  
+Now: The test sees it now: a line on the list that can not be taken.  
+Where: `tests/buffer-line.test.js`
+
+**#1633 Audit issue 1271: the slip takes this match, this market, this line and the side that is picked**  
+Before: The match number is not checked when booking.  
+Now: The test sees it now: the slip takes this match, this market, this line and the side that is picked.  
+Where: `tests/buffer-line.test.js`
+
+**#1634 Audit issue 1272: older meetings than the ten newest count nowhere**  
+Before: More than ten meetings are not tested.  
+Now: The test sees it now: older meetings than the ten newest count nowhere.  
+Where: `tests/buffer-line.test.js`
+
+**#1635 Audit issue 1275: one name missing is enough to leave a match out; one with both names is listed, …**  
+Before: A test takes a shorter way than the engine.  
+Now: The test sees it now: one name missing is enough to leave a match out; one with both names is listed, with its line.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1636 Audit issue 1276: nothing is made up out of what is not there**  
+Before: A test would accept an empty chance in the "why" box.  
+Now: The test sees it now: nothing is made up out of what is not there.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1637 Audit issue 1277: a NO PLAY with real numbers has no grade either, and keeps its numbers**  
+Before: NO PLAY with real numbers is not tested.  
+Now: The test sees it now: a NO PLAY with real numbers has no grade either, and keeps its numbers.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1638 Audit issue 1280: a settled pick stays 120 days; only one without a result goes after a week**  
+Before: A test would not see that settled picks are deleted after a week.  
+Now: The test sees it now: a settled pick stays 120 days; only one without a result goes after a week.  
+Where: `tests/instant-page.test.mjs`
+
+**#1639 Audit issue 1282: the form of the second player counts against the first**  
+Before: The strength of player B is not tested.  
+Now: The test sees it now: the form of the second player counts against the first.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1640 Audit issue 1283: two of five go to a third set, one of the two is a match tiebreak**  
+Before: Two averages are not checked.  
+Now: The test sees it now: two of five go to a third set, one of the two is a match tiebreak.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1641 Audit issue 1288: a test that can not fail is refused**  
+Before: The guard for the test list accepts a test that can not fail.  
+Now: The test sees it now: a test that can not fail is refused.  
+Where: `tests/run-guard.mjs`
+
+**#1642 Audit issue 1295: the table has each of the seven markets once**  
+Before: A test does not check that all seven markets are there.  
+Now: The test sees it now: the table has each of the seven markets once.  
+Where: `tests/page.test.js`
+
+**#1643 Audit issue 1298: every live match carries its own sets, games and words, and one that has not …**  
+Before: The live state is not checked, only the number of matches.  
+Now: The test sees it now: every live match carries its own sets, games and words, and one that has not begun gets its new time.  
+Where: `tests/page-audit.test.js`
+
+**#1644 Audit issue 1304: form**  
+Before: Two functions are never tested. They are not used for picks.  
+Now: The test sees it now: form.  
+Where: `tests/engine.test.js`
+
+**#1645 Audit issue 1305: the fitted length and share of three sets are the ones asked for**  
+Before: A test believes the function's own mark.  
+Now: The test sees it now: the fitted length and share of three sets are the ones asked for.  
+Where: `tests/engine.test.js`
+
+**#1646 Audit issue 1307: the closing-line page gives each group its own rate**  
+Before: Swapped percentages would pass.  
+Now: The test sees it now: the closing-line page gives each group its own rate.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1647 Audit issue 1308: the day a pause began stays too, for a paused league and for one on probation**  
+Before: The start of a pause is not checked.  
+Now: The test sees it now: the day a pause began stays too, for a paused league and for one on probation.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1648 Audit issue 1309: after another name in the first or the second box the chosen match, its past …**  
+Before: A test does not check that the chosen match is cleared.  
+Now: The test sees it now: after another name in the first or the second box the chosen match, its past and its lines are gone.  
+Where: `tests/page-audit.test.js`
+
+**#1649 Audit issue 1315: a fresh answer is from now and not old**  
+Before: A price time of a year ago would pass.  
+Now: The test sees it now: a fresh answer is from now and not old.  
+Where: `tests/worker.test.mjs`
+
+**#1650 Audit issue 1316: a job or a step that is switched off, or that may fail, is refused**  
+Before: A guard would accept that all tests are switched off.  
+Now: The test sees it now: a job or a step that is switched off, or that may fail, is refused.  
+Where: `tests/run-guard.mjs`
+
+**#1651 Audit issue 1318: underdogs counted by hand**  
+Before: The underdog count is not checked.  
+Now: The test sees it now: underdogs counted by hand.  
+Where: `tests/page.test.js`
+
+**#1652 Audit issue 1319: the side stays too */, JSON.stringify**  
+Before: The side is not checked.  
+Now: The test sees it now: the side stays too */, JSON.stringify.  
+Where: `tests/page.test.js`
+
+**#1653 Audit issue 1327: the settings of the Elo each do what they say**  
+Before: Some settings of the ratings are not tested.  
+Now: The test sees it now: the settings of the Elo each do what they say.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1654 Audit issue 1328: the why box says passed and failed**  
+Before: The "why" box is only tested for one state.  
+Now: The test sees it now: the why box says passed and failed.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1655 Audit issue 1329: every page of the list is read, and what is deleted is gone**  
+Before: The test storage never needs a second page.  
+Now: The test sees it now: every page of the list is read, and what is deleted is gone.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1656 Audit issue 1335: the meetings refuse the pick on the half line and the row of the whole line, …**  
+Before: The Hard rule on a half line is not really tested.  
+Now: The test sees it now: the meetings refuse the pick on the half line and the row of the whole line, two rows of their own.  
+Where: `tests/buffer-line.test.js`
+
+**#1657 Audit issue 1338: a win moves a rating up; after a break of more than 90 days half as far again, …**  
+Before: Two ways in the past-matches test are only compared, not checked.  
+Now: The test sees it now: a win moves a rating up; after a break of more than 90 days half as far again, at a Grand Slam a tenth farther.  
+Where: `tests/backtest.test.mjs`
+
+**#1658 Audit issue 1339: the slow way and the quick way are two different things**  
+Before: A test could compare a table with itself.  
+Now: The test sees it now: the slow way and the quick way are two different things.  
+Where: `tests/backtest.test.mjs`
+
+**#1659 Audit issue 1342: one name missing is enough to leave a match out; one with both names is listed, …**  
+Before: Some neighbours of a fault are not tested.  
+Now: The test sees it now: one name missing is enough to leave a match out; one with both names is listed, with its line.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1660 Audit issue 1352: the list is asked for once, and only whether anything is newer**  
+Before: A test passes with nothing in it.  
+Now: The test sees it now: the list is asked for once, and only whether anything is newer.  
+Where: `tests/instant-page.test.mjs`
+
+**#1661 Audit issue 1362: a step at the end that is slow is named, each one for itself, and still done, …**  
+Before: Some tests look at the text, not at what happens.  
+Now: The test sees it now: a step at the end that is slow is named, each one for itself, and still done, in its order.  
+Where: `tests/phase5-tn-f.test.mjs`
+
+**#1662 Audit issue 1364: not one page error during all the checks up to here**  
+Before: One test throws page errors away.  
+Now: The test sees it now: not one page error during all the checks up to here.  
+Where: `tests/page-audit.test.js`
+
+**#1663 Audit issue 1367: a list that can not be read keeps exactly its phones and both halves of its key**  
+Before: A test accepts too few or too many messages.  
+Now: The test sees it now: a list that can not be read keeps exactly its phones and both halves of its key.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1664 Audit issue 1373: the five pairs that were checked at Cloudbet are proven, and no other**  
+Before: A test checks a list against itself.  
+Now: The test sees it now: the five pairs that were checked at Cloudbet are proven, and no other.  
+Where: `tests/worker.test.mjs`
+
+**#1665 Audit issue 1404: copies that were not deleted come back, every one of them**  
+Before: The test storage of the phone is easier than a real phone, so a fault in reading many rows would not be seen.  
+Now: The test sees it now: copies that were not deleted come back, every one of them.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1666 Audit issue 1405: only the installed wrangler is used**  
+Before: A guard for a fixed version can be passed around.  
+Now: The test sees it now: only the installed wrangler is used.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1667 Audit issue 1410: another line later never opens a settled pick**  
+Before: A test reads a field that does not exist, so it always passes.  
+Now: The test sees it now: another line later never opens a settled pick.  
+Where: `tests/backend.test.mjs`
+
+**#1668 Audit issue 1412: on a half line nothing of the pick changes, whatever else is on the list**  
+Before: A test checks the line but not the pick.  
+Now: The test sees it now: on a half line nothing of the pick changes, whatever else is on the list.  
+Where: `tests/buffer-line.test.js`
+
+**#1669 Audit issue 1414: sets that are whole but do not say what the result says are no final**  
+Before: A wrong winner is not tested by itself.  
+Now: The test sees it now: sets that are whole but do not say what the result says are no final.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1670 Audit issue 1416: the player ratings play when they are there, the last ten when they are not, …**  
+Before: "Which numbers play first" is not tested.  
+Now: The test sees it now: the player ratings play when they are there, the last ten when they are not, else nothing.  
+Where: `tests/backtest.test.mjs`
+
+**#1671 Audit issue 1417: the removed market is named only in the list of removed markets**  
+Before: The guard for the removed market misses some ways to write it.  
+Now: The test sees it now: the removed market is named only in the list of removed markets.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1672 Audit issue 1422: a moved line of any market, or one that is missing, and it is predicted again**  
+Before: Only one market is moved in a test.  
+Now: The test sees it now: a moved line of any market, or one that is missing, and it is predicted again.  
+Where: `tests/instant-page.test.mjs`
+
+**#1673 Audit issue 1423: two matches of one player alone are too few, three of each are enough**  
+Before: A test makes both players short at once.  
+Now: The test sees it now: two matches of one player alone are too few, three of each are enough.  
+Where: `tests/page.test.js`
+
+**#1674 Audit issue 1428: retired in best of five**  
+Before: A set handicap in best-of-five is not tested when a player gives up.  
+Now: The test sees it now: retired in best of five.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1675 Audit issue 1433: a loop counts only for the files it takes**  
+Before: A new kind of test file could be forgotten.  
+Now: The test sees it now: a loop counts only for the files it takes.  
+Where: `tests/run-guard.mjs`
+
+**#1676 Audit issue 1442: the badge says the number of requests, yellow from 70 percent and red from 90**  
+Before: The usage badge is not checked by number.  
+Now: The test sees it now: the badge says the number of requests, yellow from 70 percent and red from 90.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1677 Audit issue 1447: the test sees it now**  
+Before: A search for old names looks in one file only.  
+Now: The test sees it now: the test sees it now.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1678 Audit issue 1460: the lock is the main pick, also with the lower chance, grade and edge**  
+Before: A test of the main pick can not tell the rules apart.  
+Now: The test sees it now: the lock is the main pick, also with the lower chance, grade and edge.  
+Where: `tests/results-view.test.mjs`
+
+**#1679 Audit issue 1461: the table reads the picks of the engine, and one that became NO PLAY is not …**  
+Before: NO PLAY picks are not tested in Results.  
+Now: The test sees it now: the table reads the picks of the engine, and one that became NO PLAY is not among them.  
+Where: `tests/results-view.test.mjs`
+
+**#1680 Audit issue 1462: a running game counts as pending; a push and a void game stand in no card**  
+Before: Push, VOID and live are not tested on the cards.  
+Now: The test sees it now: a running game counts as pending; a push and a void game stand in no card.  
+Where: `tests/results-view.test.mjs`
+
+**#1681 Audit issue 1497: cloudbet gives no answer**  
+Before: An old copy is not checked for the word "old".  
+Now: The test sees it now: cloudbet gives no answer.  
+Where: `tests/worker.test.mjs`
+
+**#1682 Audit issue 1498: the key goes to Cloudbet and to nobody else, and tennis is what is asked for**  
+Before: A test does not check which sport is asked.  
+Now: The test sees it now: the key goes to Cloudbet and to nobody else, and tennis is what is asked for.  
+Where: `tests/worker.test.mjs`
+
+**#1683 Audit issue 1499: paths that are left out count for nothing**  
+Before: A guard for the test list misses one way.  
+Now: The test sees it now: paths that are left out count for nothing.  
+Where: `tests/run-guard.mjs`
+
+**#1684 Audit issue 1500: only .yml and .yaml are workflows**  
+Before: A guard counts files that are no workflow.  
+Now: The test sees it now: only .yml and .yaml are workflows.  
+Where: `tests/run-guard.mjs`
+
+**#1685 Audit issue 1692: serve**  
+Before: "Not fetched" is not checked.  
+Now: The test sees it now: serve.  
+Where: `tests/backend.test.mjs`
+
+**#1686 Audit issue 1693: and what was refused did not touch the stored pool**  
+Before: A refused upload is not checked against the stored one.  
+Now: The test sees it now: and what was refused did not touch the stored pool.  
+Where: `tests/backend.test.mjs`
+
+**#1687 Audit issue 1718: a check that is switched off is not there**  
+Before: The check only looks for the words in the workflow file; a line behind a # counts too. (Read, not run.)  
+Now: The test sees it now: a check that is switched off is not there.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1688 Audit issue 1719: removed**  
+Before: The check counts the windows and does not look which market is kept. (Read, not run.)  
+Now: The test sees it now: removed.  
+Where: `tests/backend.test.mjs`
+
+**#1689 Audit issue 1720: every number of the look is the sum of its parts**  
+Before: Only one cell of one table is compared, so the other cells may be wrong. (Read, not run.)  
+Now: The test sees it now: every number of the look is the sum of its parts.  
+Where: `tests/backtest.test.mjs`
+
+**#1690 Audit issue 1721: the duel keeps the time before and the time since apart**  
+Before: The "before" half of the duel is never read. (Read, not run.)  
+Now: The test sees it now: the duel keeps the time before and the time since apart.  
+Where: `tests/backtest.test.mjs`
+
+**#1691 Audit issue 1724: a gap that the ratings call is that big in truth, and as many games are played …**  
+Before: The check compares two answers with each other; a rating that is always the same passes. (Read, not run.)  
+Now: The test sees it now: a gap that the ratings call is that big in truth, and as many games are played as the level says.  
+Where: `tests/backtest.test.mjs`
+
+**#1692 Audit issue 1727: the total and the handicap of the first set are graded apart**  
+Before: I swapped the first-set total and the first-set handicap in the grading: the test stayed green (187 of 187).  
+Now: The test sees it now: the total and the handicap of the first set are graded apart.  
+Where: `tests/engine.test.js`
+
+**#1693 Audit issue 1728: each kind of ground has its own extra**  
+Before: I always used the hard-court number and the test stayed green (11 of 11).  
+Now: The test sees it now: each kind of ground has its own extra.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1694 Audit issue 1732: the same answer makes the list fresh again**  
+Before: Nothing checks that the renewed list really arrived. (Read, not run.)  
+Now: The test sees it now: the same answer makes the list fresh again.  
+Where: `tests/instant-page.test.mjs`
+
+**#1695 Audit issue 1738: a loop that only prints runs nothing**  
+Before: A loop that only prints the names would pass. High is too much: the workflows of today really run the tests. (Read, not run.)  
+Now: The test sees it now: a loop that only prints runs nothing.  
+Where: `tests/run-guard.mjs`
+
+**#1696 Audit issue 1739: a test in a folder below is seen, and no loop takes it**  
+Before: Tests in a subfolder are not seen. There is no such folder today. (Read, not run.)  
+Now: The test sees it now: a test in a folder below is seen, and no loop takes it.  
+Where: `tests/run-guard.mjs`
+
+**#1697 Audit issue 1740: the row the server lost is there again**  
+Before: The check does not look whether that row was really sent again. (Read, not run.)  
+Now: The test sees it now: the row the server lost is there again.  
+Where: `tests/page-audit.test.js`
+
+**#1698 Audit issue 1741: a waiting pick is asked for during seven days**  
+Before: Only 8 days and 2 days are tried. (Read, not run.)  
+Now: The test sees it now: a waiting pick is asked for during seven days.  
+Where: `tests/page-audit.test.js`
+
+**#1699 Audit issue 1742: )**  
+Before: The errors are counted, not named. (Read, not run.)  
+Now: The test sees it now: ).  
+Where: `tests/page-audit.test.js`
+
+**#1700 Audit issue 1745: yesterday and tomorrow are one day away, for the match list and for Auto Parlay**  
+Before: I broke this on a copy and the page-audit test stayed green (24 of 24). The engine itself is right today.  
+Now: The test sees it now: yesterday and tomorrow are one day away, for the match list and for Auto Parlay.  
+Where: `tests/page-audit.test.js`
+
+**#1701 Audit issue 1746: only the tennis server and Sportradar are asked, nobody else**  
+Before: Unknown requests are stopped but not written down. (Read, not run.)  
+Now: The test sees it now: only the tennis server and Sportradar are asked, nobody else.  
+Where: `tests/page.test.js`
+
+**#1702 Audit issue 1747: tomorrow's match with its own names, and the value of the choice belongs to the …**  
+Before: Only the shown names of the leagues are read. (Read, not run.)  
+Now: The test sees it now: tomorrow's match with its own names, and the value of the choice belongs to the league it shows.  
+Where: `tests/page.test.js`
+
+**#1703 Audit issue 1748: all that belongs to the saved stats is on the page, nothing else is left over, …**  
+Before: Only two boxes and the fast sign are read. (Read, not run.)  
+Now: The test sees it now: all that belongs to the saved stats is on the page, nothing else is left over, and the button for new stats can be tapped.  
+Where: `tests/page.test.js`
+
+**#1704 Audit issue 1749: each of the seven lines has SportyBet's own numbers, is checked and is open**  
+Before: For six markets the pick is compared with the same data it was made from. (Read, not run.)  
+Now: The test sees it now: each of the seven lines has SportyBet's own numbers, is checked and is open.  
+Where: `tests/page.test.js`
+
+**#1705 Audit issue 1750: each row of the table says what the pick itself says**  
+Before: The cells of the results table are never compared with the picks. (Read, not run.)  
+Now: The test sees it now: each row of the table says what the pick itself says.  
+Where: `tests/page.test.js`
+
+**#1706 Audit issue 1751: the four lines of the page, and no hidden one**  
+Before: Only the Total Games line is looked for. (Read, not run.)  
+Now: The test sees it now: the four lines of the page, and no hidden one.  
+Where: `tests/page.test.js`
+
+**#1707 Audit issue 1752: the one row of this phone went up, whole, and the result that came back is the …**  
+Before: The rows that are sent are counted, and the count is not even checked. (Read, not run.)  
+Now: The test sees it now: the one row of this phone went up, whole, and the result that came back is the server's.  
+Where: `tests/page.test.js`
+
+**#1708 Audit issue 1753: the slip holds that game, and the button can be seen and tapped**  
+Before: The check only sees that the button is there. (Read, not run.)  
+Now: The test sees it now: the slip holds that game, and the button can be seen and tapped.  
+Where: `tests/page.test.js`
+
+**#1709 Audit issue 1754: seven matches of each are enough, five or six are low, fewer very low**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: seven matches of each are enough, five or six are low, fewer very low.  
+Where: `tests/page.test.js`
+
+**#1710 Audit issue 1755: serve and return worked out by hand**  
+Before: Only the direction (plus or minus) is checked, not the numbers. (Read, not run.)  
+Now: The test sees it now: serve and return worked out by hand.  
+Where: `tests/page.test.js`
+
+**#1711 Audit issue 1756: each number of the backtest is taken up to its limits and not beyond**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: each number of the backtest is taken up to its limits and not beyond.  
+Where: `tests/page.test.js`
+
+**#1712 Audit issue 1757: eleven different matches of Sportradar's list, the newest first, each with its …**  
+Before: Only the first of the joined matches is read. (Read, not run.)  
+Now: The test sees it now: eleven different matches of Sportradar's list, the newest first, each with its own data.  
+Where: `tests/page.test.js`
+
+**#1713 Audit issue 1758: 120 days to the minute, by the day of the match, and an open pick seven days**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: 120 days to the minute, by the day of the match, and an open pick seven days.  
+Where: `tests/page.test.js`
+
+**#1714 Audit issue 1760: a match of the list that has begun is not booked**  
+Before: The match in that case is missing from the list; it is not a started one. (Read, not run.)  
+Now: The test sees it now: a match of the list that has begun is not booked.  
+Where: `tests/page.test.js`
+
+**#1715 Audit issue 1763: no function**  
+Before: The small text cutter can take the wrong function when a name begins the same way or a bracket stands inside a text. (Read, not run.)  
+Now: The test sees it now: no function.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1716 Audit issue 1766: the phone says what the server says now, also when it goes back to an earlier …**  
+Before: All corrections in that test carry the same time. (Read, not run.)  
+Now: The test sees it now: the phone says what the server says now, also when it goes back to an earlier result.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1717 Audit issue 1767: two open windows**  
+Before: Both windows write the same value. (Read, not run.)  
+Now: The test sees it now: two open windows.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1718 Audit issue 1769: the formula is that of the background run, also when a phone wrote last, and …**  
+Before: In the example the newest record is also the one of the background. (Read, not run.)  
+Now: The test sees it now: the formula is that of the background run, also when a phone wrote last, and its own matches are the ones that count.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1719 Audit issue 1771: a good match between broken ones is kept, with its lines**  
+Before: There is no good match in that example, so an empty answer passes. (Read, not run.)  
+Now: The test sees it now: a good match between broken ones is kept, with its lines.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1720 Audit issue 1772: the app**  
+Before: No good request is tried, so "always 404" passes. (Read, not run.)  
+Now: The test sees it now: the app.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1721 Audit issue 1773: the first look is after**  
+Before: Only the first two hours are looked at. (Read, not run.)  
+Now: The test sees it now: the first look is after.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1722 Audit issue 1774: a phone that turns them off is taken away, only that one**  
+Before: Only an address that does not exist is taken off the list. (Read, not run.)  
+Now: The test sees it now: a phone that turns them off is taken away, only that one.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1723 Audit issue 1775: the share of the games itself**  
+Before: The share itself is never read. (Read, not run.)  
+Now: The test sees it now: the share of the games itself.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1724 Audit issue 1785: no name and no match number in the log**  
+Before: The pattern misses match numbers from 2000 on. (Read, not run.)  
+Now: The test sees it now: no name and no match number in the log.  
+Where: `tests/real.test.mjs`
+
+**#1725 Audit issue 1786: forty games, then forty more, then the rest; another switch begins again with …**  
+Before: Never more than 40 games in the test. (Read, not run.)  
+Now: The test sees it now: forty games, then forty more, then the rest; another switch begins again with forty.  
+Where: `tests/results-view.test.mjs`
+
+**#1726 Audit issue 1787: the line under the cards**  
+Before: The line with the hit rate is never read. (Read, not run.)  
+Now: The test sees it now: the line under the cards.  
+Where: `tests/results-view.test.mjs`
+
+**#1727 Audit issue 1788: the list of leagues opens on top, a press chooses and the next one lets go, and …**  
+Before: Taking a league off again, and a new start with the saved choice, are never tried. (Read, not run.)  
+Now: The test sees it now: the list of leagues opens on top, a press chooses and the next one lets go, and what was chosen is still chosen the next time.  
+Where: `tests/results-view.test.mjs`
+
+**#1728 Audit issue 1789: then the chance, then the grade, then the edge, then the name**  
+Before: In the example the best chance also has the best grade and edge. (Read, not run.)  
+Now: The test sees it now: then the chance, then the grade, then the edge, then the name.  
+Where: `tests/results-view.test.mjs`
+
+**#1729 Audit issue 1790: what really happened stands there in plain words, for every market and also …**  
+Before: Only a few of the result texts are read. (Read, not run.)  
+Now: The test sees it now: what really happened stands there in plain words, for every market and also when it is lost, level, live or not known.  
+Where: `tests/results-view.test.mjs`
+
+**#1730 Audit issue 1791: today is the day of the phone**  
+Before: I let tomorrow count as today: the test stayed green (22 of 22).  
+Now: The test sees it now: today is the day of the phone.  
+Where: `tests/results-view.test.mjs`
+
+**#1731 Audit issue 1818: a brother with the same surname is another player**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: a brother with the same surname is another player.  
+Where: `tests/worker.test.mjs`
+
+**#1732 Audit issue 1819: every market has its own line and prices, and the side is told by its name, not …**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: every market has its own line and prices, and the side is told by its name, not by its place.  
+Where: `tests/worker.test.mjs`
+
+**#1733 Audit issue 1820: a push to another branch starts nothing for main**  
+Before: The test does not look on which branch the workflow runs. All of today run on main. (Read, not run.)  
+Now: The test sees it now: a push to another branch starts nothing for main.  
+Where: `tests/run-guard.mjs`
+
+**#1734 Audit issue 1821: a match in the same shape that was given up, not played or put off is left out; …**  
+Before: All 12 matches in that example are best of three and played to the end. (Read, not run.)  
+Now: The test sees it now: a match in the same shape that was given up, not played or put off is left out; five sets and a match tie-break are read as such.  
+Where: `tests/page.test.js`
+
+**#1735 Audit issue 1822: the one row of this phone went up, whole, and the result that came back is the …**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today. (1752 and 1988 say the same.)  
+Now: The test sees it now: the one row of this phone went up, whole, and the result that came back is the server's.  
+Where: `tests/page.test.js`
+
+**#1736 Audit issue 1823: the league with a match and how many**  
+Before: Only the number of leagues is checked. (Read, not run.)  
+Now: The test sees it now: the league with a match and how many.  
+Where: `tests/page.test.js`
+
+**#1737 Audit issue 1824: the check and the booking use the lines that are there**  
+Before: The value is read and never used. (Read, not run.)  
+Now: The test sees it now: the check and the booking use the lines that are there.  
+Where: `tests/page.test.js`
+
+**#1738 Audit issue 1825: the new start is Sportradar**  
+Before: The new start time is not checked exactly, and a missing match is never tried. (Read, not run.)  
+Now: The test sees it now: the new start is Sportradar.  
+Where: `tests/page.test.js`
+
+**#1739 Audit issue 1826: underdogs counted by hand**  
+Before: There are no settled games in that check, so it can not fail. (Read, not run.)  
+Now: The test sees it now: underdogs counted by hand.  
+Where: `tests/page.test.js`
+
+**#1740 Audit issue 1827: seven matches of each are enough, five or six are low, fewer very low**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: seven matches of each are enough, five or six are low, fewer very low.  
+Where: `tests/page.test.js`
+
+**#1741 Audit issue 1832: every format, every value, the ones that can not happen too**  
+Before: Values that can not happen are not looked at. (Read, not run.)  
+Now: The test sees it now: every format, every value, the ones that can not happen too.  
+Where: `tests/backtest.test.mjs`
+
+**#1742 Audit issue 1837: a projection, a line or an edge of nought is a number like another**  
+Before: A real zero is never tried. (Read, not run.)  
+Now: The test sees it now: a projection, a line or an edge of nought is a number like another.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1743 Audit issue 1841: the version stands on every pick, and there are picks**  
+Before: With no picks at all the check passes too. (Read, not run.)  
+Now: The test sees it now: the version stands on every pick, and there are picks.  
+Where: `tests/form-page.test.mjs`
+
+**#1744 Audit issue 1842: the honest chance moves with the line that is played**  
+Before: I dropped the part for a line that is not the main line and the test stayed green (11 of 11).  
+Now: The test sees it now: the honest chance moves with the line that is played.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1745 Audit issue 1845: an unmoved line keeps the saved result, a moved line predicts again**  
+Before: The first status is not checked. (Read, not run.)  
+Now: The test sees it now: an unmoved line keeps the saved result, a moved line predicts again.  
+Where: `tests/instant-page.test.mjs`
+
+**#1746 Audit issue 1846: no price anywhere in the match, however deep**  
+Before: True: a price inside best.book is not seen. But a search for "ev" at any depth hits eventId, which has to be there: the test would go red for nothing.  
+Now: The test sees it now: no price anywhere in the match, however deep.  
+Where: `tests/instant-page.test.mjs`
+
+**#1747 Audit issue 1847: everything is asked of the engine's own server**  
+Before: The host of the request is not written down. (Read, not run.)  
+Now: The test sees it now: everything is asked of the engine's own server.  
+Where: `tests/instant-page.test.mjs`
+
+**#1748 Audit issue 1861: a workflow that only a clock starts does not count**  
+Before: It is enough that a test stands in any workflow, also one that never runs after a change. (Read, not run.)  
+Now: The test sees it now: a workflow that only a clock starts does not count.  
+Where: `tests/run-guard.mjs`
+
+**#1749 Audit issue 1862: )**  
+Before: Nobody counts how often the picks are sent. (Read, not run.)  
+Now: The test sees it now: ).  
+Where: `tests/page-audit.test.js`
+
+**#1750 Audit issue 1864: form that can not be counted never says failed, form that failed does**  
+Before: The word "failed" beside it is not excluded. (Read, not run.)  
+Now: The test sees it now: form that can not be counted never says failed, form that failed does.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1751 Audit issue 1865: no injury box under any spelling**  
+Before: The check looks for a piece of text only. (Read, not run.)  
+Now: The test sees it now: no injury box under any spelling.  
+Where: `tests/phase5-tn-f.test.mjs`
+
+**#1752 Audit issue 1866: such a name is not on the window, and is seen this way**  
+Before: The names are only looked for on "window"; a name made with const would not be seen. (Read, not run.)  
+Now: The test sees it now: such a name is not on the window, and is seen this way.  
+Where: `tests/page.test.js`
+
+**#1753 Audit issue 1870: five matches of each on this court, not four**  
+Before: 12 matches pass and 0 do not; 4 or 5 matches, or one player with too few, are never tried. (Read, not run.)  
+Now: The test sees it now: five matches of each on this court, not four.  
+Where: `tests/page.test.js`
+
+**#1754 Audit issue 1871: the last ten are the newest ten in whatever order the picks stand**  
+Before: The matches already stand newest first, so nothing shows that the page sorts them. (Read, not run.)  
+Now: The test sees it now: the last ten are the newest ten in whatever order the picks stand.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1755 Audit issue 1872: only a pick that became NO PLAY is not counted, on any market and side**  
+Before: The NO PLAY pick also has another market, side and line, so the reason is not clear. (Read, not run.)  
+Now: The test sees it now: only a pick that became NO PLAY is not counted, on any market and side.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1756 Audit issue 1873: a result this phone found itself is not turned over**  
+Before: The check reads only win or loss; the number and the settler can change unseen. (Read, not run.)  
+Now: The test sees it now: a result this phone found itself is not turned over.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1757 Audit issue 1874: a restored pick, the same one, stays after the next pull, and goes to the …**  
+Before: The pick that came back is not read, only that something was sent. (Read, not run.)  
+Now: The test sees it now: a restored pick, the same one, stays after the next pull, and goes to the server again.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1758 Audit issue 1875: the right PIN hands out a token that opens, a made-up one does not, and nothing …**  
+Before: Only HTTP 200 and an empty store are checked, not the unlock itself. (Read, not run.)  
+Now: The test sees it now: the right PIN hands out a token that opens, a made-up one does not, and nothing else is thrown away.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1759 Audit issue 1876: a result that is there is graded**  
+Before: Only cases that must be refused are tried. (Read, not run.)  
+Now: The test sees it now: a result that is there is graded.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1760 Audit issue 1877: twenty-five are really asked for, the answers are in the list, and only the …**  
+Before: I let the server name every match as missing: the test stayed green (47 of 47).  
+Now: The test sees it now: twenty-five are really asked for, the answers are in the list, and only the ones without an answer are named as missing.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1761 Audit issue 1885: the icon can be seen and pressed**  
+Before: It is enough that the button exists. (Read, not run.)  
+Now: The test sees it now: the icon can be seen and pressed.  
+Where: `tests/results-view.test.mjs`
+
+**#1762 Audit issue 1886: a name with signs of a page in it is only a name**  
+Before: No name holds a sign like <, so the protection is never tried. (Read, not run.)  
+Now: The test sees it now: a name with signs of a page in it is only a name.  
+Where: `tests/results-view.test.mjs`
+
+**#1763 Audit issue 1887: today is the day of the phone**  
+Before: At 19:00 the day is the same in Nigeria and in world time. (Read, not run.)  
+Now: The test sees it now: today is the day of the phone.  
+Where: `tests/results-view.test.mjs`
+
+**#1764 Audit issue 1923: the main line is the one with the most even prices, wherever it stands**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: the main line is the one with the most even prices, wherever it stands.  
+Where: `tests/worker.test.mjs`
+
+**#1765 Audit issue 1924: every market has its own line and prices, and the side is told by its name, not …**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: every market has its own line and prices, and the side is told by its name, not by its place.  
+Where: `tests/worker.test.mjs`
+
+**#1766 Audit issue 1925: the key goes to Cloudbet and to nobody else, and tennis is what is asked for**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: the key goes to Cloudbet and to nobody else, and tennis is what is asked for.  
+Where: `tests/worker.test.mjs`
+
+**#1767 Audit issue 1926: no price of Cloudbet stands anywhere in the answer, under any name**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: no price of Cloudbet stands anywhere in the answer, under any name.  
+Where: `tests/worker.test.mjs`
+
+**#1768 Audit issue 1927: a loop that skips a test on its next line does not start it**  
+Before: A "skip this one" on the next line is not seen. The workflows of today have no such line. (Read, not run.)  
+Now: The test sees it now: a loop that skips a test on its next line does not start it.  
+Where: `tests/run-guard.mjs`
+
+**#1769 Audit issue 1928: a workflow that only a tag starts does not count**  
+Before: A workflow that starts only on a tag counts as well. There is none today. (Read, not run.)  
+Now: The test sees it now: a workflow that only a tag starts does not count.  
+Where: `tests/run-guard.mjs`
+
+**#1770 Audit issue 1929: a longer name, or a name that is only printed, is no test that ran**  
+Before: A name inside an echo counts as a test that ran. (Read, not run.)  
+Now: The test sees it now: a longer name, or a name that is only printed, is no test that ran.  
+Where: `tests/run-guard.mjs`
+
+**#1771 Audit issue 1986: each of the seven lines has SportyBet's own numbers, is checked and is open**  
+Before: The booking numbers of six markets are compared with themselves. (Read, not run.)  
+Now: The test sees it now: each of the seven lines has SportyBet's own numbers, is checked and is open.  
+Where: `tests/page.test.js`
+
+**#1772 Audit issue 1988: the one row of this phone went up, whole, and the result that came back is the …**  
+Before: Only counts are read; an empty upload passes. (Read, not run.)  
+Now: The test sees it now: the one row of this phone went up, whole, and the result that came back is the server's.  
+Where: `tests/page.test.js`
+
+**#1773 Audit issue 1989: the phone works out win or loss itself from the number, whatever the word …**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: the phone works out win or loss itself from the number, whatever the word beside it says.  
+Where: `tests/page.test.js`
+
+**#1774 Audit issue 1990: a wrong PIN opens nothing, keeps nothing, lets no request through and says how …**  
+Before: A wrong PIN is never typed in this file. The pin-own and lock tests do try one. (Read, not run.)  
+Now: The test sees it now: a wrong PIN opens nothing, keeps nothing, lets no request through and says how many tries are left.  
+Where: `tests/page.test.js`
+
+**#1775 Audit issue 1991: no league of a kind that is left out stands in the list, by its kind or by its …**  
+Before: Only the name of the league is looked at. (Read, not run.)  
+Now: The test sees it now: no league of a kind that is left out stands in the list, by its kind or by its name, and none gets in.  
+Where: `tests/page.test.js`
+
+**#1776 Audit issue 1994: the first pause lasts 15 seconds**  
+Before: Two of the three values are not put back, and the waiting time is not checked. (Read, not run.)  
+Now: The test sees it now: the first pause lasts 15 seconds.  
+Where: `tests/page.test.js`
+
+**#1777 Audit issue 1996: this workflow may read and nothing else**  
+Before: Another permission beside "contents: read" is not seen. (clock.yml and shadow-run.yml need "actions: write"; the check is about the other files, so the fix is right.) (Read, not run.)  
+Now: The test sees it now: this workflow may read and nothing else.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1778 Audit issue 2010: the two sides and the push of ${k} at ${l}**  
+Before: I swapped the two sides of the players' totals and the first-set total: four tests stayed green (187, 94, 12 and 24).  
+Now: The test sees it now: the two sides and the push of ${k} at ${l}.  
+Where: `tests/engine.test.js`
+
+**#1779 Audit issue 2011: the chance of 6-0 and 0-6 in an advantage set**  
+Before: Only the sum and the possible scores are checked. (Read, not run.)  
+Now: The test sees it now: the chance of 6-0 and 0-6 in an advantage set.  
+Where: `tests/engine.test.js`
+
+**#1780 Audit issue 2013: it was asked again**  
+Before: The PIN is never typed there; the page just asks again after a while. (Read, not run.)  
+Now: The test sees it now: it was asked again.  
+Where: `tests/form-page.test.mjs`
+
+**#1781 Audit issue 2020: the gap and the level of women are worked out in the same way**  
+Before: True by reading: for women only the day spread is looked at.  
+Now: The test sees it now: the gap and the level of women are worked out in the same way.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1782 Audit issue 2022: the lines the leg was made on are kept with it, all seven**  
+Before: Only "is there something" is checked. (Read, not run.)  
+Now: The test sees it now: the lines the leg was made on are kept with it, all seven.  
+Where: `tests/instant-page.test.mjs`
+
+**#1783 Audit issue 2023: every other pick is the same too, saved or predicted again, and not only as many**  
+Before: The other picks are only counted. (Read, not run.)  
+Now: The test sees it now: every other pick is the same too, saved or predicted again, and not only as many.  
+Where: `tests/instant-page.test.mjs`
+
+**#1784 Audit issue 2024: a match that is all NO PLAY has no leg and no other picks**  
+Before: The empty best pick is not checked. (Read, not run.)  
+Now: The test sees it now: a match that is all NO PLAY has no leg and no other picks.  
+Where: `tests/instant-page.test.mjs`
+
+**#1785 Audit issue 2025: a saved prediction fills without one request, of any kind**  
+Before: Too many addresses are let through. (Read, not run.)  
+Now: The test sees it now: a saved prediction fills without one request, of any kind.  
+Where: `tests/instant-page.test.mjs`
+
+**#1786 Audit issue 2026: the result is the pick of every market, with its grade and chance**  
+Before: "Total Games: NO PLAY" passes too. (Read, not run.)  
+Now: The test sees it now: the result is the pick of every market, with its grade and chance.  
+Where: `tests/instant-page.test.mjs`
+
+**#1787 Audit issue 2027: the results icon is smaller than every other one beside it**  
+Before: No other icon is measured. (Read, not run.)  
+Now: The test sees it now: the results icon is smaller than every other one beside it.  
+Where: `tests/instant-page.test.mjs`
+
+**#1788 Audit issue 2054: a test that ends in .cjs is seen too, another ending is refused**  
+Before: A file that ends in .test.cjs is not seen. There is none today. (Read, not run.)  
+Now: The test sees it now: a test that ends in .cjs is seen too, another ending is refused.  
+Where: `tests/run-guard.mjs`
+
+**#1789 Audit issue 2055: after another name in the first or the second box the chosen match, its past …**  
+Before: Only the name of Player A is changed. (Read, not run.)  
+Now: The test sees it now: after another name in the first or the second box the chosen match, its past and its lines are gone.  
+Where: `tests/page-audit.test.js`
+
+**#1790 Audit issue 2056: the whole text is copied; a refusal is told, by a message and by the answer**  
+Before: The case "copying did not work" is never tried. (Read, not run.)  
+Now: The test sees it now: the whole text is copied; a refusal is told, by a message and by the answer.  
+Where: `tests/page-audit.test.js`
+
+**#1791 Audit issue 2057: another bend is found too**  
+Before: I let the calibration always give the same two numbers: the test stayed green (94 of 94).  
+Now: The test sees it now: another bend is found too.  
+Where: `tests/page.test.js`
+
+**#1792 Audit issue 2058: match Winner, 1st Set Winner, Total Sets and Winner & Total are deleted from …**  
+Before: The rows are counted, not named. (Read, not run.)  
+Now: The test sees it now: match Winner, 1st Set Winner, Total Sets and Winner & Total are deleted from this device and never graded or scored.  
+Where: `tests/page.test.js`
+
+**#1793 Audit issue 2059: one press on PREDICTIONS locks the engine; there is one such button, to be seen …**  
+Before: Only the text of the PREDICTIONS button is looked for. (The button itself is your own design and stays.) (Read, not run.)  
+Now: The test sees it now: one press on PREDICTIONS locks the engine; there is one such button, to be seen and to be pressed.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1794 Audit issue 2062: and nothing of it is kept**  
+Before: The store is not read after the refusal. (Read, not run.)  
+Now: The test sees it now: and nothing of it is kept.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1795 Audit issue 2065: predict can be pressed when a league is chosen and nothing runs, and only then**  
+Before: A piece of the line is enough. (Read, not run.)  
+Now: The test sees it now: predict can be pressed when a league is chosen and nothing runs, and only then.  
+Where: `tests/phase5-tn-f.test.mjs`
+
+**#1796 Audit issue 2067: the health page tells the truth about the key, the storage and the lock**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: the health page tells the truth about the key, the storage and the lock.  
+Where: `tests/worker.test.mjs`
+
+**#1797 Audit issue 2157: the slip takes this match, this market, this line and the side that is picked**  
+Before: True, and the most important of the test gaps: I swapped the two booking sides of a moved line and the test stayed green (17 of 17). The engine itself books the right side today; the test would not see it if that broke.  
+Now: The test sees it now: the slip takes this match, this market, this line and the side that is picked.  
+Where: `tests/buffer-line.test.js`
+
+**#1798 Audit issue 2158: a line on the list that can not be taken**  
+Before: No bad line is ever offered, so the filters could be taken out unseen. (Read, not run.)  
+Now: The test sees it now: a line on the list that can not be taken.  
+Where: `tests/buffer-line.test.js`
+
+**#1799 Audit issue 2159: a whole line that is refused stays refused**  
+Before: A NO PLAY on a whole line is never tried. (Read, not run.)  
+Now: The test sees it now: a whole line that is refused stays refused.  
+Where: `tests/buffer-line.test.js`
+
+**#1800 Audit issue 2160: how many of 2 to 10 meetings must back a pick**  
+Before: True for the test file (17 of 17 with a table that asks all meetings for 3 to 9). The real-lines test does go red on it, so it can not slip through unseen.  
+Now: The test sees it now: how many of 2 to 10 meetings must back a pick.  
+Where: `tests/buffer-line.test.js`
+
+**#1801 Audit issue 2161: a match that ended on the line says nothing for or against**  
+Before: I counted a game exactly on the line as a loss and the test stayed green (17 of 17).  
+Now: The test sees it now: a match that ended on the line says nothing for or against.  
+Where: `tests/buffer-line.test.js`
+
+**#1802 Audit issue 2162: every market was tried on a whole line for both sides**  
+Before: The new chance, grade and difference of the moved line are not read. (Read, not run.)  
+Now: The test sees it now: every market was tried on a whole line for both sides.  
+Where: `tests/buffer-line.test.js`
+
+**#1803 Audit issue 2163: opened again, the page starts in Hard**  
+Before: The page is never loaded again after a tap on Normal. (Read, not run.)  
+Now: The test sees it now: opened again, the page starts in Hard.  
+Where: `tests/buffer-line.test.js`
+
+**#1804 Audit issue 2165: the games of**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the games of.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1805 Audit issue 2170: a history never mixes men and women, best of three and of five, or two tours**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: a history never mixes men and women, best of three and of five, or two tours.  
+Where: `tests/backtest.test.mjs`
+
+**#1806 Audit issue 2175: the set handicap and the handicap of the first set follow the rule for both …**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the set handicap and the handicap of the first set follow the rule for both players.  
+Where: `tests/buffer-line.test.js`
+
+**#1807 Audit issue 2177: the win chance that is needed is the one that was learnt, and the higher of the …**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the win chance that is needed is the one that was learnt, and the higher of the two.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1808 Audit issue 2183: the minutes of the last seven days are added up**  
+Before: I put this fault into a copy and the test stayed green. The engine itself is right today.  
+Now: The test sees it now: the minutes of the last seven days are added up.  
+Where: `tests/engine.test.js`
+
+**#1809 Audit issue 2184: a player who was away is known less well**  
+Before: I put this fault into a copy and the test stayed green. The engine itself is right today.  
+Now: The test sees it now: a player who was away is known less well.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1810 Audit issue 2192: only an open pick of this match, made under the rule of now, fills the table**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: only an open pick of this match, made under the rule of now, fills the table.  
+Where: `tests/instant-page.test.mjs`
+
+**#1811 Audit issue 2193: another match was chosen while Run waited**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: another match was chosen while Run waited.  
+Where: `tests/instant-page.test.mjs`
+
+**#1812 Audit issue 2201: a text beside the workflows does not count**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: a text beside the workflows does not count.  
+Where: `tests/run-guard.mjs`
+
+**#1813 Audit issue 2202: rule 1 in full**  
+Before: True as an observation: the test guards the text of the owner's rules and that every test runs; most rules (for example "straight to main") can not be checked by a test at all.  
+Now: The test sees it now: rule 1 in full.  
+Where: `tests/owner-rules.test.mjs`
+
+**#1814 Audit issue 2207: )**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: ).  
+Where: `tests/page-audit.test.js`
+
+**#1815 Audit issue 2208: the list of tomorrow holds the matches of the Nigerian day, wherever the phone …**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the list of tomorrow holds the matches of the Nigerian day, wherever the phone is.  
+Where: `tests/page-audit.test.js`
+
+**#1816 Audit issue 2210: with C a grade C game stands in the table, with B it does not**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: with C a grade C game stands in the table, with B it does not.  
+Where: `tests/page.test.js`
+
+**#1817 Audit issue 2213: the sets that are there are read, in their order, and a blank one ends it all**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the sets that are there are read, in their order, and a blank one ends it all.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1818 Audit issue 2214: every way the report shows is the way it is called**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: every way the report shows is the way it is called.  
+Where: `tests/phase5-tn-f.test.mjs`
+
+**#1819 Audit issue 2217: each of the two presses asked for the picks once**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: each of the two presses asked for the picks once.  
+Where: `tests/proven-fixes-page.test.mjs`
+
+**#1820 Audit issue 2222: the list of leagues opens on top, a press chooses and the next one lets go, and …**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: the list of leagues opens on top, a press chooses and the next one lets go, and what was chosen is still chosen the next time.  
+Where: `tests/results-view.test.mjs`
+
+**#1821 Audit issue 2234: the first set of every market is a market of the first set or none, never one …**  
+Before: True for the test's own list, although a broad fault (first-set winner taken for match winner) is seen by the worker and the cb-fallback test.  
+Now: The test sees it now: the first set of every market is a market of the first set or none, never one of the match.  
+Where: `tests/worker.test.mjs`
+
+**#1822 Audit issue 2235: cloudbet gives no answer**  
+Before: I put this fault into a copy and the test stayed green. The engine itself is right today.  
+Now: The test sees it now: cloudbet gives no answer.  
+Where: `tests/worker.test.mjs`
+
+**#1823 Audit issue 2236: every test, .js and .cjs too, is started after a change of the page; never …**  
+Before: tests/workflows.test.mjs looks only at .test.mjs files. The owner-rules test does look at .test.js too.  
+Now: The test sees it now: every test, .js and .cjs too, is started after a change of the page; never started.  
+Where: `tests/workflows.test.mjs`
+
+**#1824 Audit issue 2276: who serves first changes the first set, and changing the players over mirrors it**  
+Before: I ignored who serves first and the engine test and the formula-numbers test stayed green (187 of 187 and 11 of 11).  
+Now: The test sees it now: who serves first changes the first set, and changing the players over mirrors it.  
+Where: `tests/engine.test.js`
+
+**#1825 Audit issue 2304: both begin at**  
+Before: True: the check adds the two players together (2700), so 1500 and 1200 would pass as well.  
+Now: The test sees it now: both begin at.  
+Where: `tests/engine.test.js`
+
+**#1826 Audit issue 2306: the gap of a win chance fits the format and the spread it was made for**  
+Before: I ignored the uncertainty and the format in that step, and the backtest test stayed green (18 of 18).  
+Now: The test sees it now: the gap of a win chance fits the format and the spread it was made for.  
+Where: `tests/backtest.test.mjs`
+
+**#1827 Audit issue 2310: the model of the last ten matches**  
+Before: I set the gap of every model to 0 and the test stayed green (11 of 11).  
+Now: The test sees it now: the model of the last ten matches.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1828 Audit issue 2318: a held pick has no grade, says it is held and what it was, and keeps its chance**  
+Before: I left out blockedPick, leaguePaused and the emptied grade, and three tests stayed green.  
+Now: The test sees it now: a held pick has no grade, says it is held and what it was, and keeps its chance.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1829 Audit issue 2321: twenty-five are really asked for, the answers are in the list, and only the …**  
+Before: I let the server name every match it was asked for as missing, and the test stayed green (47 of 47).  
+Now: The test sees it now: twenty-five are really asked for, the answers are in the list, and only the ones without an answer are named as missing.  
+Where: `tests/proven-fixes.test.mjs`
+
+**#1830 Audit issue 2332: turned round**  
+Before: I swapped the prices of the two players' totals when the names are turned round, and the test stayed green (59 of 59).  
+Now: The test sees it now: turned round.  
+Where: `tests/worker.test.mjs`
+
+**#1831 Audit issue 2340: all seven markets are among the picks**  
+Before: The list of markets is never checked; five of the seven could be gone. (Read, not run.)  
+Now: The test sees it now: all seven markets are among the picks.  
+Where: `tests/page.test.js`
+
+**#1832 Audit issue 2341: the table and the report show the same numbers**  
+Before: The table with wins and losses is never read. (Read, not run.)  
+Now: The test sees it now: the table and the report show the same numbers.  
+Where: `tests/page.test.js`
+
+**#1833 Audit issue 2342: only the own server is spared**  
+Before: I let the pause stop every request and not only those to the server: the test stayed green (94 of 94).  
+Now: The test sees it now: only the own server is spared.  
+Where: `tests/page.test.js`
+
+**#1834 Audit issue 2343: the number of every settled pick**  
+Before: Only the first of four numbers is read. (Read, not run.)  
+Now: The test sees it now: the number of every settled pick.  
+Where: `tests/page.test.js`
+
+**#1835 Audit issue 2344: the first set, a level score, a void, an open and an empty one**  
+Before: First set, level and void are never tried. (Read, not run.)  
+Now: The test sees it now: the first set, a level score, a void, an open and an empty one.  
+Where: `tests/page.test.js`
+
+**#1836 Audit issue 2345: all that belongs to the saved stats is on the page, nothing else is left over, …**  
+Before: It is enough that the buttons exist. (Read, not run.)  
+Now: The test sees it now: all that belongs to the saved stats is on the page, nothing else is left over, and the button for new stats can be tapped.  
+Where: `tests/page.test.js`
+
+**#1837 Audit issue 2346: only the tennis server and Sportradar are asked, nobody else**  
+Before: The host is not looked at; the server of another sport would pass. (Read, not run.)  
+Now: The test sees it now: only the tennis server and Sportradar are asked, nobody else.  
+Where: `tests/page.test.js`
+
+**#1838 Audit issue 2347: the new start is Sportradar**  
+Before: The made-up answer comes for every match number. (Read, not run.)  
+Now: The test sees it now: the new start is Sportradar.  
+Where: `tests/page.test.js`
+
+**#1839 Audit issue 2348: the typed handicap is kept with its own line**  
+Before: The saved line is stored and never compared. (Read, not run.)  
+Now: The test sees it now: the typed handicap is kept with its own line.  
+Where: `tests/page.test.js`
+
+**#1840 Audit issue 2349: each of the seven lines has SportyBet's own numbers, is checked and is open**  
+Before: The signs "checked" and "closed" of the lines are not read. (Read, not run.)  
+Now: The test sees it now: each of the seven lines has SportyBet's own numbers, is checked and is open.  
+Where: `tests/page.test.js`
+
+**#1841 Audit issue 2357: what is no play**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: what is no play.  
+Where: `tests/page.test.js`
+
+**#1842 Audit issue 2358: the number of matches counts as well as the games, each by itself and together**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: the number of matches counts as well as the games, each by itself and together.  
+Where: `tests/page.test.js`
+
+**#1843 Audit issue 2359: each number of the backtest is taken up to its limits and not beyond**  
+Before: Only one of the three limits is crossed. (Read, not run.)  
+Now: The test sees it now: each number of the backtest is taken up to its limits and not beyond.  
+Where: `tests/page.test.js`
+
+**#1844 Audit issue 2360: ten rated matches of each, not nine**  
+Before: I broke this on a copy and the page test stayed green (94 of 94). The engine itself is right today.  
+Now: The test sees it now: ten rated matches of each, not nine.  
+Where: `tests/page.test.js`
+
+**#1845 Audit issue 2361: pushes and what the model said**  
+Before: The pushes and what the model said are not read. (Read, not run.)  
+Now: The test sees it now: pushes and what the model said.  
+Where: `tests/page.test.js`
+
+**#1846 Audit issue 2362: 200 games are enough, 199 are not**  
+Before: Exactly 200 games is never tried. (Read, not run.)  
+Now: The test sees it now: 200 games are enough, 199 are not.  
+Where: `tests/page.test.js`
+
+**#1847 Audit issue 2363: all seven boxes and all kept picks name SportyBet as their source**  
+Before: Two of the seven sources are read. (Read, not run.)  
+Now: The test sees it now: all seven boxes and all kept picks name SportyBet as their source.  
+Where: `tests/page.test.js`
+
+**#1848 Audit issue 2364: three meetings, each once, seen from the first player**  
+Before: Only one true meeting is in the example. (Read, not run.)  
+Now: The test sees it now: three meetings, each once, seen from the first player.  
+Where: `tests/page-audit.test.js`
+
+**#1849 Audit issue 2365: the Debug view shows the notes, markup as text**  
+Before: The Debug page is never opened there. (Read, not run.)  
+Now: The test sees it now: the Debug view shows the notes, markup as text.  
+Where: `tests/page-audit.test.js`
+
+**#1850 Audit issue 2366: the label of every meetings box says how many there are**  
+Before: Only one meeting is tried. (Read, not run.)  
+Now: The test sees it now: the label of every meetings box says how many there are.  
+Where: `tests/page-audit.test.js`
+
+**#1851 Audit issue 2367: every model is called by its own name**  
+Before: Only one model name is tried. (Read, not run.)  
+Now: The test sees it now: every model is called by its own name.  
+Where: `tests/page-audit.test.js`
+
+**#1852 Audit issue 2368: notes, scans, flags and games of yesterday, today and tomorrow stay, older ones …**  
+Before: Yesterday is never in the example. (Read, not run.)  
+Now: The test sees it now: notes, scans, flags and games of yesterday, today and tomorrow stay, older ones go.  
+Where: `tests/page-audit.test.js`
+
+**#1853 Audit issue 2369: notes, scans, flags and games of yesterday, today and tomorrow stay, older ones …**  
+Before: The saved games are never in the example. (Read, not run.)  
+Now: The test sees it now: notes, scans, flags and games of yesterday, today and tomorrow stay, older ones go.  
+Where: `tests/page-audit.test.js`
+
+**#1854 Audit issue 2370: the report judges 0.48 with a push of 0.2 as 0.6, leaves out what ended on the …**  
+Before: The rows of the example have no bookmaker chance in them. (Read, not run.)  
+Now: The test sees it now: the report judges 0.48 with a push of 0.2 as 0.6, leaves out what ended on the line and reads no price.  
+Where: `tests/page-audit.test.js`
+
+**#1855 Audit issue 2371: a row deleted or changed during the wait stays deleted or changed**  
+Before: No row is deleted or changed during the wait. (Read, not run.)  
+Now: The test sees it now: a row deleted or changed during the wait stays deleted or changed.  
+Where: `tests/page-audit.test.js`
+
+**#1856 Audit issue 2372: the test sees it now**  
+Before: There is no time limit, so a stuck sign would hang the test. (Read, not run.)  
+Now: The test sees it now: the test sees it now.  
+Where: `tests/page-audit.test.js`
+
+**#1857 Audit issue 2373: a fault before the engine is ready shows the crash screen once**  
+Before: The error screen is never made to appear. It could be gone and nobody would see it. (Read, not run.)  
+Now: The test sees it now: a fault before the engine is ready shows the crash screen once.  
+Where: `tests/page-audit.test.js`
+
+**#1858 Audit issue 2374: a player**  
+Before: Only the match number holds a bad sign, not the names. (Read, not run.)  
+Now: The test sees it now: a player.  
+Where: `tests/page-audit.test.js`
+
+**#1859 Audit issue 2375: records of the leagues count for six hours, on the phone and in a page that …**  
+Before: I took the 6-hour limit of the league check away: three tests stayed green (26, 9 and 4).  
+Now: The test sees it now: records of the leagues count for six hours, on the phone and in a page that stays open; without them every pick is held.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1860 Audit issue 2376: service counts**  
+Before: I let impossible return numbers through and both named tests stayed green (26 of 26 and 60 of 60).  
+Now: The test sees it now: service counts.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#1861 Audit issue 2380: no helper of the basketball app is named in any form**  
+Before: Only one way of writing is forbidden. None of the names stands in the page today. (Read, not run.)  
+Now: The test sees it now: no helper of the basketball app is named in any form.  
+Where: `tests/audit-fixes.test.mjs`
+
+**#1862 Audit issue 2382: the test sees it now**  
+Before: The HTTP status is not read. (Read, not run.)  
+Now: The test sees it now: the test sees it now.  
+Where: `tests/backend.test.mjs`
+
+**#1863 Audit issue 2384: each old pick stands in the file of its own day and nowhere else**  
+Before: There are already two files before the check begins. (Read, not run.)  
+Now: The test sees it now: each old pick stands in the file of its own day and nowhere else.  
+Where: `tests/backend.test.mjs`
+
+**#1864 Audit issue 2385: nor does a match that began two hours before and is still being played; one …**  
+Before: Matches that began 1 to 3 hours before are not looked at. (Read, not run.)  
+Now: The test sees it now: nor does a match that began two hours before and is still being played; one that began five hours before counts.  
+Where: `tests/backtest.test.mjs`
+
+**#1865 Audit issue 2386: with shuffled results the past is worth nothing in any market, to neither side**  
+Before: Only one of the seven markets is read. (Read, not run.)  
+Now: The test sees it now: with shuffled results the past is worth nothing in any market, to neither side.  
+Where: `tests/backtest.test.mjs`
+
+**#1866 Audit issue 2393: an answer is kept and given again for as long as it may, then asked for anew, …**  
+Before: The test works with fixed waiting times and can go red, or green, by chance on a slow computer. (Read, not run.)  
+Now: The test sees it now: an answer is kept and given again for as long as it may, then asked for anew, and an older answer that comes late is not kept.  
+Where: `tests/cross-engine-51-100.test.mjs`
+
+**#1867 Audit issue 2398: the slip takes this match, this market, this line and the side that is picked**  
+Before: No first-set market with a whole line is tried. (Read, not run.)  
+Now: The test sees it now: the slip takes this match, this market, this line and the side that is picked.  
+Where: `tests/buffer-line.test.js`
+
+**#1868 Audit issue 2402: the whole match equals its sets put together**  
+Before: Three of the seven kinds of match are not compared with the simulation. (Read, not run.)  
+Now: The test sees it now: the whole match equals its sets put together.  
+Where: `tests/engine.test.js`
+
+**#1869 Audit issue 2403: the two sides and the push of ${k} at ${l}**  
+Before: I gave the push of a whole handicap to Player A: the test stayed green (187 of 187).  
+Now: The test sees it now: the two sides and the push of ${k} at ${l}.  
+Where: `tests/engine.test.js`
+
+**#1870 Audit issue 2404: without a line there is no chance and no edge**  
+Before: I let the other markets make up a 50% without a line: the test stayed green (187 of 187).  
+Now: The test sees it now: without a line there is no chance and no edge.  
+Where: `tests/engine.test.js`
+
+**#1871 Audit issue 2405: the tiebreak to**  
+Before: The allowed difference is more than four times the noise. (Read, not run.)  
+Now: The test sees it now: the tiebreak to.  
+Where: `tests/engine.test.js`
+
+**#1872 Audit issue 2406: meetings and rest follow their numbers**  
+Before: I made the meetings feature a fixed number and the test stayed green (187 of 187).  
+Now: The test sees it now: meetings and rest follow their numbers.  
+Where: `tests/engine.test.js`
+
+**#1873 Audit issue 2408: the edge of both sides of ${k} at ${l}**  
+Before: I wrote a wrong number on the side that is not the best one and the test stayed green (187 of 187).  
+Now: The test sees it now: the edge of both sides of ${k} at ${l}.  
+Where: `tests/engine.test.js`
+
+**#1874 Audit issue 2412: the numbers themselves stand on the Learning page**  
+Before: Only the headings are read. (Read, not run.)  
+Now: The test sees it now: the numbers themselves stand on the Learning page.  
+Where: `tests/form-page.test.mjs`
+
+**#1875 Audit issue 2418: only ratings of this formula and of the last days are used**  
+Before: I let old and foreign ratings through and the test stayed green (11 of 11).  
+Now: The test sees it now: only ratings of this formula and of the last days are used.  
+Where: `tests/formula-numbers.test.mjs`
+
+**#1876 Audit issue 2422: no fault stays on a match that was filled**  
+Before: The error text is stored and never read. (Read, not run.)  
+Now: The test sees it now: no fault stays on a match that was filled.  
+Where: `tests/instant-page.test.mjs`
+
+**#1877 Audit issue 2425: a job or a step that is switched off, or that may fail, is refused**  
+Before: "Go on after an error" is not seen. No workflow of today uses it for the tests. (Read, not run.)  
+Now: The test sees it now: a job or a step that is switched off, or that may fail, is refused.  
+Where: `tests/run-guard.mjs`
+
+**#1878 Audit issue 2427: turned round**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: turned round.  
+Where: `tests/worker.test.mjs`
+
+**#1879 Audit issue 2432: the list of leagues opens on top, a press chooses and the next one lets go, and …**  
+Before: A saved choice is never there at the start. (Read, not run.)  
+Now: The test sees it now: the list of leagues opens on top, a press chooses and the next one lets go, and what was chosen is still chosen the next time.  
+Where: `tests/results-view.test.mjs`
+
+**#1880 Audit issue 2446: without a start time yesterday, today and tomorrow are asked for, each once**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: without a start time yesterday, today and tomorrow are asked for, each once.  
+Where: `tests/worker.test.mjs`
+
+**#1881 Audit issue 2447: cloudbet gives no answer**  
+Before: I changed the 15-minute limit on a copy and the server test stayed green (59 of 59).  
+Now: The test sees it now: cloudbet gives no answer.  
+Where: `tests/worker.test.mjs`
+
+**#1882 Audit issue 2448: of several that fit the best one is taken, wherever it stands**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: of several that fit the best one is taken, wherever it stands.  
+Where: `tests/worker.test.mjs`
+
+**#1883 Audit issue 2449: the page of a match counts one minute, a list five**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: the page of a match counts one minute, a list five.  
+Where: `tests/worker.test.mjs`
+
+**#1884 Audit issue 2455: the list of a day has its matches**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: the list of a day has its matches.  
+Where: `tests/worker.test.mjs`
+
+**#1885 Audit issue 2456: the page of one match answers with its lines, turned to the player who was …**  
+Before: True by reading the test: it does not look at this part, so a fault there would stay green.  
+Now: The test sees it now: the page of one match answers with its lines, turned to the player who was named first.  
+Where: `tests/worker.test.mjs`
+
+**#1886 Audit issue 2457: a side is open when it has a price**  
+Before: I broke it on a copy the way the audit says and the server test stayed green (59 of 59).  
+Now: The test sees it now: a side is open when it has a price.  
+Where: `tests/worker.test.mjs`

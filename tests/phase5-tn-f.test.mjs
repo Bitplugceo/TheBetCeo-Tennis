@@ -1,3 +1,4 @@
+/* LOCKED NOTE #1519 (LOCKED #1519): issue 635, LOCKED NOTE #1661 (LOCKED #1661): issue 1362, LOCKED NOTE #1751 (LOCKED #1751): issue 1865, LOCKED NOTE #1795 (LOCKED #1795): issue 2065, LOCKED NOTE #1818 (LOCKED #1818): issue 2214. Fixed for good, see LOCKED-NOTES.md. */
 /* Phase 5 cross-engine fixes, tennis, basketball audit issues 244-296 (the ones present here).
    Made-up data only. Run: node tests/phase5-tn-f.test.mjs */
 import fs from "fs";
@@ -38,5 +39,12 @@ ok("278 raid finish uses let open", raid.includes("let open = true") && !raid.in
   ok("278 two slow steps are both named late", late.join(",") === "a,b", late);
 }
 
+/* weak tests of the list, part 26 */
+{ /* the real raid, with its waits made short */
+  const vm = await import("node:vm"), run = async (steps, jobs = [["job", async () => 1]]) => { const c = vm.createContext({ window: {}, document: { getElementById: () => null }, navigator: { onLine: true }, setTimeout, clearTimeout, console }); vm.runInContext(raid.replace("LIMIT = 6000, SAVE_LIMIT = 4000, SHOW = 2400", "LIMIT = 400, SAVE_LIMIT = 60, SHOW = 10"), c); const done = []; const nap = (n, ms) => [n, () => new Promise((r) => setTimeout(() => { done.push(n); r(); }, ms))]; const rep = await c.window.engineRaid.run({ log() {}, open: () => [], first: [], jobs, last: steps.map(([n, ms]) => nap(n, ms)) }); const late = rep && rep.late.join(); await new Promise((r) => setTimeout(r, 260)); return [late, done.join()].join(" / "); };
+  const r = [await run([["a", 90], ["b", 90]]), await run([["a", 1], ["b", 150], ["c", 1]]), await run([["a", 1], ["b", 1]])]; ok("#635 #1362 a step at the end that is slow is named, each one for itself, and still done, in its order", r[0] === "a,b / a,b" && /^b(,c)? \/ a,b,c$/.test(r[1]) && r[2] === " / a,b", r); }
+{ const line = settings.replace(/\/\*[\s\S]*?\*\//g, "").match(/for \(const \[name, i\] of \[((?:\["[^"]+", \d+\](?:, )?)+)\]\)/), pairs = line ? JSON.parse("[" + line[1] + "]") : []; ok("#2214 every way the report shows is the way it is called", pairs.length === 3 && pairs.every(([n, i]) => WAYS[i] === n) && /const d = v\[i\] \+/.test(settings), pairs); }
+ok("#1865 no injury box under any spelling", !/injury[\s_-]*(box|title)/i.test(html));
+{ const x = (html.match(/\$\("apStart"\)\.disabled = ([^;]*);/g) || []), says = (running, n) => new Function("running", "S", "return " + x[0].replace(/^.*?= |;$/g, ""))(running, { cfg: { leagues: Array(n).fill("a") } }); ok("#2065 Predict can be pressed when a league is chosen and nothing runs, and only then", x.length === 1 && [says(false, 1), says(false, 0), says(true, 1), says(true, 0)].join() === "false,true,true,true", x); }
 console.log("phase5-tn-f: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

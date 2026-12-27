@@ -1,4 +1,5 @@
 /* LOCKED NOTE #238 (LOCKED #238): instant unlock every time, even first time on an address (owner order 26 Dec 2026). A complete and right PIN opens the engine by itself; the Unlock button stays. The real page, a made-up server. The same test in all five engines. */
+/* LOCKED NOTE #1518 (LOCKED #1518): issue 634, LOCKED NOTE #1619 (LOCKED #1619): issue 1165. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #1288 (LOCKED #1288): issue 803, LOCKED NOTE #1292 (LOCKED #1292): issue 937, LOCKED NOTE #1305 (LOCKED #1305): issue 1436, LOCKED NOTE #1308 (LOCKED #1308): issue 1764, LOCKED NOTE #1309 (LOCKED #1309): issue 1765, LOCKED NOTE #1317 (LOCKED #1317): issue 2060, LOCKED NOTE #1320 (LOCKED #1320): issue 2215. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #242 (LOCKED #242): PIN lock small, numeric keyboard, no zoom, instant unlock. */
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
