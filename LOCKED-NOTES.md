@@ -11008,3 +11008,8 @@ Where: `index.html`
 Before: Run, Clear and the icons at the top were small for a finger.  
 Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
 Where: `index.html`
+
+**#2202 Audit issue 1584: every player counts once for the start of a new player, judged and left off**  
+Before: One player with many matches can shift where new players start. The other way was written and waited for its judgement.  
+Now: Judged on 104,233 past matches, the ones where the ratings count: the other way is not better (loss 16.0977 against 16.0974 before July 2025, 15.9268 against 15.9264 since). It stays off and the ratings are as they were. Only in tennis: no other engine has these ratings of players.  
+Where: `tools/ratings-core.mjs`

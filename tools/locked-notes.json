@@ -24170,5 +24170,16 @@
    "#runBtn::after,#clearBtn::after,#inputsCopyBtn::after{inset:-8px}"
   ],
   "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 2202,
+  "title": "Audit issue 1584: every player counts once for the start of a new player, judged and left off",
+  "was": "One player with many matches can shift where new players start. The other way was written and waited for its judgement.",
+  "now": "Judged on 104,233 past matches, the ones where the ratings count: the other way is not better (loss 16.0977 against 16.0974 before July 2025, 15.9268 against 15.9264 since). It stays off and the ratings are as they were. Only in tennis: no other engine has these ratings of players.",
+  "file": "tools/ratings-core.mjs",
+  "has": [
+   "Judged on the past seasons on 27 December 2026 and not better, so it stays off"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]
