@@ -15,8 +15,9 @@ export const SNAP_PAGE = 100;
 export async function refreshSnapshot(env, meta, stored, onPage) {
   const m = meta || {};
   const prev = stored !== undefined ? stored : hasStore(env) ? (await getJson(env, SNAPSHOT_KEY, null)).value : null;
-  const size = m.snapSize || (prev && prev.pageSize) || SNAP_PAGE;
-  const same = prev && (prev.pageSize || 100) === size, nPrev = same && prev.nPages ? prev.nPages : 1;
+  /* LOCKED NOTE #2095: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const size = [m.snapSize, prev && prev.pageSize].map(Number).find((x) => x === 50 || x === 100) || SNAP_PAGE;
+  const same = prev && (prev.pageSize || 100) === size, nPrev = Math.min(50, Math.max(1, same && Math.floor(Number(prev.nPages)) || 1));
   /* Design: The next page is the one whose last try is the longest ago. A page SportyBet refuses goes to the back and never keeps the others waiting; a read the gate did not send is no try. */
   const tried = m.tried || (m.tried = {}), last = (p) => Math.max(tried[p] || 0, (same && prev.pageAt && prev.pageAt[p]) || 0); let page = 1; for (let p = 2; p <= nPrev; p++) if (last(p) < last(page)) page = p;
   const r = await sbJson(env, "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent(SPORT) + "&marketId=" + SB_MARKET_IDS.join(",") + "&pageSize=" + size + "&pageNum=" + page, { kind: "snapshot", reuseMs: 0, maxWaitMs: 120e3 });
@@ -26,10 +27,12 @@ export async function refreshSnapshot(env, meta, stored, onPage) {
     return { ok: false, page, pageSize: size, error: r.error, reason: r.reason, retryAt: r.retryAt };
   }
   const snap = mergeSnapshotPage(prev, r.body, page, r.at || Date.now(), size);
-  if (hasStore(env)) await putJson(env, SNAPSHOT_KEY, snap);
+  /* the page counts also when the storage does not take it: it goes into the quick memory and to the recorder first, and is asked for again */
   await edgePutText("snapshot", JSON.stringify(snap), 300);
   if (onPage && !r.reused) { try { await onPage({ text: r.text, page, at: r.at || Date.now() }); } catch (_e) { /* the page counts all the same */ } }
-  return { ok: true, page, pageSize: snap.pageSize, rows: rawEventCount(r.body), n: snap.n, pages: snap.pages, nPages: snap.nPages, totalNum: snap.totalNum, next: snap.next, skipped: snap.skipped, issues: snap.issues.length, partial: snap.partial };
+  /* LOCKED NOTE #2163: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  let storeError = null; if (hasStore(env)) { try { await putJson(env, SNAPSHOT_KEY, snap); } catch (e) { storeError = "not_stored: " + String(e && e.message || e).slice(0, 120); delete tried[page]; } }
+  return { ok: !storeError, ...(storeError ? { error: storeError } : null), page, pageSize: snap.pageSize, rows: rawEventCount(r.body), n: snap.n, pages: snap.pages, nPages: snap.nPages, totalNum: snap.totalNum, next: snap.next, skipped: snap.skipped, issues: snap.issues.length, partial: snap.partial };
 }
 /* END LOCKED INPUT */
 
@@ -37,9 +40,13 @@ export async function refreshSnapshot(env, meta, stored, onPage) {
 export async function loadSnapshotText(env) {
   const e = await edgeGetText("snapshot", 60e3); if (e) return e;
   if (!hasStore(env)) return null;
-  const obj = (await env.BRAIN_BUCKET.get(PREFIX + "sb/served.json")) || (await env.BRAIN_BUCKET.get(PREFIX + SNAPSHOT_KEY)); if (!obj) return null;
-  const text = await obj.text(); await edgePutText("snapshot", text, 300);
-  return text;
+  /* the first of the two lists that can be read: a damaged one does not stand before a good one */
+  for (const k of ["sb/served.json", SNAPSHOT_KEY]) {
+    /* LOCKED NOTE #2135: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    let text; try { const obj = await env.BRAIN_BUCKET.get(PREFIX + k); if (!obj) continue; text = await obj.text(); const v = JSON.parse(text); if (!v || !Array.isArray(v.events)) continue; } catch (_e) { continue; }
+    await edgePutText("snapshot", text, 300); return text;
+  }
+  return null;
 }
 /* END LOCKED INPUT */
 /* LOCKED INPUT loadSnapshot: owner order, do not change. */
@@ -94,7 +101,8 @@ export async function bookSelections(env, selections) {
 
 /* LOCKED INPUT edgeGetText: owner order, do not change. */
 async function edgeGetText(name, maxAgeMs) {
-  try { const hit = await caches.default.match(new Request("https://tn-cache.local/" + name)); if (!hit) return null; const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at > maxAgeMs) return null; return await hit.text(); } catch (_e) { return null; }
+  /* LOCKED NOTE #2138: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  try { const hit = await caches.default.match(new Request("https://tn-cache.local/" + name)); if (!hit) return null; const at = Number(hit.headers.get("X-At")) || 0; if (!(Date.now() - at >= 0 && Date.now() - at <= maxAgeMs)) return null; return await hit.text(); } catch (_e) { return null; }
 }
 /* END LOCKED INPUT */
 /* LOCKED INPUT edgePutText: owner order, do not change. */

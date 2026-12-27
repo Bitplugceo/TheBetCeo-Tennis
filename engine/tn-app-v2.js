@@ -136,11 +136,12 @@ function tnV2Evaluate(M, inputs, conf, calib) {
     const best = r.edge.best, sideIdx = best === r.edge.s1 ? 0 : 1, side = m.s[sideIdx], pm = best.pModel, ab = TN_V2_AB.has(m.k);
     Object.assign(row, { side, pSide: pm, diff: best.diff, push: r.model.push, pRaw: pm });
     row.edge = ab ? (sideIdx === 0 ? 1 : -1) * ((m.k === "sh" ? TNEngine.meanOf(M.SM) : m.k === "fh" ? TNEngine.meanOf(M.FM) : TNEngine.meanOf(M.M)) + inp.line) : r.projection - inp.line;
-    /* a handicap line further from the predicted margin than any real margin can reach is a data error, not a confident play */
+    /* a line further from the prediction than any real result can reach is a data error, not a confident play. Totals too, by the owner's choice of 27 Dec 2026 */
     /* LOCKED NOTE #175: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    const hcpBound = { gh: 20, sh: 4, fh: 7 }[m.k];
+    /* LOCKED NOTE #2130: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const hcpBound = { gh: 20, sh: 4, fh: 7, tg: 20, pa: 12, pb: 12, ft: 8 }[m.k];
     /* LOCKED NOTE #291: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (hcpBound && Math.abs(row.edge) > hcpBound + (inp.half ? 0.5 : 0)) { /* the .5 line beside a good main line stands half a game further away */ row.pick = "NO PLAY"; row.grade = ""; row.reason = "Handicap " + inp.line + " is more than " + hcpBound + " away from the predicted margin: the line is taken for a data error."; return row; }
+    if (hcpBound && Math.abs(row.edge) > hcpBound + (inp.half ? 0.5 : 0)) { /* the .5 line beside a good main line stands half a game further away */ row.pick = "NO PLAY"; row.grade = ""; row.reason = (ab ? "Handicap " : "Line ") + inp.line + " is more than " + hcpBound + " away from the " + (ab ? "predicted margin" : "projection") + ": the line is taken for a data error."; return row; }
     const verdict = [], need = row.minEdge;
     /* LOCKED NOTE #195: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (best.diff < need) verdict.push(tnEdgeBelow(best.diff, need));
@@ -259,8 +260,9 @@ function tnSavedRows(ev, lg) {
     /* a .5 line made from a listed whole number is found again through that number */
     const leg = Number(z.pl) === Number(q.line) ? q : listed(Number(z.pl)) || near(Number(z.pl) - 0.5) || near(Number(z.pl) + 0.5); if (z.pk && !leg) return null;
     /* LOCKED NOTE #292: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    const row = { marketKey: m.k, name: m.k === "pa" ? nA + " games" : m.k === "pb" ? nB + " games" : m.label, line: Number(z.pl), reach: z.rc || null, dq: z.dq || null, pick: z.pk || "NO PLAY", grade: z.g || "", side: z.sd, reason: z.wy, pSide: z.s, pRaw: z.pm === undefined || z.pm === null ? z.s : z.pm, prob: z.s === null ? NaN : z.s * (1 - (z.pu || 0)), push: z.pu || 0, diff: z.d, edge: z.ed === null ? NaN : z.ed, minEdge: z.nd, proj: z.pr, eval: { projection: z.pr, model: null }, h2hQ: z.h || null, isLock: !!z.lk, saved: true,
-      meta: { source: src, at: Number(ev.la) || null, verified: true, sb: { eventId: ev.id, marketId: q.marketId, specifier: q.specifier, line: q.line, o1: q.s1.outcomeId, o2: q.s2.outcomeId } } };
+    /* LOCKED NOTE #2120: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const row = { marketKey: m.k, name: m.k === "pa" ? nA + " games" : m.k === "pb" ? nB + " games" : m.label, line: Number(z.pl), reach: z.rc || null, dq: z.dq || null, pick: z.pk || "NO PLAY", grade: z.g || "", side: z.sd, reason: q.suspended && !/suspended at the moment/.test(String(z.wy || "")) ? (z.wy ? z.wy + " " : "") + "(line suspended at the moment)" : z.wy, pSide: z.s, pRaw: z.pm === undefined || z.pm === null ? z.s : z.pm, prob: z.s === null ? NaN : z.s * (1 - (z.pu || 0)), push: z.pu || 0, diff: z.d, edge: z.ed === null ? NaN : z.ed, minEdge: z.nd, proj: z.pr, eval: { projection: z.pr, model: null }, h2hQ: z.h || null, isLock: !!z.lk, saved: true,
+      meta: { source: src, at: Number(ev.lm && ev.lm[m.k]) || Number(ev.la) || null, verified: true, suspended: !!q.suspended, sb: { eventId: ev.id, marketId: q.marketId, specifier: q.specifier, line: q.line, o1: q.s1.outcomeId, o2: q.s2.outcomeId } } };
     if (leg && leg !== q) Object.assign(row, { midLine: Number(z.ln), midPick: z.mp, midDiff: z.md, bufferSteps: z.st, bufferVersion: "TN-BUFFER-LINE-V1", bufferSb: { marketId: leg.marketId, specifier: leg.specifier, line: Number(leg.line), o1: leg.s1.outcomeId, o2: leg.s2.outcomeId } });
     out.push(row);
   }
@@ -367,7 +369,7 @@ function tnLeaguePausedWhy(name) {
 }
 function tnLeaguePauseRows(rows, lg) {
   const why = tnLeaguePausedWhy(lg && lg.name); if (!why) return rows;
-  (rows || []).forEach((r) => { if (!r || r.pick === "NO PLAY") return; r.heldPick = r.pick; r.blockedPick = r.pick; r.pick = "NO PLAY"; r.grade = ""; r.leaguePaused = true; r.reason = why; });
+  (rows || []).forEach((r) => { if (!r || r.pick === "NO PLAY") return; r.heldPick = r.pick; r.blockedPick = r.pick; r.pick = "NO PLAY"; r.grade = ""; r.leaguePaused = true; r.reason = why + (r.reason ? " " + r.reason : ""); });
   return rows;
 }
 /* LOCKED NOTE #236: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -484,7 +486,7 @@ function tnV2RunEngine() {
   /* Design: A market SportyBet does not offer for the match is not predicted or shown. */
   const offered = rows.filter((r) => !(r.line === null && /No bookmaker line/.test(String(r.reason || ""))));
   /* Design: a line typed by hand is a test of the user; nothing is saved from it, and the learners never see it */
-  const typed = Object.values(AppState.lineMeta || {}).some((x) => x && x.source === "Manual");
+  const typed = tnTypedLine();
   if (!offered.length) { if (!typed) tnV2LedgerRecord(lg, nameA, nameB, model, rowsMain, inputs); return stop("No lines are listed for this match yet, so nothing is predicted."); }
   tnV2RenderRows(table, offered, lg, nameA, nameB, model);
   const f0 = AppState.fixture, fin = f0 && !typed ? tnSavedOf(offered, lg) : null;
@@ -499,7 +501,7 @@ function tnLockHistory() {
   let h = 0;
   const rows = ((typeof g_tracker !== "undefined" && g_tracker && g_tracker.picks) || []).map((r) => {
     /* LOCKED NOTE #309: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (!r || !r.marketKey || r.lean || r.resultStatus === "void" || r.resultStatus === "superseded") return null; /* a NO PLAY can never be the LOCK */
+    if (!r || !r.marketKey || r.lean || r.resultStatus === "void" || r.resultStatus === "superseded" || r.lineSrc === "Manual" /* typed by hand: nothing is learnt from it */) return null; /* a NO PLAY can never be the LOCK */
     const match = String(r.leagueKey || r.league || "") + "|" + String(r.eventId || r.signature || "");
     const res = String(r.resultStatus || "pending").toLowerCase();
     const old = typeof r.lockOld === "boolean" && r.lockRule ? r.lockOld : r.lockRule ? null : !!r.isLock;
@@ -580,27 +582,32 @@ function tnV2Explain(p, m) {
    Cloudbet's line otherwise, never waiting for either. */
 /* LOCKED INPUT tnV2FetchLines: owner order, do not change. */
 async function tnV2FetchLines() {
-  const f = AppState.fixture; const lg = curLeague();
+  const f = AppState.fixture; const lg = curLeague(), t0 = Date.now(), had = (k) => { const x = (AppState.lineMeta || {})[k]; return x && x.source === "Manual" ? x : null; };
   if (!lg || !f) { marketStatus("Choose the matching fixture above.", true); return; }
   let snap = null, err = "";
   try { snap = await tnSbSnapshot(); } catch (e) { err = String(e && e.message || e); }
   if (AppState.fixture !== f) return;
   if (!snap) { marketStatus("Lines unavailable (" + err + "). Type the lines you have.", true); return; }
-  let c = tnSbEvent(snap, f.eventId) || (f.ev && f.ev.id === String(f.eventId) ? f.ev : null);
+  let c = tnSbEvent(snap, f.eventId);
   if (!c && Date.now() - g_sbSnapAt > 60000) { try { snap = await tnSbSnapshot(true); } catch (_e) {} if (AppState.fixture !== f) return; c = tnSbEvent(snap, f.eventId); }
-  if (!c) { marketStatus("No lines are listed for this match (it has started, or it was taken off). Type lines manually if you have them.", true); return; }
+  /* what the bookmaker does not have (any more) leaves its box. A line typed by hand stays, with its mark */
+  const take = (m) => { const mine = had(m.k), box = tnV2El(m.line); if (mine) { if (box) delete box.__own; return mine; } if (box && box.value !== "") setVal(m.line, ""); if (box) delete box.__own; tnV2SetSrc(m.k); return null; };
+  if (!c) { const left = {}; TN_V2_MARKETS.forEach((m) => { const x = had(m.k); if (x) left[m.k] = x; }); AppState.lineMeta = left; AppState.autoLines = {}; TN_V2_MARKETS.forEach(take); marketStatus("No lines are listed for this match (it has started, or it was taken off). Type lines manually if you have them.", true); return; }
   const src = c.src === "cloudbet" ? "Cloudbet" : "SportyBet", lines = tnSbLines(c), main = lines.main, at = Number(c.la) || snap.at, age = at ? Math.max(0, Math.round((Date.now() - at) / 60000)) : null;
   AppState.cloudbet = null;
   AppState.sportyEvent = { eventId: c.id, homeTeamName: c.h, awayTeamName: c.a, status: 0 };
   window.__bbSportyRaw = { eventId: c.id, homeTeamName: c.h, awayTeamName: c.a, status: 0, sbMain: main, sbAll: lines.all, at };
-  AppState.lineMeta = {}; AppState.autoLines = {};
+  const before = {}; TN_V2_MARKETS.forEach((m) => { const x = had(m.k); if (x) before[m.k] = x; });
+  AppState.lineMeta = before; AppState.autoLines = {};
   const filled = [], susp = [];
   TN_V2_MARKETS.forEach((m) => {
     const L = main[m.k];
-    if (!L) return;
-    setVal(m.line, L.line); AppState.autoLines[m.k] = L.line;
-    AppState.lineMeta[m.k] = { source: src, at, verified: true, suspended: !!L.suspended, mainBy: L.mainBy, sb: { eventId: c.id, marketId: L.marketId, specifier: L.specifier, line: L.line, o1: L.s1.outcomeId, o2: L.s2.outcomeId } };
+    if (!L) { take(m); return; }
+    const mine = had(m.k), box = tnV2El(m.line); AppState.autoLines[m.k] = L.line;
+    const own = { source: src, at: Number(c.lm && c.lm[m.k]) || at, verified: true, suspended: !!L.suspended, mainBy: L.mainBy, sb: { eventId: c.id, marketId: L.marketId, specifier: L.specifier, line: L.line, o1: L.s1.outcomeId, o2: L.s2.outcomeId } };
     if (L.suspended) susp.push(m.label);
+    if (mine && Number(mine.at) >= t0 && tnV2Num(m.line, TN_V2_AB.has(m.k)) !== Number(L.line)) { if (box) box.__own = own; filled.push(m.label); return; } /* typed while the lines were on their way: it stays */
+    setVal(m.line, L.line); AppState.lineMeta[m.k] = own;
     tnV2SetSrc(m.k); filled.push(m.label);
   });
   setTag("mAutoTag", filled.length > 0);
@@ -608,13 +615,17 @@ async function tnV2FetchLines() {
   /* Design: Only four line boxes are visible; the hidden markets are still filled and predicted. */
   const SHOWN = new Set(["tg", "ft", "pa", "pb"]), lab = (m) => ({ tg: "Total Games", ft: "1st Set Total Games", pa: "Player A Games", pb: "Player B Games" })[m.k];
   const shown = TN_V2_MARKETS.filter((m) => SHOWN.has(m.k)), got = shown.filter((m) => main[m.k]), gone = shown.filter((m) => !main[m.k]);
-  marketStatus((filled.length ? "Lines loaded" + ageText + (got.length ? ": " + got.map((m) => lab(m) + " " + main[m.k].line).join(", ") : "") + "." : "This match is listed without any of the engine's markets.") + (gone.length ? " Not offered: " + gone.map(lab).join(", ") + "." : "") + (susp.length ? " Suspended: " + susp.length + "." : ""), !filled.length);
+  marketStatus((filled.length ? "Lines loaded" + ageText + (got.length ? ": " + got.map((m) => lab(m) + " " + main[m.k].line).join(", ") : "") + "." : "This match is listed without any of the engine's markets.") + (gone.length ? " Not offered: " + gone.map(lab).join(", ") + "." : "") + (susp.length ? " Suspended: " + susp.join(", ") + "." : ""), !filled.length);
 }
 /* END LOCKED INPUT */
 
+/* a line of the user: marked as typed, or standing in a box while the bookmaker gave no such line */
+function tnTypedLine() {
+  return TN_V2_MARKETS.some((m) => { const x = (AppState.lineMeta || {})[m.k]; if (x) return x.source === "Manual"; const v = m.line ? tnV2Num(m.line, TN_V2_AB.has(m.k)) : null; return v !== null && Number.isFinite(v) && Number((AppState.autoLines || {})[m.k]) !== v; });
+}
 function tnV2SetSrc(k) {
   const el = tnV2El(k + "Src"); if (!el) return; const m = (AppState.lineMeta || {})[k];
-  el.textContent = m ? m.source + (m.at ? " · " + fmtT(m.at) : "") + (m.suspended ? " · suspended" : "") + (m.mainBy && m.mainBy !== "main" && !m.suspended ? " · " + (m.mainBy === "closest" ? "nearest open line" : m.mainBy) : "")  : "";
+  el.textContent = m && m.suspended && m.source !== "Manual" ? "suspended" : ""; /* Owner's choice of 27 Dec 2026: only this word stands under a line */
 }
 function tnV2BindInputs() {
   TN_V2_MARKETS.forEach((m) => {
@@ -645,9 +656,9 @@ function tnV2Actual(mk, r) {
 function tnV2Grade(p, actual) {
   if (!p || !TN_V2_KEYS.has(p.marketKey)) return null;
   /* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  if (actual == null || actual === "" || typeof actual === "boolean" || !Number.isFinite(Number(actual))) return null;
+  const num = (x) => (typeof x === "number" ? Number.isFinite(x) : typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x))); if (!num(actual)) return null; /* spaces, a list or a true are no number */
   /* LOCKED NOTE #672: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  const a = Number(actual), ab = TN_V2_AB.has(p.marketKey); if (!Number.isInteger(a) || p.line === null || p.line === "" || !Number.isFinite(Number(p.line)) || !(ab ? ["A", "B"] : ["OVER", "UNDER"]).includes(p.side)) return null; /* a bet that can not be read is not graded */
+  const a = Number(actual), ab = TN_V2_AB.has(p.marketKey); if (!Number.isInteger(a) || !num(p.line) || !(ab ? ["A", "B"] : ["OVER", "UNDER"]).includes(p.side)) return null; /* a bet that can not be read is not graded */
   if (p.side === "OVER" || p.side === "UNDER") return Math.abs(a - p.line) < 1e-9 ? "push" : (a > p.line) === (p.side === "OVER") ? "win" : "loss";
   const x = a + Number(p.line); if (Math.abs(x) < 1e-9) return "push"; return (x > 0) === (p.side === "A") ? "win" : "loss";
 }
@@ -1105,7 +1116,7 @@ async function tnV2LedgerSync() {
     /* 200 at a time until all are sent; each match is sent once in a turn */
     /* LOCKED NOTE #720: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (let round = 0; round < 20; round++) { const todo = tnV2LedgerLoad().filter((x) => !x.synced && !asked.has(x.eventId)).slice(0, 200); if (!todo.length) break; todo.forEach((x) => asked.add(x.eventId));
-      const r = await fetch(TN_V2.cbUrl + "/tn/ledger", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: todo }) });
+      const r = await fetch(TN_V2.cbUrl + "/tn/ledger", { signal: AbortSignal.timeout(15000), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: todo }) });
       const j = await r.json().catch(() => null);
       /* LOCKED NOTE #980: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (r.ok && j && j.ok) { const sent = new Map(todo.map((x) => [x.eventId, JSON.stringify(x)])); const L2 = tnV2LedgerLoad(); let ok = 0; L2.forEach((x) => { if (!sent.has(x.eventId)) return; if (sent.get(x.eventId) === JSON.stringify(x)) { x.synced = true; ok++; } else if (!x.synced) again = true; /* it changed while it was on its way: sent once more at once */ });
@@ -1118,7 +1129,7 @@ async function tnV2LedgerSync() {
     const now2 = Date.now(), P = tnSyncState("ledger"), first = !L.length || !(P.full > 0), daily = !first && now2 - P.day > 864e5, whole = first || daily;
     /* LOCKED NOTE #428: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const since = now2 - (first ? 45 : Math.min(45, 8 + Math.floor(Math.max(0, now2 - P.at) / 864e5))) * 864e5; /* after a pause the days in between are asked too */
-    const r2 = await fetch(TN_V2.cbUrl + "/tn/ledger?since=" + since + (whole ? "" : "&after=" + (P.at - 2 * 3600e3)), { cache: "no-store" }); const j2 = await r2.json().catch(() => null);
+    const r2 = await fetch(TN_V2.cbUrl + "/tn/ledger?since=" + since + (whole ? "" : "&after=" + (P.at - 2 * 3600e3)), { signal: AbortSignal.timeout(15000), cache: "no-store" }); const j2 = await r2.json().catch(() => null);
     if (j2 && j2.ok && Array.isArray(j2.rows)) {
       const L3 = tnV2LedgerLoad(); const byId = new Map(L3.map((x) => [x.eventId, x])); let changed = false;
       j2.rows.forEach((w) => { if (!w || !w.eventId) return; const mine = byId.get(w.eventId);

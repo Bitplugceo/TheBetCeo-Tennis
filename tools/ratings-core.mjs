@@ -30,7 +30,9 @@ export function follow(cfg = RATING) {
     const y = Math.log((m.gA + 0.5) / (m.gB + 0.5)) + cfg.win * (m.sa - m.sb), all = luck + r.v, sd = Math.sqrt(all), e = Math.max(-3 * sd, Math.min(3 * sd, y - r.x));
     if (!m.retired) { const c = F.level(r.c), g = expected(c, r.x, Math.sqrt(r.v + r.day)), n = m.sets.length - (m.mtb ? 1 : 0), got = m.sets.slice(0, n).reduce((s, z) => s + z[0] + z[1], 0) / n, luckC = cfg.cLuck * 4.4 / n / (g.up * g.up), allC = luckC + r.cv, eC = (got - g.mean) / g.up, cut = 3 * Math.sqrt(allC), gain = (a.cv + b.cv) / allC + Math.max(cfg.cBase, 1 / (base(m)[0].n + 11)) * 0.5, f = Math.max(Math.min(0, (F.LEVEL[0] - r.c) / gain), Math.min(Math.max(0, (F.LEVEL[1] - r.c) / gain), Math.max(-cut, Math.min(cut, eC)))); A.c += a.cv / allC * f; B.c += b.cv / allC * f; A.cv = a.cv * (1 - a.cv / allC); B.cv = b.cv * (1 - b.cv / allC); for (const z of base(m)) { z.n++; z.own++; z.c += Math.max(cfg.cBase, 1 / (z.n + 10)) * f * 0.5; } } else { A.cv = a.cv; B.cv = b.cv; }
     const kA = a.v / all, kB = b.v / all, jA = a.sv / all, jB = b.sv / all; A.m += kA * e; B.m -= kB * e; A.v = a.v * (1 - kA); B.v = b.v * (1 - kB); A.s[k] += jA * e; B.s[k] -= jB * e; A.sv[k] = a.sv * (1 - jA); B.sv[k] = b.sv * (1 - jB);
-    for (const x of [A, B]) { x.at = Math.max(x.at, m.t); x.sat[k] = Math.max(x.sat[k], m.t); x.n++; if (x.n >= 8) { const q = m.gender + m.cat, T = tours.get(q) || { m: 0, n: 0 }; T.n++; T.m += (x.m - T.m) / Math.min(T.n, 400); tours.set(q, T); } }
+    for (const x of [A, B]) { x.at = Math.max(x.at, m.t); x.sat[k] = Math.max(x.sat[k], m.t); x.n++; if (x.n >= 8) { const q = m.gender + m.cat, T = tours.get(q) || { m: 0, n: 0 };
+      if (cfg.perPlayer) { const had = T.of || (T.of = new Map()); T.sum = (T.sum || 0) + x.m - (had.get(x) || 0); had.set(x, x.m); T.n = had.size; T.m = T.sum / T.n; } /* every player counts once, with his newest strength. Off (not in RATING) until the past seasons have shown that it is better: tools/ratings-look.mjs --other='{"perPlayer":1}' */
+      else { T.n++; T.m += (x.m - T.m) / Math.min(T.n, 400); } tours.set(q, T); } }
   };
   return S;
 }

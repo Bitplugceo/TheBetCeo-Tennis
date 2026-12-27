@@ -35,6 +35,8 @@ export const isTerminal = (row) => row && (isEnded(row) || isVoidStatus(row.st) 
 export function finalOf(row) {
   if (!isEnded(row)) return null;
   const sets = (row.g || []).map((s) => (Array.isArray(s) ? [Number(s[0]), Number(s[1])] : [NaN, NaN]));
+  /* LOCKED NOTE #2105: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  while (sets.length > 1 && Array.isArray(row.g[sets.length - 1]) && row.g[sets.length - 1].every((x) => x === 0 || x === "0")) sets.pop(); /* a source fills up with 0-0: an empty set at the end is none */
   if (!sets.length || sets.some((s) => s.length !== 2 || !s.every((x) => Number.isInteger(x) && x >= 0) || s[0] === s[1])) return null;
   const ss = String(row.ss || "").split(":").map(Number);
   let sa = 0, sb = 0; sets.forEach((s) => { if (s[0] > s[1]) sa++; else sb++; });
@@ -75,11 +77,14 @@ export function scoreOf(mk, f) {
 /* the sides of each market: a handicap has two players, a total goes over or under */
 const SIDES = { tg: "OU", ft: "OU", pa: "OU", pb: "OU", gh: "AB", sh: "AB", fh: "AB" };
 export const sideFits = (k, side) => { const s = Object.prototype.hasOwnProperty.call(SIDES, String(k)) ? SIDES[k] : ""; return s === "OU" ? side === "OVER" || side === "UNDER" : s === "AB" ? side === "A" || side === "B" : false; };
+/* a number, or a text that is one: spaces, a list or a true are none */
+/* LOCKED NOTE #2166: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const isNumeric = (x) => (typeof x === "number" ? Number.isFinite(x) : typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x)));
 export function gradeOf(p, actual) {
   if (!p || REMOVED_MARKETS.has(p.marketKey)) return null;
   /* LOCKED NOTE #15: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* LOCKED NOTE #778: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  if (actual == null || actual === "" || typeof actual === "boolean" || !Number.isFinite(Number(actual))) return null; const a = Number(actual), line = typeof p.line === "number" || typeof p.line === "string" && p.line.trim() !== "" ? Number(p.line) : NaN; /* a true, a list or an empty text is no line */
+  if (!isNumeric(actual)) return null; const a = Number(actual), line = typeof p.line === "number" || typeof p.line === "string" && p.line.trim() !== "" ? Number(p.line) : NaN; /* a true, a list or an empty text is no line */
   if (p.side === "OVER" || p.side === "UNDER") { if (!Number.isFinite(line)) return null; return Math.abs(a - line) < 1e-9 ? "push" : (a > line) === (p.side === "OVER") ? "win" : "loss"; }
   if (p.side !== "A" && p.side !== "B") return null;
   if (!Number.isFinite(line)) return null;

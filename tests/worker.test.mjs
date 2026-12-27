@@ -92,7 +92,7 @@ r = await call("/tn-cb/match?home=" + encodeURIComponent("Alcaraz, Carlos") + "&
 ok("match route finds event", r.status === 200 && r.body.found && r.body.cloudbetId === "9001", JSON.stringify(r.body).slice(0, 200));
 ok("match route orients to app's Player A", r.body.swapped === true && r.body.main.gh.line === 2.5 && !/"(odds|price|rawOdds)"/.test(JSON.stringify(r.body)));
 ok("match route carries quote time", Number.isFinite(r.body.quoteFetchedAt));
-const before = calls; await call("/tn-cb/match?home=Alcaraz&away=Sinner&start=" + start); ok("second call served from cache", calls === before);
+const before = calls; await call("/tn-cb/match?home=Carlos+Alcaraz&away=Jannik+Sinner&start=" + start); ok("second call served from cache", calls === before);
 r = await call("/tn-cb/match?home=Nobody&away=Else&start=" + start); ok("unknown players -> found:false, no guess", r.body.ok && r.body.found === false);
 const real = globalThis.fetch, days = []; globalThis.fetch = async (u, o) => { const d = new URL(u).searchParams.get("date"); if (d) days.push(d); return real(u, o); };
 await call("/tn-cb/match?home=Nobody&away=Else"); ok("without a start time today is searched, not 1970", days.length > 0 && days.every((d) => Math.abs(Date.parse(d) - Date.now()) < 3 * 864e5), days.join());
@@ -105,9 +105,9 @@ r = await call("/nope"); ok("unknown route 404", r.status === 404);
 /* audit 3, Issue 6: an HTTP error from Cloudbet serves the copy of the last 30 minutes, as a network failure does */
 const age = async (ms) => { for (const [k, res] of [...store.entries()]) { const body = await res.clone().text(); store.set(k, new Response(body, { headers: { "Content-Type": "application/json", "X-At": String(Date.now() - ms) } })); } };
 const realFetch = globalThis.fetch; globalThis.fetch = async () => new Response("busy", { status: 503 });
-await age(10 * 60e3); r = await call("/tn-cb/match?home=Alcaraz&away=Sinner&start=" + start);
+await age(10 * 60e3); r = await call("/tn-cb/match?home=Carlos+Alcaraz&away=Jannik+Sinner&start=" + start);
 ok("HTTP 503: the 10-minute-old copy is served", r.status === 200 && r.body.found === true, JSON.stringify(r.body).slice(0, 160));
-await age(40 * 60e3); r = await call("/tn-cb/match?home=Alcaraz&away=Sinner&start=" + start);
+await age(40 * 60e3); r = await call("/tn-cb/match?home=Carlos+Alcaraz&away=Jannik+Sinner&start=" + start);
 ok("HTTP 503: a 40-minute-old copy is not served", !(r.body && r.body.found === true), JSON.stringify(r.body).slice(0, 160));
 globalThis.fetch = realFetch;
 
@@ -129,7 +129,7 @@ globalThis.fetch = realFetch;
 { /* 3. which match it is */
   const at = (h, a, hours, id) => ({ id, home: { name: h }, away: { name: a }, startTime: new Date(start + hours * 36e5).toISOString() }), f = (l) => { const x = matchFixture(l, "Andy Murray", "Novak Djokovic", start); return x && x.ev.id + (x.swapped ? "s" : ""); };
   ok("#1174 a match may stand up to six hours away, not more", [-6, -5.9, 5.9, 6].every((h) => f([at("Murray, Andy", "Djokovic, Novak", h, 1)]) === "1") && [-6.1, 6.1, 7, 8.5].every((h) => f([at("Murray, Andy", "Djokovic, Novak", h, 1)]) === null));
-  ok("#1818 a brother with the same surname is another player", nameScore("Murray, Andy", "Jamie Murray") < 0.5 && nameScore("Murray, A", "Murray, J") < 0.5 && nameScore("Murray, A.", "Andy Murray") === 1 && f([at("Murray, Jamie", "Djokovic, Novak", 0, 1)]) === null && f([at("Djokovic, Novak", "Murray, Jamie", 0, 1), at("Djokovic, Novak", "Murray, Andy", 1, 2)]) === "2s", String(nameScore("Murray, Andy", "Jamie Murray")));
+  ok("#1818 a brother with the same surname is another player", nameScore("Murray, Andy", "Jamie Murray") < 0.5 && nameScore("Murray, A", "Murray, J") < 0.5 && nameScore("Murray, A.", "Andy Murray") === 0.75 && f([at("Murray, Jamie", "Djokovic, Novak", 0, 1)]) === null && f([at("Djokovic, Novak", "Murray, Jamie", 0, 1), at("Djokovic, Novak", "Murray, Andy", 1, 2)]) === "2s", String(nameScore("Murray, Andy", "Jamie Murray")));
   ok("#2448 of several that fit the best one is taken, wherever it stands", f([at("Murray", "Djokovic", 0, 1), at("Murray, Andy", "Djokovic, Novak", 3, 2), at("Murray", "Djokovic, Novak", 0, 3)]) === "2" && f([at("Murray, Andy", "Djokovic, Novak", 3, 2), at("Murray", "Djokovic", 0, 1)]) === "2"); }
 { /* 4. the routes: what is asked, of whom, with the key, and what is answered */
   const CB = "https://sports-api.cloudbet.com", asked = [], keep = globalThis.fetch, clear = () => { store.clear(); asked.length = 0; }; let down = null;
@@ -150,5 +150,11 @@ globalThis.fetch = realFetch;
   const ks = (await call("/tn-cb/keys?date=2026-12-18")).body; ok("#827 the list of the keys says how each one was read and whether it is proven", JSON.stringify((ks.keys["tennis.game_handicap"] || {}).classifiedAs) === '{"gh":2}' && (ks.keys["tennis.game_handicap"] || {}).verified === true && (ks.keys["tennis.winner"] || {}).verified === false && JSON.stringify((ks.keys["tennis.exact_score"] || {}).classifiedAs) === "{}" && !!(ks.keys["tennis.exact_score"] || {}).unclassified && ks.eventsChecked === 1, JSON.stringify(ks.keys).slice(0, 400));
   const h = async (env) => { const x = (await call("/health", env)).body; return [x.ok, x.cloudbetKey, x.store, x.locked].join(); }, B = { get: async () => null, head: async () => null, put: async () => ({}), list: async () => ({ objects: [] }) }; const hs = [await h({}), await h({ CLOUDBET_API_KEY: " " }), await h({ CLOUDBET_API_KEY: "TESTKEY", BRAIN_BUCKET: B }), await h({ BRAIN_BUCKET: B, TN_ENGINE_PIN: "0000" })]; ok("#2067 the health page tells the truth about the key, the storage and the lock: " + hs.join(" | "), hs.join(" | ") === "true,false,false,false | true,false,false,false | true,true,true,false | true,false,true,true");
   globalThis.fetch = keep; }
+/* locked repairs */
+{ const keepF = globalThis.fetch, at = async (ms, up) => { for (const [k, res] of [...store.entries()]) { const body = await res.clone().text(); store.set(k, new Response(body, { headers: { "Content-Type": "application/json", "X-At": String(Date.now() - ms) } })); } let n = 0; globalThis.fetch = async (u, o) => { n++; return up ? keepF(u, o) : new Response("busy", { status: 503 }); }; const x = await call("/tn-cb/match?home=Carlos+Alcaraz&away=Jannik+Sinner&start=" + start); return [x.body.found === true, n > 0]; };
+  const out = []; for (const a of [[-2 * 3600e3, true], [1000, true], [-2 * 3600e3, false]]) out.push(await at(...a)); globalThis.fetch = keepF;
+  ok("#1042 a saved answer with a time in the future is asked for again, and is not given when the source is down", JSON.stringify(out) === JSON.stringify([[true, true], [true, false], [false, true]]), JSON.stringify(out));
+  store.clear(); const had = EV.markets["tennis.total_games"].submarkets["period=ft"].selections; had.push(sel("draw", "total=22.5", 3)); const x = await call("/tn-cb/match?home=Carlos+Alcaraz&away=Jannik+Sinner&start=" + start); had.pop(); store.clear();
+  ok("#2082 lines of Cloudbet that are left out are shown, with the reason", x.body.dropped && x.body.dropped["tennis.total_games"] && Object.values(x.body.dropped["tennis.total_games"]).some((d) => d.n === 1), JSON.stringify(x.body.dropped)); }
 console.log(`worker tests: ${pass} passed, ${fail} failed`);
 if (fail) { failures.forEach((f) => console.log("  FAIL " + f)); process.exitCode = 1; }

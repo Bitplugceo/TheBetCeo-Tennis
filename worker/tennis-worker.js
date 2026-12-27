@@ -29,7 +29,7 @@ const utcDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /* LOCKED NOTE #883: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const cbShapeOk = (path, body) => !!body && typeof body === "object" && !Array.isArray(body) && (path.startsWith("/fixtures") ? Array.isArray(body.competitions) : (body.id != null || !!body.markets) && (body.id == null || String(body.id) === decodeURIComponent(path.slice(8).split("?")[0])) /* another match than the one asked for is no answer */);
-async function staleOf(hit, path) { if (!hit) return null; const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at >= 30 * 60e3) return null; try { const body = await hit.json(); return cbShapeOk(path, body) ? { body, cached: true, stale: true, ageMs: Date.now() - at } : null; } catch (_e) { return null; } }
+async function staleOf(hit, path) { if (!hit) return null; const at = Number(hit.headers.get("X-At")) || 0; if (!(Date.now() - at >= 0 && Date.now() - at < 30 * 60e3)) return null; try { const body = await hit.json(); return cbShapeOk(path, body) ? { body, cached: true, stale: true, ageMs: Date.now() - at } : null; } catch (_e) { return null; } }
 /* the cache helps, but nobody waits for it longer than three seconds, and a fault of it is no fault of the request */
 const quick = (p, ms = 3000) => { let t; return Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => { t = setTimeout(r, ms, null); })]).finally(() => clearTimeout(t)); };
 async function cbGet(env, path, freshMs) {
@@ -38,7 +38,7 @@ async function cbGet(env, path, freshMs) {
   const cache = caches.default, ck = new Request("https://tn-cache.local" + path);
   /* LOCKED NOTE #471: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const hit = await quick(Promise.resolve().then(() => cache.match(ck))); /* without the cache the source is asked */
-  if (hit) { const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at < freshMs) { let body = null; try { body = await hit.json(); } catch (_e) {} if (cbShapeOk(path, body)) return { body, cached: true, ageMs: Date.now() - at }; } }
+  if (hit) { const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at >= 0 && Date.now() - at < freshMs) { let body = null; try { body = await hit.json(); } catch (_e) {} if (cbShapeOk(path, body)) return { body, cached: true, ageMs: Date.now() - at }; } }
   let res, text;
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
@@ -76,7 +76,7 @@ function linesPayload(ev, swapped, quote) {
     cloudbetId: String(ev.id), cbHome: ev.home && ev.home.name || "", cbAway: ev.away && ev.away.name || "",
     swapped: !!swapped, status: ev.status || "", startTime: ev.startTime || ev.cutoffTime || null,
     competition: ev.competition ? { key: ev.competition.key, name: ev.competition.name } : (ev._comp || null),
-    main, all: lines, unclassified: mapped.unclassified,
+    main, all: lines, unclassified: mapped.unclassified, dropped: mapped.dropped,
     quoteFetchedAt: Date.now() - (quote.ageMs || 0), stale: !!quote.stale,
   };
 }

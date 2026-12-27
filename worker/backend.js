@@ -25,9 +25,12 @@ export const TN_PUSH_CFG = { engine: "tn", name: "Tennis", subject: "https://bit
 export async function writeAllowed(request, env) { return TN_LOCK.allowed(request, env); }
 
 function snapEvents(snap) { return (snap && Array.isArray(snap.events)) ? snap.events : []; }
+/* a tournament without a number goes by its name (no comma in it: the list is asked for with commas) */
+/* LOCKED NOTE #2109: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const tidOf = (c) => String(c.tid || "") || ("name:" + c.cat + "|" + c.tn).replace(/,/g, " ");
 function groupTournaments(events) {
   const by = new Map();
-  events.forEach((c) => { const k = c.tid || c.cat + "|" + c.tn; if (!by.has(k)) by.set(k, { id: c.tid, name: c.tn, categoryName: c.cat, categoryId: c.catId, events: [] }); by.get(k).events.push(sportyShape(c)); });
+  events.forEach((c) => { const k = tidOf(c); if (!by.has(k)) by.set(k, { id: k, name: c.tn, categoryName: c.cat, categoryId: c.catId, events: [] }); by.get(k).events.push(sportyShape(c)); });
   return [...by.values()];
 }
 function rowToSporty(r) {
@@ -39,20 +42,21 @@ async function sportyRoute(sub, request, url, env, ctx, json) {
   const noSnap = () => json({ bizCode: -1, error: "no_snapshot", message: "The line snapshot has not been built yet (the cron builds it page by page, one SportyBet request at least 30 minutes apart)." }, 503);
   if (sub === "snapshot") {
     const text = await loadSnapshotText(env); if (!text) return noSnap();
-    const have = Number(url.searchParams.get("have")), at = Number((/^\{[^{\[]*?"at":(\d+)/.exec(text) || [])[1]);
-    if (have > 0 && have === at) return json({ ok: true, same: true, at });
+    /* LOCKED NOTE #2158: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const have = Number(url.searchParams.get("have")), head = text.slice(0, 600), at = Number((/^\{[^{\[]*?"at":(\d+)/.exec(head) || [])[1]), ver = Number((/^\{[^{\[]*?"ver":(\d+)/.exec(head) || [])[1]) || at; /* the number of the list itself, not only its time */
+    if (have > 0 && have === ver) return json({ ok: true, same: true, at });
     return new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   }
   if (sub === "tournaments" || sub === "list" || sub === "event") {
     const snap = await loadSnapshot(env); if (!snap) return noSnap(); const ev = snapEvents(snap), meta = { snapshotAt: snap.at, source: "snapshot" };
     if (sub === "tournaments") {
-      const by = new Map(); ev.forEach((c) => { const k = c.tid; if (!by.has(k)) by.set(k, { id: String(c.tid), name: c.cat + " - " + c.tn, cat: c.cat, n: 0, first: c.t }); by.get(k).n++; });
+      const by = new Map(); ev.forEach((c) => { const k = tidOf(c); if (!by.has(k)) by.set(k, { id: k, name: c.cat + " - " + c.tn, cat: c.cat, n: 0, first: c.t }); by.get(k).n++; });
       return sb([...by.values()], meta);
     }
     if (sub === "list") {
       const want = new Set(String(url.searchParams.get("tids") || "").split(",").map((x) => x.trim()).filter(Boolean));
       /* LOCKED NOTE #700: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-      const mine = ev.filter((c) => want.has(String(c.tid))); return sb({ tournaments: groupTournaments(mine), totalNum: mine.length }, meta);
+      const mine = ev.filter((c) => want.has(tidOf(c))); return sb({ tournaments: groupTournaments(mine), totalNum: mine.length }, meta);
     }
     const id = String(url.searchParams.get("id") || ""); if (!/^sr:match:\d{1,20}$/.test(id)) return json({ bizCode: -1, error: "bad_id" }, 400);
     const c = ev.find((x) => x.id === id); if (!c) return json({ bizCode: -1, error: "not_in_snapshot", message: "This match is not in the line list (started, removed, or not offered).", snapshotAt: snap.at }, 404);
@@ -430,11 +434,10 @@ export function labRows(recs) {
 }
 export async function leagueTrustPass(env, now) {
   now = now || Date.now();
-  const every = await readRange(env, LG.kind, now - LEAGUE_TRUST_RULES.WINDOW_DAYS * DAY, now, LG.key, LG.at), { mv, recs } = sameFormula(every);
-  const rows = trustRowsOfLedger(recs);
+  const every = await readRange(env, LG.kind, now - LEAGUE_TRUST_RULES.WINDOW_DAYS * DAY, now, LG.key, LG.at);
   /* LOCKED NOTE #539: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const kept = await getJson(env, TRUST_KEY, null); if (kept.unreadable) throw new Error("store_corrupt:" + TRUST_KEY); /* a pause is not forgotten because its file can not be read */
-  let prev = kept.value;
+  let prev = kept.value; const { mv, recs } = sameFormula(every, prev && prev.mv), rows = trustRowsOfLedger(recs);
   /* LOCKED NOTE #814: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (prev && mv && prev.mv !== mv) prev = { leagues: {}, log: Object.keys(prev.leagues || {}).filter((lg) => ["paused", "probation"].includes((prev.leagues[lg] || {}).state)).map((lg) => ({ at: now, lg, from: prev.leagues[lg].state, to: "new", why: "new formula: the record starts again" })).concat(prev.log || []) };
   /* LOCKED NOTE #137: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -443,7 +446,7 @@ export async function leagueTrustPass(env, now) {
   return { rows: rows.length, counts: next.counts };
 }
 /* Design: only the formula that plays now is judged. A new version starts with a clean record; a pause or a learnt edge belongs to the version that earned it. */
-export function sameFormula(recs) {
+export function sameFormula(recs, prevMv) {
   /* LOCKED NOTE #562: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   recs = (recs || []).filter((r) => r && !(Number(r.at) > Date.now() + 36e5)); /* a phone whose clock is ahead does not name the formula */
   /* LOCKED NOTE #132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -452,7 +455,11 @@ export function sameFormula(recs) {
   const bg = (recs || []).reduce((a, r) => (r && r.bg && r.build && Number(r.at) > 0 && (!a || Number(r.at) > Number(a.at)) ? r : a), null); if (bg) return { mv: String(bg.build), recs: recs.filter((r) => r && String(r.build || "") === String(bg.build)) };
   /* the version that appeared last: a phone still open on the old app must not bring the old one back */
   const first = new Map(); (recs || []).forEach((r) => { if (r && r.build && Number(r.at) > 0) { const b = String(r.build), at = Number(r.at); if (!first.has(b) || at < first.get(b)) first.set(b, at); } });
-  const mv = [...first].sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || ""; return { mv, recs: mv ? recs.filter((r) => r && String(r.build || "") === mv) : recs || [] };
+  let mv = [...first].sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || "";
+  /* without a background run a new version has to show itself first: until it has 20 results of its own, the version that is judged stays */
+  /* LOCKED NOTE #2179: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (prevMv && mv && mv !== prevMv && recs.filter((r) => r && r.result && String(r.build || "") === mv).length < 20) mv = String(prevMv);
+  return { mv, recs: mv ? recs.filter((r) => r && String(r.build || "") === mv) : recs || [] };
 }
 export const EDGE_KEY = "edge-learn.json", EDGE_EVERY = 12 * 3600e3;
 export function edgeRowsOfLedger(recs) {
@@ -465,9 +472,9 @@ export function edgeRowsOfLedger(recs) {
 }
 export async function edgeLearnPass(env, now) {
   now = now || Date.now();
-  const { mv, recs } = sameFormula(await readRange(env, LG.kind, now - EDGE_RULES.windowDays * DAY, now, LG.key, LG.at));
   /* LOCKED NOTE #565: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  const rows = edgeRowsOfLedger(recs).filter((r) => r.t <= now && r.t >= now - EDGE_RULES.windowDays * DAY), kept = await getJson(env, EDGE_KEY, null); if (kept.unreadable) throw new Error("store_corrupt:" + EDGE_KEY); let prev = kept.value;
+  const kept = await getJson(env, EDGE_KEY, null); if (kept.unreadable) throw new Error("store_corrupt:" + EDGE_KEY); let prev = kept.value;
+  const { mv, recs } = sameFormula(await readRange(env, LG.kind, now - EDGE_RULES.windowDays * DAY, now, LG.key, LG.at), prev && prev.mv), rows = edgeRowsOfLedger(recs).filter((r) => r.t <= now && r.t >= now - EDGE_RULES.windowDays * DAY);
   if (prev && mv && prev.mv !== mv) prev = { changelog: prev.changelog || [] };
   const next = Object.assign(tuneAll(rows, prev, now), { mv: mv || (prev && prev.mv) || "" });
   await putJson(env, EDGE_KEY, next);
@@ -577,7 +584,8 @@ export async function cbFallbackStep(env, meta, snap, cb, now) {
     const prev = sup; let fault = null;
     try { sup = await buildSupplement({ cbFixtures: cb.fixtures, srDay: (d) => srDayCompact(env, d) }, now); } catch (e) { fault = String((e && e.message) || e); }
     /* LOCKED NOTE #461: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (fault) { sup = prev; out.built = { error: fault }; } /* the list of before goes on, and it is built again in the next pass */
+    /* LOCKED NOTE #2186: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (fault) { sup = prev ? keepMissing({ ok: true, v: 1, at: prev.at, n: 0, events: [], skipped: {}, errors: [fault] }, prev, now) : null; out.built = { error: fault }; } /* the list of before goes on (what is younger than three hours of it), and it is built again in the next pass */
     else {
       /* LOCKED NOTE #786: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (prev && (sup.errors.length || !sup.n && prev.n > 0 /* no match at all is no list: the one of before goes on for a while */)) sup = keepMissing(sup, prev, now);
@@ -586,7 +594,8 @@ export async function cbFallbackStep(env, meta, snap, cb, now) {
     }
   }
   if (!sup) { /* nothing of Cloudbet yet: SportyBet's own list is served */
-    if (meta.served) { await env.BRAIN_BUCKET.delete(PREFIX + SERVED_KEY); meta.served = null; }
+    /* LOCKED NOTE #2106: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (meta.served) { try { await env.BRAIN_BUCKET.delete(PREFIX + SERVED_KEY); meta.served = null; } catch (_d) {} }
     return Object.assign(out, { served: "snapshot" });
   }
   const served = servedSnapshot(snap, sup, now), text = JSON.stringify(served);
@@ -718,7 +727,7 @@ export async function backendRoute(request, url, env, ctx, json) {
   if (p === "/tn/health") {
     const meta = hasStore(env) ? asObject((await getJson(env, "meta.json", {})).value) : {};
     const snap = await loadSnapshot(env); let gate = null; try { gate = await gateStatus(env); } catch (e) { gate = { error: String(e && e.message || e) }; }
-    const snapInfo = snap ? { at: snap.at, ageMs: Date.now() - snap.at, sportyAt: snap.sportyAt || null, cloudbet: snap.cloudbet || null, provider: snap.provider || null, n: snap.n, pages: snap.pages, totalNum: snap.totalNum, partial: !!snap.partial, nPages: snap.nPages || null, pageSize: snap.pageSize || null, next: snap.next || null, newestAt: snap.newestAt || null, skipped: snap.skipped, issues: (snap.issues || []).length } : null;
+    const SP = snap && snap.sporty || snap || {}, snapInfo = snap ? { at: snap.at, ageMs: Date.now() - snap.at, sportyAt: snap.sportyAt || null, cloudbet: snap.cloudbet || null, provider: snap.provider || null, n: snap.n, pages: SP.pages, totalNum: SP.totalNum, partial: !!SP.partial, nPages: SP.nPages || null, pageSize: SP.pageSize || null, next: SP.next || null, newestAt: SP.newestAt || null, skipped: snap.skipped, issues: (snap.issues || []).length } : null;
     return json({ ok: true, store: hasStore(env), locked: TN_LOCK.configured(env), gateMode: gateMode(env), gate, snapshot: snapInfo, lastPass: meta.lastPass || null, lastJob: (meta.lastLog && meta.lastLog.job) || null, listPageSize: meta.snapSize || null, lastSnapshot: meta.lastSnapshot || null, lastSnapshotErr: meta.lastSnapshotErr || null, lastCollect: meta.lastCollect || null, lastCollectErr: meta.lastCollectErr || null, lastSettle: meta.lastSettle || null, derivedAt: meta.derivedAt || null, lastLog: meta.lastLog || null });
   }
   if (p === "/tn/cats") {

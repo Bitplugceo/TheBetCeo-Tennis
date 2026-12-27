@@ -10398,3 +10398,613 @@ Where: `tests/page.test.js`
 Before: Only total games is tried. (Read, not run.)  
 Now: The test sees it now: a handicap in the result box.  
 Where: `tests/one-pick-page.test.mjs`
+
+**#2080 Audit issue 125: a gate that hangs is given up after its own wait, SportyBet**  
+Before: If the shared SportyBet gate hangs, the engine waits without a time limit.  
+Now: A gate that hangs is given up after its own wait, SportyBet. Not in football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2081 Audit issue 143: only TRADING is open for bets**  
+Before: A Cloudbet game with status "NOT_TRADING" would be listed; it is not known that Cloudbet uses that word.  
+Now: Only TRADING is open for bets. Not in American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2082 Audit issue 293: every question of the page has a time limit**  
+Before: Several questions to the server have no time limit. One that hangs stops the settling and the live scores until you reload.  
+Now: Every question of the page has a time limit.  
+Where: `index.html`
+
+**#2083 Audit issue 362: three sets won is best of five, whatever the source calls it**  
+Before: A match of 3-1 in sets that the source calls "best of 3" is kept as best of 3, though that is not possible.  
+Now: Three sets won is best of five, whatever the source calls it. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2084 Audit issue 364: what the bookmaker took away leaves its box, and is not predicted**  
+Before: When the bookmaker takes a market away, its box keeps the old line and the engine still predicts and tracks it as if it were on offer.  
+Now: What the bookmaker took away leaves its box, and is not predicted. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2085 Audit issue 367: Auto Parlay loads its own day again when the main screen shows another one**  
+Before: Look at Tomorrow on the home page and go back to Auto Parlay for today: a match may be called "gone" because the wrong day is loaded.  
+Now: Auto Parlay loads its own day again when the main screen shows another one. Not in American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2086 Audit issue 390: a line list that hangs ends after twenty seconds**  
+Before: Reading the bookmaker's lines has no time limit. If it hangs, Auto Parlay stands still and Predict stays grey.  
+Now: A line list that hangs ends after twenty seconds. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2087 Audit issue 433: every question has a time limit that runs until the whole answer is in**  
+Before: Three questions of the server to others have no time limit and can hold up a round.  
+Now: Every question has a time limit that runs until the whole answer is in.  
+Where: `worker/sr.js`
+
+**#2088 Audit issue 434: a final that can not be is none**  
+Before: A final score of 1:1 or 1:0 in sets marked "ended" would be accepted. The source does not send this.  
+Now: A final that can not be is none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2089 Audit issue 439: of two start times the later one counts**  
+Before: A match that starts later than planned at one source is dropped from the list, though it still can be played.  
+Now: Of two start times the later one counts. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2090 Audit issue 442: a line that can not be is no line, at SportyBet**  
+Before: Impossible lines (total 999) of a bookmaker would be accepted. None has sent one.  
+Now: A line that can not be is no line, at SportyBet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2091 Audit issue 446: every question has a time limit that runs until the whole answer is in**  
+Before: When the serve statistics stop halfway, the time limit does not work any more and the round hangs.  
+Now: Every question has a time limit that runs until the whole answer is in. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2092 Audit issue 447: a line that stands twice is kept once, the open one, and is the main line**  
+Before: If a bookmaker sent the same line twice, one open and one suspended, it could be marked suspended.  
+Now: A line that stands twice is kept once, the open one, and is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2093 Audit issue 449: no court is remembered for a day, and the question counts in the limit**  
+Before: When a match has no known court, that is asked again every time. It costs a few requests.  
+Now: No court is remembered for a day, and the question counts in the limit. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2094 Audit issue 450: a number that can not be is no number**  
+Before: Impossible serve numbers (5 of 0) would be accepted. The source does not send them.  
+Now: A number that can not be is no number. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2095 Audit issue 458: a damaged size is a hundred, and a damaged number of pages is one**  
+Before: A damaged list size in the storage could stop the reading of the lines.  
+Now: A damaged size is a hundred, and a damaged number of pages is one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sporty.js`
+
+**#2096 Audit issue 459: no score is no 0**  
+Before: For a started match without a score the server can show 0:0 or "not started".  
+Now: No score is no 0:0, and the word says more than the number beside it. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2097 Audit issue 464: each line tells its own reading time**  
+Before: A market that only SportyBet has can look freshly read while it is up to 90 minutes old.  
+Now: Each line tells its own reading time. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2098 Audit issue 469: a match that is listed twice stands once, with the most open lines**  
+Before: Two Cloudbet entries for one match: the last one counts.  
+Now: A match that is listed twice stands once, with the most open lines. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2099 Audit issue 471: half shut is suspended, shut on both sides beside an open line is gone**  
+Before: When one side of a Cloudbet line is closed, the line disappears, and when both are closed it stays as "suspended".  
+Now: Half shut is suspended, shut on both sides beside an open line is gone. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2100 Audit issue 472: one main line for a market, the most even one out of all its groups**  
+Before: When Cloudbet lists a market in two groups, the first group's line is taken and not the most even one.  
+Now: One main line for a market, the most even one out of all its groups. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2101 Audit issue 473: the match that is clearly nearest, or none**  
+Before: Two matches of the same two players close together: the first is taken. Practically never.  
+Now: The match that is clearly nearest, or none; without a time none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2102 Audit issue 480: a storage that fails for a moment does not close the gate, and what it knew is found again**  
+Before: When the small storage of the SportyBet gate fails once, the gate fails until it is started again.  
+Now: A storage that fails for a moment does not close the gate, and what it knew is found again. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2103 Audit issue 481: the time between two is the owner**  
+Before: The code that widens the pause between two SportyBet reads does nothing any more, because the pause is already at its maximum of 30 minutes (your order).  
+Now: The time between two is the owner. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2104 Audit issue 482: a damaged count of wrong PINs is repaired, never an endless wait**  
+Before: If the file that counts wrong PINs were damaged, counting could stop. The engine writes it whole.  
+Now: A damaged count of wrong PINs is repaired, never an endless wait.  
+Where: `worker/engine-lock.js`
+
+**#2105 Audit issue 496: an empty set at the end is no set, one in the middle is no final**  
+Before: A final score with an empty "0:0" third set behind it would be refused. Not seen in the source.  
+Now: An empty set at the end is no set, one in the middle is no final. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/results.js`
+
+**#2106 Audit issue 554: a list that can not be deleted yet stops nothing, and is deleted at the next look**  
+Before: If deleting one file fails once after the Cloudbet key is taken away, old lines stay for ever.  
+Now: A list that can not be deleted yet stops nothing, and is deleted at the next look. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/backend.js`
+
+**#2107 Audit issue 555: an answer that breaks off is no answer, for that match only**  
+Before: When an answer of Sportradar breaks off halfway, the whole round of live scores and settling fails, and not only that match.  
+Now: An answer that breaks off is no answer, for that match only. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `tests/locked-lines.test.mjs`
+
+**#2108 Audit issue 556: a file of another shape is no file**  
+Before: If a stored file had a wrong form, a save could be lost without a word. It has not happened.  
+Now: A file of another shape is no file: it is put aside and never written over blindly. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/store.js`
+
+**#2109 Audit issue 562: a tournament without a number goes by its name**  
+Before: Matches without a tournament number would be put in one heap. Both sources always send the number.  
+Now: A tournament without a number goes by its name. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/backend.js`
+
+**#2110 Audit issue 566: a request that waits has its place in the daily number already**  
+Before: The daily limit of 400 questions can become 401.  
+Now: A request that waits has its place in the daily number already. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2111 Audit issue 567: only the very number of a limit is a limit**  
+Before: A made-up error number would be taken for "too many questions". Locked block.  
+Now: Only the very number of a limit is a limit. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2112 Audit issue 568: a match that stands twice in Sportradar**  
+Before: If a match stood twice in the source's day list, it would be left out. Locked block.  
+Now: A match that stands twice in Sportradar. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2113 Audit issue 569: the list never holds more than 160 matches**  
+Before: The backup list can hold up to 180 matches where 160 is meant. Locked block.  
+Now: The list never holds more than 160 matches. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2114 Audit issue 570: a side that stands twice**  
+Before: If Cloudbet sent one side of a line twice, the last would count. Locked block.  
+Now: A side that stands twice: the first one counts. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2115 Audit issue 571: the first real number is the line, also behind an empty one**  
+Before: An empty number in one place stops the reading of a good number in another. Locked block.  
+Now: The first real number is the line, also behind an empty one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2116 Audit issue 576: home and away have to stand where they should**  
+Before: If SportyBet turned the names Home and Away around on a handicap, this is not noticed.  
+Now: Home and away have to stand where they should. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2117 Audit issue 737: the live score is not answered with what the settling read minutes ago**  
+Before: Live scores can be up to 10 minutes old when the settling job read the same match just before.  
+Now: The live score is not answered with what the settling read minutes ago. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2118 Audit issue 744: a pick on a typed line stays in Tracked Picks with the mark TYPED, teaches nothing, and …**  
+Before: A line you type in yourself is also saved in Tracked Picks and counts there, while a remark in the code says nothing is saved from it. (It is kept out of the learning.)  
+Now: A pick on a typed line stays in Tracked Picks with the mark TYPED, teaches nothing, and loses the mark on the bookmaker. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2119 Audit issue 872: Tomorrow, tapped while the app is still opening, stays Tomorrow**  
+Before: Tap "Tomorrow" right after opening the app, and it can jump back to Today.  
+Now: Tomorrow, tapped while the app is still opening, stays Tomorrow. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2120 Audit issue 972: an empty list of averages is asked for again, and is not remembered**  
+Before: When the server answers with an empty list of averages, it is not asked again and the built-in ones stay.  
+Now: An empty list of averages is asked for again, and is not remembered. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `engine/tn-app-v2.js`
+
+**#2121 Audit issue 974: an answer that must be fresh is asked for each time**  
+Before: A question that must be fresh (the final score) can be answered from the phone's memory of up to a minute ago.  
+Now: An answer that must be fresh is asked for each time. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2122 Audit issue 975: suspended, or gone from the list, is a change**  
+Before: When a line is suspended, or a match disappears from the list, the open table keeps showing the old line as normal.  
+Now: Suspended, or gone from the list, is a change: the lines are read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2123 Audit issue 976: half a score is no score**  
+Before: A half score ("6:") would be read as 6:0. The source does not send it.  
+Now: Half a score is no score. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2124 Audit issue 977: a match that was broken off, or whose winner does not fit its sets, is no past match**  
+Before: A best-of-five match that ended by disqualification at 2:0 counts as a full match in the last ten.  
+Now: A match that was broken off, or whose winner does not fit its sets, is no past match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2125 Audit issue 978: a league with an odd name is a league like the others**  
+Before: A league with the name "Constructor" would break the list. There is none.  
+Now: A league with an odd name is a league like the others. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2126 Audit issue 979: one broken row costs only itself, one without a date is none, and the numbers of the …**  
+Before: One broken row makes the second list of past matches be ignored.  
+Now: One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2127 Audit issue 980: matches that are still to come do not count when the second list is asked**  
+Before: Matches in the future would count in the last ten when deciding to ask the second list. The source sends finished ones.  
+Now: Matches that are still to come do not count when the second list is asked. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2128 Audit issue 1001: another day**  
+Before: Choose a match, tap Tomorrow: the list is empty, but the old match stays chosen, and Run predicts it.  
+Now: Another day: the match of the first day is not chosen any more, and Today keeps the chosen one. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2129 Audit issue 1002: without the numbers of the players the list of meetings is not complete, and that is said**  
+Before: When a match has no player numbers, the past meetings are not asked, and the engine takes the short list it has as complete.  
+Now: Without the numbers of the players the list of meetings is not complete, and that is said. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2130 Audit issue 1023: a total that can not be right is no pick**  
+Before: A total that can not be right still got a pick with grade A; only handicaps had a guard.  
+Now: A total further from our number than any real result can go is taken for a data error: no play, and the reason says so. The owner's choice of 27 December 2026. Basketball, American football and baseball had such a guard already (a range for each line). Football has no line of goals to play.  
+Where: `engine/tn-app-v2.js`
+
+**#2131 Audit issue 1024: only the day that could not be read keeps its old matches**  
+Before: When Cloudbet fails for one day, a match it took away for another day stays up to 3 hours.  
+Now: Only the day that could not be read keeps its old matches. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2132 Audit issue 1032: serve numbers that do not fit each other are refused**  
+Before: Impossible serve numbers would be accepted when only one part is wrong.  
+Now: Serve numbers that do not fit each other are refused. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2133 Audit issue 1034: an empty outcome does not cost the match**  
+Before: One empty entry in a market makes the whole match fall out of the list.  
+Now: An empty outcome does not cost the match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2134 Audit issue 1035: a remark goes when the good copy takes the place of the bad one**  
+Before: An old remark on a match can stay though the match is right.  
+Now: A remark goes when the good copy takes the place of the bad one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2135 Audit issue 1037: a damaged list does not stand before a good one**  
+Before: A damaged backup list of lines would hide the good one.  
+Now: A damaged list does not stand before a good one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sporty.js`
+
+**#2136 Audit issue 1038: more than five sets is no score, nor is a word or a half**  
+Before: A result with six sets would be accepted.  
+Now: More than five sets is no score, nor is a word or a half. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2137 Audit issue 1041: an answer that breaks off is no answer, for that match only**  
+Before: If an answer breaks off halfway, the live scores fail once instead of saying "none".  
+Now: An answer that breaks off is no answer, for that match only. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `tests/locked-lines.test.mjs`
+
+**#2138 Audit issue 1042: a copy with a time that is still to come is not used**  
+Before: A saved answer with a time in the future would count as fresh.  
+Now: A copy with a time that is still to come is not used. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sporty.js`
+
+**#2139 Audit issue 1046: a saved prediction on a suspended line says so, and tells the line**  
+Before: When a line is suspended, a saved prediction is shown again without saying so.  
+Now: A saved prediction on a suspended line says so, and tells the line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2140 Audit issue 1187: the same match from both sources counts once**  
+Before: The same match can count twice in the last ten when both sources have it, because they number it differently.  
+Now: The same match from both sources counts once. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2141 Audit issue 1188: the list of questions keeps its last 150 lines**  
+Before: One log grows as long as the app is open.  
+Now: The list of questions keeps its last 150 lines. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2142 Audit issue 1189: a match that was broken off, or whose winner does not fit its sets, is no past match**  
+Before: A match whose winner does not fit its sets would be accepted.  
+Now: A match that was broken off, or whose winner does not fit its sets, is no past match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2143 Audit issue 1190: Challenger, Davis Cup and Billie Jean King Cup tell men from women**  
+Before: Old Challenger matches whose name does not say "men" are left out of the last ten.  
+Now: Challenger, Davis Cup and Billie Jean King Cup tell men from women. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2144 Audit issue 1366: a request that waits has its place in the daily number already**  
+Before: The daily limit can be passed by one request.  
+Now: A request that waits has its place in the daily number already. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2145 Audit issue 1372: the match that is clearly nearest, or none**  
+Before: A match without a date would be accepted from Cloudbet.  
+Now: The match that is clearly nearest, or none; without a time none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2146 Audit issue 1389: a storage that fails for a moment does not close the gate, and what it knew is found again**  
+Before: If the storage of the request counter fails, the counter stops until a restart.  
+Now: A storage that fails for a moment does not close the gate, and what it knew is found again. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2147 Audit issue 1392: a line that stands twice is kept once, the open one, and is the main line**  
+Before: If one line stands twice, once closed, the closed one can win.  
+Now: A line that stands twice is kept once, the open one, and is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2148 Audit issue 1394: no court is remembered for a day, and the question counts in the limit**  
+Before: One extra request is made for the court.  
+Now: No court is remembered for a day, and the question counts in the limit. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2149 Audit issue 1501: a list that shrank is not complete before every page is read**  
+Before: If the number of matches at SportyBet shrinks while the list is read, a page can be missed and the list still called complete, until the next look.  
+Now: A list that shrank is not complete before every page is read. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2150 Audit issue 1503: a side without a number is no side**  
+Before: An outcome without a number would be taken. SportyBet always sends one.  
+Now: A side without a number is no side. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2151 Audit issue 1504: only 0 is open**  
+Before: An empty state would count as open. SportyBet always sends one.  
+Now: Only 0 is open. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2152 Audit issue 1505: a league name with a blank before it is blocked like the others**  
+Before: A league name that starts with a space could pass the block for small leagues.  
+Now: A league name with a blank before it is blocked like the others. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2153 Audit issue 1520: half numbers are not stored, and are asked for again until they are whole**  
+Before: Serve numbers that come in halves are kept for good, and never filled up.  
+Now: Half numbers are not stored, and are asked for again until they are whole. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2154 Audit issue 1523: an answer that says nothing about the match is not kept**  
+Before: An empty answer about a match is kept for a short time.  
+Now: An answer that says nothing about the match is not kept. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2155 Audit issue 1529: the suspended markets are named, and only the word "suspended" stands under a line**  
+Before: The small note under each line (where it comes from, suspended, nearest line) is made but always hidden.  
+Now: The suspended markets are named, and only the word "suspended" stands under a line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2156 Audit issue 1538: one broken row costs only itself, one without a date is none, and the numbers of the …**  
+Before: A past match without a date would count as one from 1970.  
+Now: One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2157 Audit issue 1539: one broken row costs only itself, one without a date is none, and the numbers of the …**  
+Before: Past matches from the server have no player numbers.  
+Now: One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2158 Audit issue 1544: the page asks with the number of its own list**  
+Before: While Cloudbet helps out, a new list of SportyBet lines can be hidden from your phone, because the time on it does not change.  
+Now: The page asks with the number of its own list. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/backend.js`
+
+**#2159 Audit issue 1550: what nobody uses is gone**  
+Before: A part that is never used.  
+Now: What nobody uses is gone. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2160 Audit issue 1554: a damaged state is repaired when it is read**  
+Before: A damaged counter file would stop the requests.  
+Now: A damaged state is repaired when it is read. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2161 Audit issue 1556: a damaged day does not cost the others, and is built again**  
+Before: A damaged file of serve numbers makes the work be done again and thrown away.  
+Now: A damaged day does not cost the others, and is built again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2162 Audit issue 1562: a blank court is no court**  
+Before: An empty court name would be stored for good.  
+Now: A blank court is no court. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2163 Audit issue 1566: a page that was read counts also when it can not be stored, and is read again**  
+Before: If the storage fails for a moment, a page of lines that was read is lost until the next look.  
+Now: A page that was read counts also when it can not be stored, and is read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sporty.js`
+
+**#2164 Audit issue 1628: a match that has begun is not before the match when a slip is checked**  
+Before: Booking does not check by itself that the match has started. Other steps before it do.  
+Now: A match that has begun is not before the match when a slip is checked. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2165 Audit issue 1634: a last name alone is not enough**  
+Before: A match with only a last name ("Smith") is taken as good enough for "John Smith" at Cloudbet.  
+Now: A last name alone is not enough. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2166 Audit issue 1640: spaces, a list or a true are no result and no line**  
+Before: A result of only spaces would count as 0 (I ran it). No source sends that.  
+Now: Spaces, a list or a true are no result and no line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/results.js`
+
+**#2167 Audit issue 1697: one tournament has one name, whoever lists the match**  
+Before: One tournament can stand under two league names, so its record is split in two.  
+Now: One tournament has one name, whoever lists the match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2168 Audit issue 1699: a name with a letter of its own is found in both ways of writing**  
+Before: A name with Đ, Ł or Æ on one side only does not match the plain spelling.  
+Now: A name with a letter of its own is found in both ways of writing. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2169 Audit issue 1700: the main line is one that is whole**  
+Before: A Cloudbet market whose first line is half missing gets no main line; the next step then picks one itself, so no wrong pick comes of it.  
+Now: The main line is one that is whole. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2170 Audit issue 1702: no waiting time is no waiting**  
+Before: "Do not wait at all" (0) is read as "wait 30 seconds"; nobody asks for 0 today.  
+Now: No waiting time is no waiting. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2171 Audit issue 1707: a match that has started is out, also when it stands in the answer twice**  
+Before: A match that has started can stay in the list with its old lines when it is in the answer twice.  
+Now: A match that has started is out, also when it stands in the answer twice. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2172 Audit issue 1708: each match is asked for once**  
+Before: A match asked for twice in one call loses its fetched numbers.  
+Now: Each match is asked for once. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2173 Audit issue 1711: a final that can not be is none**  
+Before: Sportradar's "ended" with impossible set scores (100-0) is stored as a final. It is never settled then, because the next step refuses it.  
+Now: A final that can not be is none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sr.js`
+
+**#2174 Audit issue 1959: a first letter is half a name, and the whole name wins**  
+Before: "J Sinner" counts as a perfect match for "John Sinner" too.  
+Now: A first letter is half a name, and the whole name wins. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2175 Audit issue 1960: the health page shows the numbers of SportyBet**  
+Before: The health page shows the numbers of the SportyBet list for the joined list.  
+Now: The health page shows the numbers of SportyBet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2176 Audit issue 1965: after midnight the status shows today, with nothing asked yet**  
+Before: After midnight the health page still shows yesterday's count of SportyBet requests.  
+Now: After midnight the status shows today, with nothing asked yet. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2177 Audit issue 1976: a line that names two sets is refused**  
+Before: A line that says "set 2" and "set 1" at once is taken as set 1. SportyBet does not send this.  
+Now: A line that names two sets is refused. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2178 Audit issue 1977: a broken line is left out, and the others keep their place**  
+Before: True, but the lines file is packed by our own job, so a broken line does not come out of it. It is a safety net only. This file is a LOCKED INPUT.  
+Now: A broken line is left out, and the others keep their place. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2179 Audit issue 1983: without a background run a new version is judged once it has 20 results of its own**  
+Before: One old page could decide which version is judged, when no background run was there for 60 days. The background runs every hour.  
+Now: Without a background run a new version is judged once it has 20 results of its own. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/backend.js`
+
+**#2180 Audit issue 2069: a typed line of a market the bookmaker does not have stays typed when the lines are read …**  
+Before: True: type a line for a market the bookmaker does not list, let the lines be read again, and the mark "typed by hand" is gone. The learning then takes your own line for the bookmaker's.  
+Now: A typed line of a market the bookmaker does not have stays typed when the lines are read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2181 Audit issue 2079: two periods in one line**  
+Before: When Cloudbet would name two periods for one line, the wrong one could be taken. Not seen in a real answer.  
+Now: Two periods in one line: neither of them. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2182 Audit issue 2080: the first real number is the line, also behind an empty one**  
+Before: An empty number in a Cloudbet line hides a good number beside it.  
+Now: The first real number is the line, also behind an empty one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2183 Audit issue 2081: whole names are matched before first letters**  
+Before: Two players with an initial and a second name can be taken as different players.  
+Now: Whole names are matched before first letters. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `tests/locked-lines.test.mjs`
+
+**#2184 Audit issue 2082: what is dropped is told, with the reason**  
+Before: Cloudbet lines that are left out are not shown on the test page.  
+Now: What is dropped is told, with the reason. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2185 Audit issue 2083: an odd name does not break the list**  
+Before: A Cloudbet market called "constructor" would stop the reading; there is none.  
+Now: An odd name does not break the list. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/cloudbet-map.js`
+
+**#2186 Audit issue 2084: when Cloudbet**  
+Before: When building the Cloudbet list fails once, the page keeps the old list and new SportyBet lines do not come through.  
+Now: When Cloudbet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/backend.js`
+
+**#2187 Audit issue 2087: a time that is still to come is no reading**  
+Before: A time stamp in the future counts as fresh; the server writes it itself.  
+Now: A time that is still to come is no reading. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/cb-fallback.js`
+
+**#2188 Audit issue 2097: a time that can not be costs only its own match**  
+Before: An impossible time in a request stops the serve numbers of that request.  
+Now: A time that can not be costs only its own match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/serve.js`
+
+**#2189 Audit issue 2135: a paused league says so first, and the chance of the held pick stays behind it**  
+Before: True: when a league is paused, the text of the pause takes the place of the win chance text. Only the words, the pick is held correctly.  
+Now: A paused league says so first, and the chance of the held pick stays behind it. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `tests/phase5-locked-behaviour.test.mjs`
+
+**#2190 Audit issue 2224: an error page with a good code in it is an error**  
+Before: sbJson in worker/gate.js looks only at bizCode and not at the HTTP number. SportyBet would have to send an error page with a good bizCode in it; not seen so far.  
+Now: An error page with a good code in it is an error. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2191 Audit issue 2339: a line typed while the lines are on their way stays, and the bookmaker**  
+Before: True: type a line while the lines are still loading and it is overwritten. This is a LOCKED INPUT block, so it needs your own yes.  
+Now: A line typed while the lines are on their way stays, and the bookmaker. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2192 Audit issue 2353: the suspended markets are named, and only the word "suspended" stands under a line**  
+Before: True: the message says how many markets are suspended but not which. This is a LOCKED INPUT block, so it needs your own yes.  
+Now: The suspended markets are named, and only the word "suspended" stands under a line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `index.html`
+
+**#2193 Audit issue 2444: of two marked lines the more even one is the main line**  
+Before: True, I ran it: with two open lines marked as favourite the first one is taken, also when it is the less balanced one. I have not seen SportyBet mark two.  
+Now: Of two marked lines the more even one is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2194 Audit issue 2445: of two copies of a side the open one is taken**  
+Before: True, I ran it: when the same side comes twice and the first copy is closed, the whole line counts as closed. It then plays nothing, so it is on the safe side.  
+Now: Of two copies of a side the open one is taken. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.  
+Where: `worker/sb-lines.js`
+
+**#2195 Audit issue 2464: a request is written down before it is sent**  
+Before: If the gate restarts while SportyBet is answering, it forgets that request and may ask again too soon.  
+Now: A request is written down before it is sent. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2196 Audit issue 2465: the answer comes also when it can not be stored**  
+Before: If the gate can not save after SportyBet has answered, a finished booking code is lost.  
+Now: The answer comes also when it can not be stored. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2197 Audit issue 2466: a booking that stood in the queue too long is refused with a time, not sent late**  
+Before: A booking that waited in the queue longer than allowed is sent all the same.  
+Now: A booking that stood in the queue too long is refused with a time, not sent late. Not in basketball, ice hockey and football: no such part there, or it was right already.  
+Where: `worker/gate.js`
+
+**#2198 Audit issue 2467: the addresses of one home network**  
+Before: True: only the exact address is counted. Somebody with many addresses gets 4 fresh tries from each one. With a 4-digit PIN that matters.  
+Now: The addresses of one home network (IPv6) are one caller, however they are written; the next home and another kind of address are not.  
+Where: `worker/engine-lock.js`
+
+**#2199 Audit issue 388: small buttons, a bigger area for the finger**  
+Before: Some buttons in Auto Parlay were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `index.html`
+
+**#2200 Audit issue 427: small buttons, a bigger area for the finger**  
+Before: Some buttons in Results were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `index.html`
+
+**#2201 Audit issue 2297: small buttons, a bigger area for the finger**  
+Before: Run, Clear and the icons at the top were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `index.html`

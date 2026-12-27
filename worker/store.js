@@ -21,6 +21,9 @@ export async function update(env, key, dflt, fn) {
   for (let attempt = 0; attempt < 5; attempt++) {
     /* LOCKED NOTE #438: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let cur; try { cur = await getJson(env, key, typeof dflt === "function" ? dflt() : JSON.parse(JSON.stringify(dflt))); } catch (e) { if (attempt < 4) continue; throw e; }
+    /* a file that can be read but has another shape (a list, a number, nothing) is no file either: what is written into it would be lost */
+    /* LOCKED NOTE #2108: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const shape = (v) => (v && typeof v === "object" ? (Array.isArray(v) ? "list" : "object") : "none"); if (!cur.unreadable && cur.etag && shape(typeof dflt === "function" ? dflt() : dflt) === "object" && shape(cur.value) !== "object") cur = { value: typeof dflt === "function" ? dflt() : JSON.parse(JSON.stringify(dflt)), etag: cur.etag, unreadable: true, raw: JSON.stringify(cur.value) };
     if (cur.unreadable) {
       /* Design: The bytes of a file that can not be read are kept once, under a name made from the bytes, so trying again adds no more copies. A file of picks also holds
          the deleted rows: it is never written over, or they would come back. Every other file is built again by itself. The same in American football, tennis and baseball. */

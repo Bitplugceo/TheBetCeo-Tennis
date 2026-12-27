@@ -555,7 +555,7 @@
   "now": "By the owner's order of 24 Dec 2026 Cloudbet's line stands before SportyBet's in all five engines, whatever number a game is asked by. The main line is the pair closest to 50/50; where Cloudbet shows no price it is the line it lists first. SportyBet's stored copy gives the games Cloudbet does not list, and for 90 minutes a market Cloudbet does not list. SportyBet is asked for one page every 30 minutes, not every 10, because it refused about every second read. Booking has its own lane and does not wait for it.",
   "file": "worker/cb-fallback.js",
   "has": [
-   "cb.set(e.id, withMissing(c, lineOnlyEvent(e)));"
+   "cb.set(e.id, withMissing(c, lineOnlyEvent(e), at));"
   ]
  },
  {
@@ -1689,7 +1689,7 @@
   "now": "Fixed in tennis (Phase 5): Tennis analogue proven: worker srSets turned a blank p2 into a [0,0] set and accepted fractional/negative values. srSets, index fromGismo and srFinal now require whole non-negative set scores and reject a gap/invalid set followed by a later set (same change as 92). finishMatch/finalOf already rejected impossible set scores.",
   "file": "worker/sr.js",
   "has": [
-   "if (!ok) return Object.keys(per).some((k) => /^p\\d+$/.test(k) && Number(k.slice(1)) > i) ? [] : sets;"
+   "if (!ok) return Object.keys(per).some((k) => /^p\\d+$/.test(k) && Number(k.slice(1)) > Math.min(i, 5)) ? [] : sets;"
   ]
  },
  {
@@ -1870,7 +1870,7 @@
   "now": "Fixed in tennis (Phase 5): Proof with real engine: game-handicap line ±55.5 (even 999.5) gives best diff 0.500 — a confident play. 'tnV2Evaluate()' now returns NO PLAY with a data-error reason when an A/B handicap line ('gh'/'sh'/'fh') is further from the predicted margin than any real margin (bounds 20/4/7 games/sets/first-set games). Normal large lines unchanged.",
   "file": "engine/tn-app-v2.js",
   "has": [
-   "const hcpBound = { gh: 20, sh: 4, fh: 7 }[m.k];"
+   "const hcpBound = { gh: 20, sh: 4, fh: 7, tg: 20, pa: 12, pb: 12, ft: 8 }[m.k];"
   ]
  },
  {
@@ -1946,7 +1946,7 @@
   "now": "Fixed in tennis (Phase 5): Proven: 'gradeOf({marketKey:\"tg\",side:\"UNDER\",line:0.5}, null)' and '\"\"' both returned '\"win\"' ('Number(null)===0'), and a retired row '[[0,0],[1,0]]' graded first-set handicap as decided. 'gradeOf' (worker) and 'tnV2Grade' (client) now reject null/empty/boolean actuals, and 'settleRetiredRow' drops 0–0 \"sets\" (and null set rows).",
   "file": "engine/tn-app-v2.js",
   "has": [
-   "if (actual == null || actual === \"\" || typeof actual === \"boolean\" || !Number.isFinite(Number(actual))) return null;"
+   "if (!num(actual)) return null; /* spaces, a list or a true are no number */"
   ]
  },
  {
@@ -2405,7 +2405,7 @@
   "now": "Only a good answer ends the pause, narrows the gap and may be used again. A queue that can not be reached gives an error answer.",
   "file": "worker/gate.js",
   "has": [
-   "if (good) { L.pauseMs = 0; if (!book) this.s.gap = narrowGap(this.gap(), gapMs()); }",
+   "if (good) L.pauseMs = 0; this.s.last",
    "return { gate: \"error\", error: \"gate_unreachable: \""
   ],
   "test": "tests/verified-fixes.test.mjs"
@@ -5024,7 +5024,7 @@
   "now": "The list of before goes on, or the list of SportyBet alone, and it is built again in the next pass. Only tennis builds such a list on the server.",
   "file": "worker/backend.js",
   "has": [
-   "if (fault) { sup = prev; out.built = { error: fault }; }"
+   "if (fault) { sup = prev ? keepMissing("
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -22828,5 +22828,1347 @@
    "#2424 a handicap in the result box: the text and the pick follow the line, with the sign of the side that was picked"
   ],
   "test": "tests/one-pick-page.test.mjs"
+ },
+ {
+  "n": 2080,
+  "title": "Audit issue 125: a gate that hangs is given up after its own wait, SportyBet",
+  "was": "If the shared SportyBet gate hangs, the engine waits without a time limit.",
+  "now": "A gate that hangs is given up after its own wait, SportyBet. Not in football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "const wait = req.maxWaitMs == null || !Number.isFinite("
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2081,
+  "title": "Audit issue 143: only TRADING is open for bets",
+  "was": "A Cloudbet game with status \"NOT_TRADING\" would be listed; it is not known that Cloudbet uses that word.",
+  "now": "Only TRADING is open for bets. Not in American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "String(e.status) !== \"TRADING\""
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2082,
+  "title": "Audit issue 293: every question of the page has a time limit",
+  "was": "Several questions to the server have no time limit. One that hangs stops the settling and the live scores until you reload.",
+  "now": "Every question of the page has a time limit.",
+  "file": "index.html",
+  "has": [
+   "<script id=\"time-limit-v1\">/* phones whose browser does not know AbortSignal.timeout yet */ if (typeof AbortSignal !== \"undefined\" && typeof"
+  ],
+  "test": "tests/time-limits.test.mjs"
+ },
+ {
+  "n": 2083,
+  "title": "Audit issue 362: three sets won is best of five, whatever the source calls it",
+  "was": "A match of 3-1 in sets that the source calls \"best of 3\" is kept as best of 3, though that is not possible.",
+  "now": "Three sets won is best of five, whatever the source calls it. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (Number(scoreInferred) === 5) return 5; /* three sets won is best of five, whatever the source calls it */"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2084,
+  "title": "Audit issue 364: what the bookmaker took away leaves its box, and is not predicted",
+  "was": "When the bookmaker takes a market away, its box keeps the old line and the engine still predicts and tracks it as if it were on offer.",
+  "now": "What the bookmaker took away leaves its box, and is not predicted. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "let c = tnSbEvent(snap, f.eventId);"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2085,
+  "title": "Audit issue 367: Auto Parlay loads its own day again when the main screen shows another one",
+  "was": "Look at Tomorrow on the home page and go back to Auto Parlay for today: a match may be called \"gone\" because the wrong day is loaded.",
+  "now": "Auto Parlay loads its own day again when the main screen shows another one. Not in American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "root.BBAutoParlay = { _dayKey: dayKeyOf, _fetchEvent: fetchEvent, _ensureFixtures: ensureFixtures,"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2086,
+  "title": "Audit issue 390: a line list that hangs ends after twenty seconds",
+  "was": "Reading the bookmaker's lines has no time limit. If it hangs, Auto Parlay stands still and Predict stays grey.",
+  "now": "A line list that hangs ends after twenty seconds. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const r = await fetch(TN_WORKER_URL + \"/sporty/snapshot\" + (was && was.at ? \"?have=\" + Number(was.ver || was.at) : \"\"), { cache: \"no-store\","
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2087,
+  "title": "Audit issue 433: every question has a time limit that runs until the whole answer is in",
+  "was": "Three questions of the server to others have no time limit and can hold up a round.",
+  "now": "Every question has a time limit that runs until the whole answer is in.",
+  "file": "worker/sr.js",
+  "has": [
+   "Referer: \"https://www.sportybet.com/\" }, signal: AbortSignal.timeout(10000) }); if (!res.ok) return null; text = await res.text(); } catch ("
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2088,
+  "title": "Audit issue 434: a final that can not be is none",
+  "was": "A final score of 1:1 or 1:0 in sets marked \"ended\" would be accepted. The source does not send this.",
+  "now": "A final that can not be is none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "import { finalOf } from \"./results.js\";"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2089,
+  "title": "Audit issue 439: of two start times the later one counts",
+  "was": "A match that starts later than planned at one source is dropped from the list, though it still can be played.",
+  "now": "Of two start times the later one counts. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "start: Math.max(g.uts * 1000, e._t),"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2090,
+  "title": "Audit issue 442: a line that can not be is no line, at SportyBet",
+  "was": "Impossible lines (total 999) of a bookmaker would be accepted. None has sent one.",
+  "now": "A line that can not be is no line, at SportyBet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (!lineSane(tnKey, line)) return { issue: `market ${id} ${m.specifier || \"\"}: not a possible line` };"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2091,
+  "title": "Audit issue 446: every question has a time limit that runs until the whole answer is in",
+  "was": "When the serve statistics stop halfway, the time limit does not work any more and the round hangs.",
+  "now": "Every question has a time limit that runs until the whole answer is in. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "Referer: \"https://www.sportybet.com/\" }, signal: AbortSignal.timeout(10000) }); if (!res.o"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2092,
+  "title": "Audit issue 447: a line that stands twice is kept once, the open one, and is the main line",
+  "was": "If a bookmaker sent the same line twice, one open and one suspended, it could be marked suspended.",
+  "now": "A line that stands twice is kept once, the open one, and is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "const word = (x) => typeof x === \"string\" && x !== \"\", soundLine = (x) => Array.isArray(x) && TN_KEYS.includes(x[0]) && typeof x[1] === \"num"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2093,
+  "title": "Audit issue 449: no court is remembered for a day, and the question counts in the limit",
+  "was": "When a match has no known court, that is asked again every time. It costs a few requests.",
+  "now": "No court is remembered for a day, and the question counts in the limit. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "const j = await r.json(); const d = j && j.doc && j.doc[0]; if (!d) return null;"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2094,
+  "title": "Audit issue 450: a number that can not be is no number",
+  "was": "Impossible serve numbers (5 of 0) would be accepted. The source does not send them.",
+  "now": "A number that can not be is no number. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "if (!/^\\s*\\d{1,4}\\s*(\\/\\s*\\d{1,4}\\s*){1,2}$/.test(v)) return [null, null]; const n = v.split(\"/\").map((x) => Number(x));"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2095,
+  "title": "Audit issue 458: a damaged size is a hundred, and a damaged number of pages is one",
+  "was": "A damaged list size in the storage could stop the reading of the lines.",
+  "now": "A damaged size is a hundred, and a damaged number of pages is one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sporty.js",
+  "has": [
+   "const size = [m.snapSize, prev && prev.pageSize].map(Number).find((x) => x === 50 || x === 100) || SNAP_PAGE;"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2096,
+  "title": "Audit issue 459: no score is no 0",
+  "was": "For a started match without a score the server can show 0:0 or \"not started\".",
+  "now": "No score is no 0:0, and the word says more than the number beside it. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "setScore: [res.home, res.away].every((x) => x != null && /^\\d{1,2}$/.test(String(x).trim())) ? Number(res.home) + \":\" + Number(res.away) : \"\""
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2097,
+  "title": "Audit issue 464: each line tells its own reading time",
+  "was": "A market that only SportyBet has can look freshly read while it is up to 90 minutes old.",
+  "now": "Each line tells its own reading time. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "const lm = Object.assign({}, c.lm); [...to.keys()].forEach((i) => { lm[e.L[i][0]] = at; }); return Object.assign({}, c, { L, M, lm }); /* lm"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2098,
+  "title": "Audit issue 469: a match that is listed twice stands once, with the most open lines",
+  "was": "Two Cloudbet entries for one match: the last one counts.",
+  "now": "A match that is listed twice stands once, with the most open lines. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "const had = byId.get(id); if (had !== undefined) { skipped.twice++; if (openOf(packed) > openOf(events[had])) events[had] = packed; continue"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2099,
+  "title": "Audit issue 471: half shut is suspended, shut on both sides beside an open line is gone",
+  "was": "When one side of a Cloudbet line is closed, the line disappears, and when both are closed it stays as \"suspended\".",
+  "now": "Half shut is suspended, shut on both sides beside an open line is gone. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const pp = parseKv(s.params), sp = parseKv(sub), what = [\"gh\", \"sh\", \"fh\"].includes(tnKey) ? \"handicap\" : \"total\", first = num(pp[what]); /*"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2100,
+  "title": "Audit issue 472: one main line for a market, the most even one out of all its groups",
+  "was": "When Cloudbet lists a market in two groups, the first group's line is taken and not the most even one.",
+  "now": "One main line for a market, the most even one out of all its groups. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const out = [], unclassified = Object.create(null), dropped = Object.create(null), drop = (mk, why, s) => { const d = dropped[mk] || (droppe"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2101,
+  "title": "Audit issue 473: the match that is clearly nearest, or none",
+  "was": "Two matches of the same two players close together: the first is taken. Practically never.",
+  "now": "The match that is clearly nearest, or none; without a time none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const st = Date.parse(e.startTime || e.cutoffTime || \"\"); if (!Number.isFinite(st)) return; /* without a start time nobody can say which mat"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2102,
+  "title": "Audit issue 480: a storage that fails for a moment does not close the gate, and what it knew is found again",
+  "was": "When the small storage of the SportyBet gate fails once, the gate fails until it is started again.",
+  "now": "A storage that fails for a moment does not close the gate, and what it knew is found again. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "let v; try { v = await this.state.storage.get(\"gate\"); } catch (_e) { return; }"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2103,
+  "title": "Audit issue 481: the time between two is the owner",
+  "was": "The code that widens the pause between two SportyBet reads does nothing any more, because the pause is already at its maximum of 30 minutes (your order).",
+  "now": "The time between two is the owner. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "limited: 0, lastLimitAt: 0, book: null };"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2104,
+  "title": "Audit issue 482: a damaged count of wrong PINs is repaired, never an endless wait",
+  "was": "If the file that counts wrong PINs were damaged, counting could stop. The engine writes it whole.",
+  "now": "A damaged count of wrong PINs is repaired, never an endless wait.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "until > now + 3600e3 ? 0 : until, at: at > now ? 0 : at"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2105,
+  "title": "Audit issue 496: an empty set at the end is no set, one in the middle is no final",
+  "was": "A final score with an empty \"0:0\" third set behind it would be refused. Not seen in the source.",
+  "now": "An empty set at the end is no set, one in the middle is no final. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/results.js",
+  "has": [
+   "while (sets.length > 1 && Array.isArray(row.g[sets.length - 1]) && row.g[sets.length - 1].every((x) => x === 0 || x === \"0\")) sets.pop(); /*"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2106,
+  "title": "Audit issue 554: a list that can not be deleted yet stops nothing, and is deleted at the next look",
+  "was": "If deleting one file fails once after the Cloudbet key is taken away, old lines stay for ever.",
+  "now": "A list that can not be deleted yet stops nothing, and is deleted at the next look. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/backend.js",
+  "has": [
+   "if (meta.served) { try { await env.BRAIN_BUCKET.delete(PREFIX + SERVED_KEY); meta.served = null; } catch (_d) {} }"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2107,
+  "title": "Audit issue 555: an answer that breaks off is no answer, for that match only",
+  "was": "When an answer of Sportradar breaks off halfway, the whole round of live scores and settling fails, and not only that match.",
+  "now": "An answer that breaks off is no answer, for that match only. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "tests/locked-lines.test.mjs",
+  "has": [
+   "#555 #1041 an answer that breaks off is no answer, for that match only"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2108,
+  "title": "Audit issue 556: a file of another shape is no file",
+  "was": "If a stored file had a wrong form, a save could be lost without a word. It has not happened.",
+  "now": "A file of another shape is no file: it is put aside and never written over blindly. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/store.js",
+  "has": [
+   "const shape = (v) => (v && typeof v === \"object\" ? (Array.isArray(v) ? \"list\" : \"object\") : \"none\"); if (!cur.unreadable && cur.etag && shap"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2109,
+  "title": "Audit issue 562: a tournament without a number goes by its name",
+  "was": "Matches without a tournament number would be put in one heap. Both sources always send the number.",
+  "now": "A tournament without a number goes by its name. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/backend.js",
+  "has": [
+   "const tidOf = (c) => String(c.tid || \"\") || (\"name:\" + c.cat + \"|\" + c.tn).replace(/,/g, \" \");"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2110,
+  "title": "Audit issue 566: a request that waits has its place in the daily number already",
+  "was": "The daily limit of 400 questions can become 401.",
+  "now": "A request that waits has its place in the daily number already. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "if (held + wait > most && (wait || held > 1000)) return { gate: \"busy\", retryAt: Math.max(L.nextAt, now0), reason: \"SportyBet queue busy for"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2111,
+  "title": "Audit issue 567: only the very number of a limit is a limit",
+  "was": "A made-up error number would be taken for \"too many questions\". Locked block.",
+  "now": "Only the very number of a limit is a limit. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "19411(?![0-9])/.test"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2112,
+  "title": "Audit issue 568: a match that stands twice in Sportradar",
+  "was": "If a match stood twice in the source's day list, it would be left out. Locked block.",
+  "now": "A match that stands twice in Sportradar. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "const seen = new Set(); return out.filter((g) => !seen.has(g.id) && seen.add(g.id)); /* a match that stands twice is one match */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2113,
+  "title": "Audit issue 569: the list never holds more than 160 matches",
+  "was": "The backup list can hold up to 180 matches where 160 is meant. Locked block.",
+  "now": "The list never holds more than 160 matches. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "n: events.length, kept: kept.length }, all.length > kept.length ? { cut: all.length - kept.length } : null);"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2114,
+  "title": "Audit issue 570: a side that stands twice",
+  "was": "If Cloudbet sent one side of a line twice, the last would count. Locked block.",
+  "now": "A side that stands twice: the first one counts. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const out = [], unclassified = Object.create(null), dropped = Object.create(null), drop ="
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2115,
+  "title": "Audit issue 571: the first real number is the line, also behind an empty one",
+  "was": "An empty number in one place stops the reading of a good number in another. Locked block.",
+  "now": "The first real number is the line, also behind an empty one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const pp = parseKv(s.params), sp = parseKv(sub), what = [\"gh\", \"sh\", \"fh\"].includes(tnKey)"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2116,
+  "title": "Audit issue 576: home and away have to stand where they should",
+  "was": "If SportyBet turned the names Home and Away around on a handicap, this is not noticed.",
+  "now": "Home and away have to stand where they should. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (kind === \"hcp\" && !(/^home\\b/i.test(String(a.desc || \"\")) && /^away\\b/i.test(String(b.desc || \"\")))) return { issue: `market ${id} ${m.s"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2117,
+  "title": "Audit issue 737: the live score is not answered with what the settling read minutes ago",
+  "was": "Live scores can be up to 10 minutes old when the settling job read the same match just before.",
+  "now": "The live score is not answered with what the settling read minutes ago. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "try { const hit = await caches.default.match(ck), age = hit ? Date.now() - Number(hit.headers.get(\"X-At\")) : NaN; if (hit && age >= 0 && age"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2118,
+  "title": "Audit issue 744: a pick on a typed line stays in Tracked Picks with the mark TYPED, teaches nothing, and …",
+  "was": "A line you type in yourself is also saved in Tracked Picks and counts there, while a remark in the code says nothing is saved from it. (It is kept out of the learning.)",
+  "now": "A pick on a typed line stays in Tracked Picks with the mark TYPED, teaches nothing, and loses the mark on the bookmaker. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "r.resultStatus === \"void\" || r.resultStatus === \"superseded\" || r.lineSrc === \"Manual\" /* typed by hand: nothing is learnt from it */) return null;"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2119,
+  "title": "Audit issue 872: Tomorrow, tapped while the app is still opening, stays Tomorrow",
+  "was": "Tap \"Tomorrow\" right after opening the app, and it can jump back to Today.",
+  "now": "Tomorrow, tapped while the app is still opening, stays Tomorrow. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const day0 = g_fxSeq; refreshLeagues().then(() => { if (!curLeague() && g_fxSeq === day0 /* no day was chosen meanwhile */) loadFixtures(0);"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2120,
+  "title": "Audit issue 972: an empty list of averages is asked for again, and is not remembered",
+  "was": "When the server answers with an empty list of averages, it is not asked again and the built-in ones stay.",
+  "now": "An empty list of averages is asked for again, and is not remembered. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "engine/tn-app-v2.js",
+  "has": [
+   "reason: q.suspended && !/suspended at the moment/.test(String(z.wy || \"\")) ? (z.wy ? z.wy + \" \" : \"\") + \"(line suspended at the moment)\" : z"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2121,
+  "title": "Audit issue 974: an answer that must be fresh is asked for each time",
+  "was": "A question that must be fresh (the final score) can be answered from the phone's memory of up to a minute ago.",
+  "now": "An answer that must be fresh is asked for each time. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "ttlMs = ttlMs == null ? 60000 : ttlMs; /* 0 is an answer that must be fresh, not \"one minute\" */"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2122,
+  "title": "Audit issue 975: suspended, or gone from the list, is a change",
+  "was": "When a line is suspended, or a match disappears from the list, the open table keeps showing the old line as normal.",
+  "now": "Suspended, or gone from the list, is a change: the lines are read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   ".map(([k, L]) => [k, L.line, !!L.suspended, L.mainBy, L.marketId, L.specifier, L.s1.outcomeId, L.s2.outcomeId]).sort()) : \"\"; };"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2123,
+  "title": "Audit issue 976: half a score is no score",
+  "was": "A half score (\"6:\") would be read as 6:0. The source does not send it.",
+  "now": "Half a score is no score. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (![].concat(e.gameScore || [], e.setScore == null ? \"\" : e.setScore).every((x) => TN_WHOLE_SCORE.test(String(x)))) return null;"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2124,
+  "title": "Audit issue 977: a match that was broken off, or whose winner does not fit its sets, is no past match",
+  "was": "A best-of-five match that ended by disqualification at 2:0 counts as a full match in the last ten.",
+  "now": "A match that was broken off, or whose winner does not fit its sets, is no past match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (r && /^(home|away)$/.test(String(m.result.winner)) && m.result.winner !== (r.sa > r.sb ? \"home\" : \"away\")) return null; /* a winner that"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2125,
+  "title": "Audit issue 978: a league with an odd name is a league like the others",
+  "was": "A league with the name \"Constructor\" would break the list. There is none.",
+  "now": "A league with an odd name is a league like the others. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const TN_LEAGUES = Object.create(null);"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2126,
+  "title": "Audit issue 979: one broken row costs only itself, one without a date is none, and the numbers of the …",
+  "was": "One broken row makes the second list of past matches be ignored.",
+  "now": "One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "h: x.h, a: x.a, hid: x.hid, aid: x.aid, sets: (x.s || x.sets"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2127,
+  "title": "Audit issue 980: matches that are still to come do not count when the second list is asked",
+  "was": "Matches in the future would count in the last ten when deciding to ask the second list. The source sends finished ones.",
+  "now": "Matches that are still to come do not count when the second list is asked. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (scoped.list.filter((m) => Number(m.t) < Date.now()).length < TN_CONFIG.lastN) { /* only what has been played counts */"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2128,
+  "title": "Audit issue 1001: another day",
+  "was": "Choose a match, tap Tomorrow: the list is empty, but the old match stays chosen, and Run predicts it.",
+  "now": "Another day: the match of the first day is not chosen any more, and Today keeps the chosen one. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (g_fixtureDay !== dayOffset && AppState.fixture) { clearInputs(); tnSyncFetchBtn(); } /* another day: the match of the first day is not c"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2129,
+  "title": "Audit issue 1002: without the numbers of the players the list of meetings is not complete, and that is said",
+  "was": "When a match has no player numbers, the past meetings are not asked, and the engine takes the short list it has as complete.",
+  "now": "Without the numbers of the players the list of meetings is not complete, and that is said. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "[...HA.list, ...HB.list].forEach((m) => { if (!rows.has(m.id) && m.t < cut && ![...rows.values()].some((y) => tnSameMatch(y, m))) rows.set(m"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2130,
+  "title": "Audit issue 1023: a total that can not be right is no pick",
+  "was": "A total that can not be right still got a pick with grade A; only handicaps had a guard.",
+  "now": "A total further from our number than any real result can go is taken for a data error: no play, and the reason says so. The owner's choice of 27 December 2026. Basketball, American football and baseball had such a guard already (a range for each line). Football has no line of goals to play.",
+  "file": "engine/tn-app-v2.js",
+  "has": [
+   "const hcpBound = { gh: 20,"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2131,
+  "title": "Audit issue 1024: only the day that could not be read keeps its old matches",
+  "was": "When Cloudbet fails for one day, a match it took away for another day stays up to 3 hours.",
+  "now": "Only the day that could not be read keeps its old matches. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "export const SKEW_MS = 5 * 60e3; /* a page read in this same pass is a little later than its beginning */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2132,
+  "title": "Audit issue 1032: serve numbers that do not fit each other are refused",
+  "was": "Impossible serve numbers would be accepted when only one part is wrong.",
+  "now": "Serve numbers that do not fit each other are refused. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "for (const s of [h, a]) { if (s[5] !== null && s[1] !== null && s[5] > s[1] || s[7] !== null && s[4] !== null && s[7] > s[4] || s[9] !== nul"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2133,
+  "title": "Audit issue 1034: an empty outcome does not cost the match",
+  "was": "One empty entry in a market makes the whole match fall out of the list.",
+  "now": "An empty outcome does not cost the match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "const list = (Array.isArray(m.outcomes) ? m.outcomes : []).filter((o) => o && typeof o === \"object\"), mine = list.filter((o) => ids.includes"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2134,
+  "title": "Audit issue 1035: a remark goes when the good copy takes the place of the bad one",
+  "was": "An old remark on a match can stay though the match is right.",
+  "now": "A remark goes when the good copy takes the place of the bad one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (!begun.has(r.ev.eventId)) events.set(r.ev.eventId, r.ev); }); });"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2135,
+  "title": "Audit issue 1037: a damaged list does not stand before a good one",
+  "was": "A damaged backup list of lines would hide the good one.",
+  "now": "A damaged list does not stand before a good one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sporty.js",
+  "has": [
+   "let text; try { const obj = await env.BRAIN_BUCKET.get(PREFIX + k); if (!obj) continue; text = await obj.text(); const v = JSON.parse(text);"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2136,
+  "title": "Audit issue 1038: more than five sets is no score, nor is a word or a half",
+  "was": "A result with six sets would be accepted.",
+  "now": "More than five sets is no score, nor is a word or a half. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "for (let i = 1; i <= 6; i++) { const st = per[\"p\" + i], ok = i <= 5 && st && games(st.home) && games(st.away); /* a match has five sets at the most */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2137,
+  "title": "Audit issue 1041: an answer that breaks off is no answer, for that match only",
+  "was": "If an answer breaks off halfway, the live scores fail once instead of saying \"none\".",
+  "now": "An answer that breaks off is no answer, for that match only. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "tests/locked-lines.test.mjs",
+  "has": [
+   "#555 #1041 an answer that breaks off is no answer, for that match only"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2138,
+  "title": "Audit issue 1042: a copy with a time that is still to come is not used",
+  "was": "A saved answer with a time in the future would count as fresh.",
+  "now": "A copy with a time that is still to come is not used. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sporty.js",
+  "has": [
+   "if (!(Date.now() - at >= 0 && Date.now() - at <= maxAgeMs)) return null; return await hit.text();"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2139,
+  "title": "Audit issue 1046: a saved prediction on a suspended line says so, and tells the line",
+  "was": "When a line is suspended, a saved prediction is shown again without saying so.",
+  "now": "A saved prediction on a suspended line says so, and tells the line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "reason: q.suspended && !/suspended at the moment/.test(String(z.wy || \"\")) ? (z.wy ? z.wy"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2140,
+  "title": "Audit issue 1187: the same match from both sources counts once",
+  "was": "The same match can count twice in the last ten when both sources have it, because they number it differently.",
+  "now": "The same match from both sources counts once. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const ah = tnNameKey(a.h), aa = tnNameKey(a.a), bh = tnNameKey(b.h), ba = tnNameKey(b.a), turned = ah === ba && aa === bh && ah !== bh; if ("
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2141,
+  "title": "Audit issue 1188: the list of questions keeps its last 150 lines",
+  "was": "One log grows as long as the app is open.",
+  "now": "The list of questions keeps its last 150 lines. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (g_fetchLog.length > 150) g_fetchLog.length = 150; try { AFDB.log(r.ok ? \"NET\" : \"ERROR\", label,"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2142,
+  "title": "Audit issue 1189: a match that was broken off, or whose winner does not fit its sets, is no past match",
+  "was": "A match whose winner does not fit its sets would be accepted.",
+  "now": "A match that was broken off, or whose winner does not fit its sets, is no past match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (r && /^(home|away)$/.test(String(m.result.winner)) && m.result.winner !== (r.sa > r.sb"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2143,
+  "title": "Audit issue 1190: Challenger, Davis Cup and Billie Jean King Cup tell men from women",
+  "was": "Old Challenger matches whose name does not say \"men\" are left out of the last ten.",
+  "now": "Challenger, Davis Cup and Billie Jean King Cup tell men from women. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "if (/\\batp\\b|\\bmen\\b|boys|\\bm\\d{2,3}\\b|challenger|davis cup/.test(x)) return \"men\"; /* as the server does it (genderOf in worker/results.js) */"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2144,
+  "title": "Audit issue 1366: a request that waits has its place in the daily number already",
+  "was": "The daily limit can be passed by one request.",
+  "now": "A request that waits has its place in the daily number already. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "if (held + wait > most && (wait || held > 1000)) return { gate: \"busy\", retryAt: Math.max("
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2145,
+  "title": "Audit issue 1372: the match that is clearly nearest, or none",
+  "was": "A match without a date would be accepted from Cloudbet.",
+  "now": "The match that is clearly nearest, or none; without a time none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const st = Date.parse(e.startTime || e.cutoffTime || \"\"); if (!Number.isFinite(st)) return"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2146,
+  "title": "Audit issue 1389: a storage that fails for a moment does not close the gate, and what it knew is found again",
+  "was": "If the storage of the request counter fails, the counter stops until a restart.",
+  "now": "A storage that fails for a moment does not close the gate, and what it knew is found again. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "if (m.count && m.day === this.s.day) this.s.count += m.count;"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2147,
+  "title": "Audit issue 1392: a line that stands twice is kept once, the open one, and is the main line",
+  "was": "If one line stands twice, once closed, the closed one can win.",
+  "now": "A line that stands twice is kept once, the open one, and is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "main: pickMain(once), all: once, issues,"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2148,
+  "title": "Audit issue 1394: no court is remembered for a day, and the question counts in the limit",
+  "was": "One extra request is made for the court.",
+  "now": "No court is remembered for a day, and the question counts in the limit. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "return (d.event !== \"exception\" && groundOfInfo(d.data)) || { none: 1 };"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2149,
+  "title": "Audit issue 1501: a list that shrank is not complete before every page is read",
+  "was": "If the number of matches at SportyBet shrinks while the list is read, a page can be missed and the list still called complete, until the next look.",
+  "now": "A list that shrank is not complete before every page is read. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (inside) { pageAt[pageNum] = at; skippedBy[pageNum] = fresh.skipped; } /* a page behind the last one is no page that was read */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2150,
+  "title": "Audit issue 1503: a side without a number is no side",
+  "was": "An outcome without a number would be taken. SportyBet always sends one.",
+  "now": "A side without a number is no side. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (kind === \"hcp\" && !(/^home\\b/i.test(String(a.desc || \"\")) && /^away\\b/i.test(String(b."
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2151,
+  "title": "Audit issue 1504: only 0 is open",
+  "was": "An empty state would count as open. SportyBet always sends one.",
+  "now": "Only 0 is open. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (!isOpen(e.status)) return { skip: \"not pre-match\" };"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2152,
+  "title": "Audit issue 1505: a league name with a blank before it is blocked like the others",
+  "was": "A league name that starts with a space could pass the block for small leagues.",
+  "now": "A league name with a blank before it is blocked like the others. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "const c = String(cat || \"\").trim(), t = String(tn || \"\").trim();"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2153,
+  "title": "Audit issue 1520: half numbers are not stored, and are asked for again until they are whole",
+  "was": "Serve numbers that come in halves are kept for good, and never filled up.",
+  "now": "Half numbers are not stored, and are asked for again until they are whole. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "list.forEach((x) => { if (rows[x.id] && !(halfRow(rows[x.id]) && x.t > o.now - DAY)) out"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2154,
+  "title": "Audit issue 1523: an answer that says nothing about the match is not kept",
+  "was": "An empty answer about a match is kept for a short time.",
+  "now": "An answer that says nothing about the match is not kept. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "cacheable = !!(j && Array.isArray(j.doc) && j.doc[0] && j.doc[0].data && j.doc[0].data.match && told(j.doc[0].data.match.status));"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2155,
+  "title": "Audit issue 1529: the suspended markets are named, and only the word \"suspended\" stands under a line",
+  "was": "The small note under each line (where it comes from, suspended, nearest line) is made but always hidden.",
+  "now": "The suspended markets are named, and only the word \"suspended\" stands under a line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "(susp.length ? \" Suspended: \" + susp.join(\", \") + \".\" : \"\")"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2156,
+  "title": "Audit issue 1538: one broken row costs only itself, one without a date is none, and the numbers of the …",
+  "was": "A past match without a date would count as one from 1970.",
+  "now": "One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "m.postponed || m.removed || m.retired || m.disqualified || m.abandoned || !(Number((m._dt || m.time || {}).uts) > 0)) return null; /* one wi"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2157,
+  "title": "Audit issue 1539: one broken row costs only itself, one without a date is none, and the numbers of the …",
+  "was": "Past matches from the server have no player numbers.",
+  "now": "One broken row costs only itself, one without a date is none, and the numbers of the players come along. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "m.postponed || m.removed || m.retired || m.disqualified || m.abandoned || !(Number((m._dt"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2158,
+  "title": "Audit issue 1544: the page asks with the number of its own list",
+  "was": "While Cloudbet helps out, a new list of SportyBet lines can be hidden from your phone, because the time on it does not change.",
+  "now": "The page asks with the number of its own list. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/backend.js",
+  "has": [
+   "head = text.slice(0, 600), at = Number((/^\\{[^{\\[]*?\"at\":(\\d+)/.exec(head) || [])[1]), ver = Number((/^\\{[^{\\[]*?\"ver\":(\\d+)/.exec(head) ||"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2159,
+  "title": "Audit issue 1550: what nobody uses is gone",
+  "was": "A part that is never used.",
+  "now": "What nobody uses is gone. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const toks = (n) => String(n || \"\").toLowerCase().replace(/\\u0111/g, DJ).replace(/[\\u00f8\\u00e6\\u0153\\u00df\\u0142\\u00f0\\u00fe\\u0131]/g, (x)"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2160,
+  "title": "Audit issue 1554: a damaged state is repaired when it is read",
+  "was": "A damaged counter file would stop the requests.",
+  "now": "A damaged state is repaired when it is read. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "const isObj = (v) => !!v && typeof v === \"object\""
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2161,
+  "title": "Audit issue 1556: a damaged day does not cost the others, and is built again",
+  "was": "A damaged file of serve numbers makes the work be done again and thrown away.",
+  "now": "A damaged day does not cost the others, and is built again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "const halfRow = (r) => !!(r && Array.isArray(r.h) && Array.isArray(r.a)) && r.h.concat(r.a).some((x) => x === null);"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2162,
+  "title": "Audit issue 1562: a blank court is no court",
+  "was": "An empty court name would be stored for good.",
+  "now": "A blank court is no court. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "return g && typeof g.name === \"string\" && g.name.trim() ? { g: g.name.trim(), main: typeof g.main === \"string\" ? g.main.trim() : \"\" } : null;"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2163,
+  "title": "Audit issue 1566: a page that was read counts also when it can not be stored, and is read again",
+  "was": "If the storage fails for a moment, a page of lines that was read is lost until the next look.",
+  "now": "A page that was read counts also when it can not be stored, and is read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sporty.js",
+  "has": [
+   "let storeError = null; if (hasStore(env)) { try { await putJson(env, SNAPSHOT_KEY, snap); } catch (e) { storeError = \"not_stored: \" + String"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2164,
+  "title": "Audit issue 1628: a match that has begun is not before the match when a slip is checked",
+  "was": "Booking does not check by itself that the match has started. Other steps before it do.",
+  "now": "A match that has begun is not before the match when a slip is checked. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "awayTeamName: c.a, status: Number(c.t) > Date.now() ? 0 : 1 /* a match that has begun is not before the match */, sbMain: L.main, sbAll: L.a"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2165,
+  "title": "Audit issue 1634: a last name alone is not enough",
+  "was": "A match with only a last name (\"Smith\") is taken as good enough for \"John Smith\" at Cloudbet.",
+  "now": "A last name alone is not enough. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "rest.forEach((t) => { const i = B.findIndex((u, j) => !used.has(j) && (t.length === 1 && u.startsWith(t) || u.length === 1 && t.startsWith(u"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2166,
+  "title": "Audit issue 1640: spaces, a list or a true are no result and no line",
+  "was": "A result of only spaces would count as 0 (I ran it). No source sends that.",
+  "now": "Spaces, a list or a true are no result and no line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/results.js",
+  "has": [
+   "const isNumeric = (x) => (typeof x === \"number\" ? Number.isFinite(x) : typeof x === \"string\" && x.trim() !== \"\" && Number.isFinite(Number(x)));"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2167,
+  "title": "Audit issue 1697: one tournament has one name, whoever lists the match",
+  "was": "One tournament can stand under two league names, so its record is split in two.",
+  "now": "One tournament has one name, whoever lists the match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "events.push(Object.assign({}, lineOnlyEvent(e), { la: at }, name[e.tid])); return; }"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2168,
+  "title": "Audit issue 1699: a name with a letter of its own is found in both ways of writing",
+  "was": "A name with Đ, Ł or Æ on one side only does not match the plain spelling.",
+  "now": "A name with a letter of its own is found in both ways of writing. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "const toks = (n) => String(n || \"\").toLowerCase().replace(/\\u0111/g, DJ).replace(/[\\u00f8\\"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2169,
+  "title": "Audit issue 1700: the main line is one that is whole",
+  "was": "A Cloudbet market whose first line is half missing gets no main line; the next step then picks one itself, so no wrong pick comes of it.",
+  "now": "The main line is one that is whole. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "groups.set(gk, { tnKey, cbKey: mk, sub, line, s1: null, s2: null, suspended: false }); }"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2170,
+  "title": "Audit issue 1702: no waiting time is no waiting",
+  "was": "\"Do not wait at all\" (0) is read as \"wait 30 seconds\"; nobody asks for 0 today.",
+  "now": "No waiting time is no waiting. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "this.s.count++; if (wait) { await sleep(wait); if (this.s.day !== today()) this.newDay(), this.s.count++; }"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2171,
+  "title": "Audit issue 1707: a match that has started is out, also when it stands in the answer twice",
+  "was": "A match that has started can stay in the list with its old lines when it is in the answer twice.",
+  "now": "A match that has started is out, also when it stands in the answer twice. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (pageAt[c.pg] && c.pg !== pageNum && c.t > at - START_GRACE_MS && !begun.has(String(c.id)))"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2172,
+  "title": "Audit issue 1708: each match is asked for once",
+  "was": "A match asked for twice in one call loses its fetched numbers.",
+  "now": "Each match is asked for once. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "const halfRow = (r) => !!(r && Array.isArray(r.h) && Array.isArray(r.a)) && r.h.concat(r.a"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2173,
+  "title": "Audit issue 1711: a final that can not be is none",
+  "was": "Sportradar's \"ended\" with impossible set scores (100-0) is stored as a final. It is never settled then, because the next step refuses it.",
+  "now": "A final that can not be is none. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sr.js",
+  "has": [
+   "while (sets.length > 1 && sets[sets.length - 1][0] === 0 && sets[sets.length - 1][1] === 0) sets.pop(); /* an empty set at the end is none */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2174,
+  "title": "Audit issue 1959: a first letter is half a name, and the whole name wins",
+  "was": "\"J Sinner\" counts as a perfect match for \"John Sinner\" too.",
+  "now": "A first letter is half a name, and the whole name wins. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "rest.forEach((t) => { const i = B.findIndex((u, j) => !used.has(j) && (t.length === 1 && u"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2175,
+  "title": "Audit issue 1960: the health page shows the numbers of SportyBet",
+  "was": "The health page shows the numbers of the SportyBet list for the joined list.",
+  "now": "The health page shows the numbers of SportyBet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of [\"pages\", \"nPages\", \"pageSize\", \"totalNum\", \"pageAt"
+  ],
+  "test": "tests/backend.test.mjs"
+ },
+ {
+  "n": 2176,
+  "title": "Audit issue 1965: after midnight the status shows today, with nothing asked yet",
+  "was": "After midnight the health page still shows yesterday's count of SportyBet requests.",
+  "now": "After midnight the status shows today, with nothing asked yet. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "today: today(), count: this.s.day === today() ? this.s.count : 0, cap"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2177,
+  "title": "Audit issue 1976: a line that names two sets is refused",
+  "was": "A line that says \"set 2\" and \"set 1\" at once is taken as set 1. SportyBet does not send this.",
+  "now": "A line that names two sets is refused. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "if (!spec) return { issue: `market ${id} ${m.specifier}: the same thing stands twice in the specifier` };"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2178,
+  "title": "Audit issue 1977: a broken line is left out, and the others keep their place",
+  "was": "True, but the lines file is packed by our own job, so a broken line does not come out of it. It is a safety net only. This file is a LOCKED INPUT.",
+  "now": "A broken line is left out, and the others keep their place. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "const all = (Array.isArray(c.L) ? c.L : []).map((x) => (soundLine(x) ? unpackLine(x) : null)), main = {}; /* a broken line is left out, and"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2179,
+  "title": "Audit issue 1983: without a background run a new version is judged once it has 20 results of its own",
+  "was": "One old page could decide which version is judged, when no background run was there for 60 days. The background runs every hour.",
+  "now": "Without a background run a new version is judged once it has 20 results of its own. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/backend.js",
+  "has": [
+   "if (prevMv && mv && mv !== prevMv && recs.filter((r) => r && r.result && String(r.build || \"\") === mv).length < 20) mv = String(prevMv);"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2180,
+  "title": "Audit issue 2069: a typed line of a market the bookmaker does not have stays typed when the lines are read …",
+  "was": "True: type a line for a market the bookmaker does not list, let the lines be read again, and the mark \"typed by hand\" is gone. The learning then takes your own line for the bookmaker's.",
+  "now": "A typed line of a market the bookmaker does not have stays typed when the lines are read again. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const before = {}; TN_V2_MARKETS.forEach((m) => { const x = had(m.k); if (x) before[m.k] = x; });"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2181,
+  "title": "Audit issue 2079: two periods in one line",
+  "was": "When Cloudbet would name two periods for one line, the wrong one could be taken. Not seen in a real answer.",
+  "now": "Two periods in one line: neither of them. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "let sub = all.length > 1 ? (all.some(whole) ? \"ft\" : all.includes(\"set1\") && all.every((x) => x === \"set1\" || x === \"wo\") ? \"s1\" : \"other\")"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2182,
+  "title": "Audit issue 2080: the first real number is the line, also behind an empty one",
+  "was": "An empty number in a Cloudbet line hides a good number beside it.",
+  "now": "The first real number is the line, also behind an empty one. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "if (tnKey !== \"mw\" && tnKey !== \"fw\" && !lineSane(tnKey, line)) { drop(mk, line === null ? \"no line\" : \"not a possible line\", s); return; }"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2183,
+  "title": "Audit issue 2081: whole names are matched before first letters",
+  "was": "Two players with an initial and a second name can be taken as different players.",
+  "now": "Whole names are matched before first letters. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "tests/locked-lines.test.mjs",
+  "has": [
+   "#2081 whole names are matched before first letters"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2184,
+  "title": "Audit issue 2082: what is dropped is told, with the reason",
+  "was": "Cloudbet lines that are left out are not shown on the test page.",
+  "now": "What is dropped is told, with the reason. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "return { lines: out, unclassified: unc, dropped };"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2185,
+  "title": "Audit issue 2083: an odd name does not break the list",
+  "was": "A Cloudbet market called \"constructor\" would stop the reading; there is none.",
+  "now": "An odd name does not break the list. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/cloudbet-map.js",
+  "has": [
+   "if (!had || !had.on && enabled) g[side] = { odds, outcome: s.outcome, on: enabled }; /* the first one counts, an open one before a closed one */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2186,
+  "title": "Audit issue 2084: when Cloudbet",
+  "was": "When building the Cloudbet list fails once, the page keeps the old list and new SportyBet lines do not come through.",
+  "now": "When Cloudbet. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/backend.js",
+  "has": [
+   "if (fault) { sup = prev ? keepMissing({ ok: true, v: 1, at: prev.at, n: 0, events: [], skipped: {}, errors: [fault] }, prev, now) : null; ou"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2187,
+  "title": "Audit issue 2087: a time that is still to come is no reading",
+  "was": "A time stamp in the future counts as fresh; the server writes it itself.",
+  "now": "A time that is still to come is no reading. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/cb-fallback.js",
+  "has": [
+   "return oldest > now + SKEW_MS ? Infinity : Math.max(0, now - oldest); /* a time that is still to come is no reading */"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2188,
+  "title": "Audit issue 2097: a time that can not be costs only its own match",
+  "was": "An impossible time in a request stops the serve numbers of that request.",
+  "now": "A time that can not be costs only its own match. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/serve.js",
+  "has": [
+   "const fx = o.fixture && realTime(o.fixture.t) ? o.fixture : null, fk"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2189,
+  "title": "Audit issue 2135: a paused league says so first, and the chance of the held pick stays behind it",
+  "was": "True: when a league is paused, the text of the pause takes the place of the win chance text. Only the words, the pick is held correctly.",
+  "now": "A paused league says so first, and the chance of the held pick stays behind it. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "tests/phase5-locked-behaviour.test.mjs",
+  "has": [
+   "#2135 a paused league says so first, and the chance of the held pick stays behind it"
+  ],
+  "test": "tests/phase5-locked-behaviour.test.mjs"
+ },
+ {
+  "n": 2190,
+  "title": "Audit issue 2224: an error page with a good code in it is an error",
+  "was": "sbJson in worker/gate.js looks only at bizCode and not at the HTTP number. SportyBet would have to send an error page with a good bizCode in it; not seen so far.",
+  "now": "An error page with a good code in it is an error. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "if (r.status && (r.status < 200 || r.status > 299)) return { error: \"sportybet_http_\" + r.status, reason: \"an error page with a good code in it\" };"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2191,
+  "title": "Audit issue 2339: a line typed while the lines are on their way stays, and the bookmaker",
+  "was": "True: type a line while the lines are still loading and it is overwritten. This is a LOCKED INPUT block, so it needs your own yes.",
+  "now": "A line typed while the lines are on their way stays, and the bookmaker. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "const before = {}; TN_V2_MARKETS.forEach((m) => { const x = had(m.k); if (x) before[m.k] ="
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2192,
+  "title": "Audit issue 2353: the suspended markets are named, and only the word \"suspended\" stands under a line",
+  "was": "True: the message says how many markets are suspended but not which. This is a LOCKED INPUT block, so it needs your own yes.",
+  "now": "The suspended markets are named, and only the word \"suspended\" stands under a line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "index.html",
+  "has": [
+   "el.textContent = m && m.suspended && m.source !== \"Manual\" ? \"suspended\" : \"\"; /* Owner's choice of 27 Dec 2026: only this word stands under a line */"
+  ],
+  "test": "tests/locked-lines-page.test.mjs"
+ },
+ {
+  "n": 2193,
+  "title": "Audit issue 2444: of two marked lines the more even one is the main line",
+  "was": "True, I ran it: with two open lines marked as favourite the first one is taken, also when it is the less balanced one. I have not seen SportyBet mark two.",
+  "now": "Of two marked lines the more even one is the main line. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "let m = evenest(open.filter((l) => l.favourite)) ||"
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2194,
+  "title": "Audit issue 2445: of two copies of a side the open one is taken",
+  "was": "True, I ran it: when the same side comes twice and the first copy is closed, the whole line counts as closed. It then plays nothing, so it is on the safe side.",
+  "now": "Of two copies of a side the open one is taken. Not in basketball, ice hockey, American football, baseball and football: no such part there, or it was right already.",
+  "file": "worker/sb-lines.js",
+  "has": [
+   "const list = (Array.isArray(m.outcomes) ? m.outcomes : []).filter((o) => o && typeof o ==="
+  ],
+  "test": "tests/locked-lines.test.mjs"
+ },
+ {
+  "n": 2195,
+  "title": "Audit issue 2464: a request is written down before it is sent",
+  "was": "If the gate restarts while SportyBet is answering, it forgets that request and may ask again too soon.",
+  "now": "A request is written down before it is sent. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "this.s.count++; if (wait) { await sleep(wait); if (this.s.day !== today()) this.newDay(),"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2196,
+  "title": "Audit issue 2465: the answer comes also when it can not be stored",
+  "was": "If the gate can not save after SportyBet has answered, a finished booking code is lost.",
+  "now": "The answer comes also when it can not be stored. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "await this.state.storage.put(\"gate\", this.s); } catch (_e) { }"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2197,
+  "title": "Audit issue 2466: a booking that stood in the queue too long is refused with a time, not sent late",
+  "was": "A booking that waited in the queue longer than allowed is sent all the same.",
+  "now": "A booking that stood in the queue too long is refused with a time, not sent late. Not in basketball, ice hockey and football: no such part there, or it was right already.",
+  "file": "worker/gate.js",
+  "has": [
+   "const since = Date.now(), p = this.chains[lane].then(() => this.one(req, since));"
+  ],
+  "test": "tests/gate.test.mjs"
+ },
+ {
+  "n": 2198,
+  "title": "Audit issue 2467: the addresses of one home network",
+  "was": "True: only the exact address is counted. Somebody with many addresses gets 4 fresh tries from each one. With a 4-digit PIN that matters.",
+  "now": "The addresses of one home network (IPv6) are one caller, however they are written; the next home and another kind of address are not.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "return \"v6:\" + all.slice(0, 4).map("
+  ],
+  "test": "tests/lock-counter.test.mjs"
+ },
+ {
+  "n": 2199,
+  "title": "Audit issue 388: small buttons, a bigger area for the finger",
+  "was": "Some buttons in Auto Parlay were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "index.html",
+  "has": [
+   "#apSortTime::after{inset:"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 2200,
+  "title": "Audit issue 427: small buttons, a bigger area for the finger",
+  "was": "Some buttons in Results were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "index.html",
+  "has": [
+   "#rvOverlay .rv-seg{overflow:visible}"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 2201,
+  "title": "Audit issue 2297: small buttons, a bigger area for the finger",
+  "was": "Run, Clear and the icons at the top were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "index.html",
+  "has": [
+   "#runBtn::after,#clearBtn::after,#inputsCopyBtn::after{inset:-8px}"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
  }
 ]

@@ -11,6 +11,20 @@ async function shortText(request, max) {
   const r = request.body && request.body.getReader ? request.body.getReader() : null; if (!r) return (await request.text()).slice(0, max);
   const d = new TextDecoder(); let t = ""; for (;;) { const x = await r.read(); if (x.done) break; t += d.decode(x.value, { stream: true }); if (t.length >= max) { r.cancel().catch(() => {}); break; } } return t.slice(0, max);
 }
+/* the callers of one home network count as one: of the new kind of address (IPv6) only the first half says which home it is, and one home has endlessly many. An IPv4 address counts as it is */
+export function callerOf(ip) {
+  ip = String(ip || "unknown").toLowerCase(); if (ip.indexOf(":") < 0 || ip.indexOf(".") >= 0) return ip;
+  const two = ip.split("::"), head = two[0] ? two[0].split(":") : [], tail = two[1] ? two[1].split(":") : [];
+  const all = two.length > 1 ? head.concat(new Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), tail) : head;
+  /* LOCKED NOTE #2198: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  return "v6:" + all.slice(0, 4).map((g) => (g || "0").replace(/^0+(?=.)/, "")).join(":");
+}
+/* a stored count that is damaged starts clean; no wait is ever longer than an hour */
+export function soundCount(v, now) {
+  const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, num = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : 0), until = num(o.until), at = num(o.at);
+  /* LOCKED NOTE #2104: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  return { n: num(o.n), until: until > now + 3600e3 ? 0 : until, at: at > now ? 0 : at };
+}
 export function createEngineLock(opt) {
   const salt = String(opt && opt.salt || "engine"), vars = (opt && opt.pinVars) || ["ENGINE_PIN"];
   const bucket = (env) => (opt && typeof opt.bucket === "function" ? opt.bucket(env) : env && env.BRAIN_BUCKET) || null;
@@ -57,7 +71,7 @@ export function createEngineLock(opt) {
     /* LOCKED NOTE #891: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let body = null; try { body = JSON.parse(await shortText(request, 200)); } catch (_e) { body = null; }
     const pin = String(body && body.pin || ""), ip = request.headers.get("CF-Connecting-IP") || "unknown", B = bucket(env);
-    const failKey = "lock/v1/fails/" + (await sha256Hex(salt + "-lock|" + ip)).slice(0, 32);
+    const failKey = "lock/v1/fails/" + (await sha256Hex(salt + "-lock|" + callerOf(ip))).slice(0, 32);
     const tries = opt && typeof opt.tries === "function" ? opt.tries(env) : null;
     let t = null, fails = { n: 0, until: 0 };
     /* LOCKED NOTE #131: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -65,7 +79,7 @@ export function createEngineLock(opt) {
     const count = async (k, free, quiet) => {
       let f = { n: 0, until: 0 };
       for (let i = 0; i < 5; i++) {
-        let o = null; try { o = await B.get(k); f = (o && JSON.parse(await o.text())) || { n: 0, until: 0 }; } catch (_e) { f = { n: 0, until: 0 }; }
+        let o = null; try { o = await B.get(k); f = soundCount(o && JSON.parse(await o.text()), now); } catch (_e) { f = { n: 0, until: 0 }; }
         if (Number(f.until) > now) return { wait: Number(f.until) - now };
         if (quiet && now - (Number(f.at) || now) > quiet) f = { n: 0, until: 0 };
         f = { n: (Number(f.n) || 0) + 1, until: 0, at: now }; if (f.n > free) f.until = now + Math.min(3600e3, 30e3 * Math.pow(2, f.n - free - 1));
@@ -75,19 +89,20 @@ export function createEngineLock(opt) {
     };
     if (!B && !tries) return J({ ok: false, configured: true, error: "lock_unavailable" }, 503); /* without a place to count the tries nobody is let in */
     if (tries) { try { t = await (await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: failKey, free: FREE_TRIES }) })).json(); } catch (_e) { t = null; } }
+    if (t && typeof t.allow !== "boolean") t = null; /* an answer that says nothing: the tries are counted in the store */
     if (t) { if (!t.allow) return J({ ok: false, configured: true, locked: true, retryInMs: t.retryInMs }, 429); }
     else { fails = await count(failKey, FREE_TRIES); if (fails.wait) return J({ ok: false, configured: true, locked: true, retryInMs: fails.wait }, 429); }
     /* and all callers together: many addresses do not make many more tries. A day without a wrong one starts it anew */
     /* LOCKED NOTE #490: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const allKey = "lock/v1/fails/all"; let all = null;
-    if (t) { try { all = await (await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: allKey, free: FREE_TRIES_ALL }) })).json(); if (!all.allow) all = { wait: all.retryInMs }; } catch (_e) { all = { wait: 5000 }; } } else all = await count(allKey, FREE_TRIES_ALL, 864e5);
+    if (t) { try { all = await (await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: allKey, free: FREE_TRIES_ALL }) })).json(); if (all.allow !== true) all = { wait: Number(all.retryInMs) > 0 ? Number(all.retryInMs) : 5000 }; } catch (_e) { all = { wait: 5000 }; } } else all = await count(allKey, FREE_TRIES_ALL, 864e5);
     if (all.wait) return J({ ok: false, configured: true, locked: true, retryInMs: all.wait }, 429);
     const good = /^\d{4,8}$/.test(pin) && sameHex(await sha256Hex(salt + "-pin|" + pin), await sha256Hex(salt + "-pin|" + pinOf(env)));
     if (good) {
       if (t) { try { await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: failKey, clear: true }) }); await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: allKey, clear: true }) }); } catch (_e) { } }
       else {
         try { await B.delete(failKey); } catch (_e) { }
-        try { const o = await B.get(allKey), f = (o && JSON.parse(await o.text())) || null; if (f) await B.put(allKey, JSON.stringify({ n: Math.max(0, (Number(f.n) || 0) - 1), until: 0, at: f.at }), { onlyIf: { etagMatches: o.etag } }); } catch (_e) { } /* a right PIN is no wrong try */
+        try { const o = await B.get(allKey), f = o ? soundCount(JSON.parse(await o.text()), now) : null; if (f) await B.put(allKey, JSON.stringify({ n: Math.max(0, f.n - 1), until: 0, at: f.at || now }), { onlyIf: { etagMatches: o.etag } }); } catch (_e) { } /* a right PIN is no wrong try */
       }
       const tk = await makeToken(env, now); if (!tk) return J({ ok: false, configured: true, error: "lock_key_unavailable" }, 503);
       return J({ ok: true, configured: true, token: tk.token, exp: tk.exp });

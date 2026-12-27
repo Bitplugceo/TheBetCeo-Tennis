@@ -10,7 +10,8 @@ const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
 
 export function wonOf(v) {
   if (typeof v !== "string") return [null, null];
-  const n = v.split("/").map((x) => Number(x));
+  /* LOCKED NOTE #2094: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (!/^\s*\d{1,4}\s*(\/\s*\d{1,4}\s*){1,2}$/.test(v)) return [null, null]; const n = v.split("/").map((x) => Number(x));
   if (n.length === 3 && n.every(Number.isFinite) && n[0] + n[1] === n[2]) return [n[0], n[2]];
   if (n.length === 2 && n.every(Number.isFinite) && n[0] <= n[1]) return [n[0], n[1]];
   return [null, null];
@@ -26,14 +27,16 @@ export function parseDetails(data) {
   if (h[1] === null && a[1] === null) return null;
   if (h[1] !== null && a[3] !== null && h[1] !== a[3]) return null;
   if (a[1] !== null && h[3] !== null && a[1] !== h[3]) return null;
+  /* the first serves that were in are the points on the first serve; the points on the second serve are the rest */
+  /* LOCKED NOTE #2132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  for (const s of [h, a]) { if (s[5] !== null && s[1] !== null && s[5] > s[1] || s[7] !== null && s[4] !== null && s[7] > s[4] || s[9] !== null && s[4] !== null && s[5] !== null && s[9] > s[5] - s[4]) return null; }
   return { h, a };
 }
 
 async function fetchDetails(id) {
   try {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch(GISMO + "match_detailsextended/" + id, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0", Referer: "https://www.sportybet.com/" }, signal: ctl.signal });
-    clearTimeout(to); if (!r.ok) return { error: "http_" + r.status };
+    const r = await fetch(GISMO + "match_detailsextended/" + id, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0", Referer: "https://www.sportybet.com/" }, signal: AbortSignal.timeout(12000) }); /* the limit runs until the whole answer is in */
+    if (!r.ok) return { error: "http_" + r.status };
     const j = await r.json(); const d = j && j.doc && j.doc[0];
     if (!d || d.event === "exception") return { none: 1 };
     return parseDetails(d.data) || { none: 1 };
@@ -42,37 +45,47 @@ async function fetchDetails(id) {
 
 export function groundOfInfo(data) {
   const g = data && data.tournament && data.tournament.ground;
-  return g && typeof g.name === "string" && g.name ? { g: g.name, main: String(g.main || "") } : null;
+  /* LOCKED NOTE #2162: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  return g && typeof g.name === "string" && g.name.trim() ? { g: g.name.trim(), main: typeof g.main === "string" ? g.main.trim() : "" } : null;
 }
 async function fetchGround(id) {
   try {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch(GISMO + "match_info/" + id, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0", Referer: "https://www.sportybet.com/" }, signal: ctl.signal });
-    clearTimeout(to); if (!r.ok) return null;
-    const j = await r.json(); const d = j && j.doc && j.doc[0];
-    return d && d.event !== "exception" ? groundOfInfo(d.data) : null;
+    const r = await fetch(GISMO + "match_info/" + id, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0", Referer: "https://www.sportybet.com/" }, signal: AbortSignal.timeout(12000) }); /* the limit runs until the whole answer is in */
+    if (!r.ok) return null;
+    /* LOCKED NOTE #2093: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    const j = await r.json(); const d = j && j.doc && j.doc[0]; if (!d) return null;
+    /* LOCKED NOTE #2148: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    return (d.event !== "exception" && groundOfInfo(d.data)) || { none: 1 };
   } catch (_e) { return null; }
 }
 
+/* the numbers can come in halves: serve points first, the rest later */
+/* LOCKED NOTE #2161: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #2172: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+const halfRow = (r) => !!(r && Array.isArray(r.h) && Array.isArray(r.a)) && r.h.concat(r.a).some((x) => x === null);
 export async function serveStats(env, ids, opt) {
   const o = Object.assign({ maxFetch: 30, now: Date.now(), fixture: null }, opt || {}), out = {}, byDay = new Map();
+  const realTime = (t) => Number.isFinite(t) && t > 0 && t < 8e15, seen = new Set(), bad = ids.filter((x) => !realTime(x.t)); bad.forEach((x) => { out[x.id] = { later: 1 }; });
+  ids = ids.filter((x) => realTime(x.t) && !seen.has(String(x.id)) && seen.add(String(x.id))); /* each match is asked for once */
   const keyOf = (t) => "serve/" + dayOf(t) + ".json";
   ids.forEach((x) => { const k = keyOf(x.t); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); });
-  const fx = o.fixture, fk = fx ? keyOf(fx.t) : null; if (fk && !byDay.has(fk)) byDay.set(fk, []);
+  /* LOCKED NOTE #2188: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const fx = o.fixture && realTime(o.fixture.t) ? o.fixture : null, fk = fx ? keyOf(fx.t) : null; if (fk && !byDay.has(fk)) byDay.set(fk, []);
   const missing = []; let ground = null, groundKnown = false;
   for (const [k, list] of byDay) {
     const { value } = await getJson(env, k, { rows: {} }); const rows = (value && value.rows) || {};
-    list.forEach((x) => { if (rows[x.id]) out[x.id] = rows[x.id]; else missing.push(Object.assign({ k }, x)); });
-    if (k === fk && rows["g:" + fx.id]) { ground = rows["g:" + fx.id]; groundKnown = true; }
+    /* LOCKED NOTE #2153: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    list.forEach((x) => { if (rows[x.id] && !(halfRow(rows[x.id]) && x.t > o.now - DAY)) out[x.id] = rows[x.id]; else missing.push(Object.assign({ k }, x)); });
+    const g = k === fk ? rows["g:" + fx.id] : null; if (g && g.g) { ground = g; groundKnown = true; } else if (g && g.none && o.now - Number(g.at) >= 0 && o.now - Number(g.at) < DAY) groundKnown = true; /* asked today, and there is none */
   }
   let fetched = 0; const save = new Map();
-  if (fx && !groundKnown) { fetched++; ground = await fetchGround(fx.id); if (ground) { save.set(fk, {}); save.get(fk)["g:" + fx.id] = ground; } }
+  if (fx && !groundKnown && fetched < o.maxFetch) { fetched++; const g = await fetchGround(fx.id); if (g) { save.set(fk, {}); save.get(fk)["g:" + fx.id] = g.none ? { none: 1, at: o.now } : g; } ground = g && !g.none ? g : null; }
   for (const x of missing) {
     if (fetched >= o.maxFetch) { out[x.id] = { later: 1 }; continue; }
     if (!(x.t < o.now - 3 * 3600e3)) { out[x.id] = { later: 1 }; continue; }
     fetched++; const r = await fetchDetails(x.id);
     if (r.error) { out[x.id] = { later: 1 }; continue; }
-    if (r.none && x.t > o.now - DAY) { out[x.id] = r; continue; }
+    if ((r.none || halfRow(r)) && x.t > o.now - DAY) { out[x.id] = r; continue; } /* numbers that are not whole yet are asked for again */
     out[x.id] = r; if (!save.has(x.k)) save.set(x.k, {}); save.get(x.k)[x.id] = r;
   }
   for (const [k, rows] of save) await update(env, k, { rows: {} }, (v) => { v.rows = Object.assign(v.rows || {}, rows); });

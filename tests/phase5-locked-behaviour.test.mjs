@@ -1,4 +1,5 @@
 /* LOCKED NOTE #1540 (LOCKED #1540): issue 697, LOCKED NOTE #1559 (LOCKED #1559): issue 802, LOCKED NOTE #1591 (LOCKED #1591): issue 936, LOCKED NOTE #1598 (LOCKED #1598): issue 986, LOCKED NOTE #1715 (LOCKED #1715): issue 1763, LOCKED NOTE #1723 (LOCKED #1723): issue 1775, LOCKED NOTE #1750 (LOCKED #1750): issue 1864, LOCKED NOTE #1793 (LOCKED #1793): issue 2059, LOCKED NOTE #1817 (LOCKED #1817): issue 2213, LOCKED NOTE #1828 (LOCKED #1828): issue 2318, LOCKED NOTE #1859 (LOCKED #1859): issue 2375, LOCKED NOTE #1860 (LOCKED #1860): issue 2376. Fixed for good, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #2189 (LOCKED #2189): issue 2135. Fixed for good, see LOCKED-NOTES.md. */
 /* Phase 5 / audit issue 193: behaviour tests for locked notes, run on the real
    functions. Made-up data only, no live services. A locked note that names this
    file in its "test" field is guarded by the behaviour below, not only by a text
@@ -76,6 +77,7 @@ const names = new Set(); const ok = (name, c, x) => { names.add(name.split(" ")[
     rows[0].pick === "NO PLAY" && rows[0].heldPick === "Over 20.5" && /NOT LOADED/.test(rows[0].reason), rows[0]);
   cx.__.trust = { leagues: { "ATP Doha": { state: "paused", wins: 2, plays: 20, hit: .1, be: .55, score: -9, sincePlays: 0, sinceScore: 0 } } };
   rows = [{ pick: "Over 20.5", grade: "A", reason: "" }]; cx.__.pause(rows, { name: "ATP Doha" });
+  { const two = [{ pick: "Over 20.5", grade: "A", reason: "71% to win." }]; cx.__.pause(two, { name: "ATP Doha" }); ok("#2135 a paused league says so first, and the chance of the held pick stays behind it", /^LEAGUE PAUSED/.test(two[0].reason) && two[0].reason.endsWith(" 71% to win.") && !/undefined| $/.test(rows[0].reason), [two[0].reason, rows[0].reason]); }
   ok("293 trust loaded, league paused: NO PLAY", rows[0].pick === "NO PLAY" && /LEAGUE PAUSED/.test(rows[0].reason), rows[0]);
   cx.__.trust = { leagues: {} };
   rows = [{ pick: "Over 20.5", grade: "A", reason: "" }]; cx.__.pause(rows, { name: "ATP Doha" });
