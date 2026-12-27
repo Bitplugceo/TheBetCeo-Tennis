@@ -229,7 +229,7 @@ async function tnPullSaved(force) {
 }
 function tnSavedOf(rows, lg) {
   const n4 = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v)) ? Math.round(Number(v) * 1e4) / 1e4 : null);
-  return { ...(tnForm.state.file ? {} : { nr: 1 }) /* made without the player ratings */, b: TN_V2.build, lg: lg.key, m: engineRule.tag(), nm: [normName(AppState.fixture && AppState.fixture.home || AppState.nameA), normName(AppState.fixture && AppState.fixture.away || AppState.nameB)] /* whose match it is */, p: tnLeaguePausedWhy(lg.name) ? 1 : 0, r: rows.filter((x) => x.line !== null && Number.isFinite(Number(x.line))).map((x) => {
+  return { ...(tnForm.state.file ? {} : { nr: 1 }) /* made without the player ratings */, b: TN_V2.build, nx: tnNextOf(AppState.fixture), lg: lg.key, m: engineRule.tag(), nm: [normName(AppState.fixture && AppState.fixture.home || AppState.nameA), normName(AppState.fixture && AppState.fixture.away || AppState.nameB)] /* whose match it is */, p: tnLeaguePausedWhy(lg.name) ? 1 : 0, r: rows.filter((x) => x.line !== null && Number.isFinite(Number(x.line))).map((x) => {
     /* LOCKED NOTE #715: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const play = x.pick !== "NO PLAY", q = x.h2hQ, z = { k: x.marketKey, ln: Number(x.midLine !== undefined ? x.midLine : x.line), pl: Number(x.line), rc: x.reach || null, dq: x.dq || null, nd: n4(x.minEdge), pr: n4(x.proj), ed: n4(x.edge), d: n4(x.diff), sd: x.side || "", s: n4(x.pSide), pm: x.pModel === undefined ? null : n4(x.pModel), pu: n4(x.push), pk: play ? x.pick : "", g: play ? x.grade : "", wy: String(x.reason || "").length > 600 ? String(x.reason).slice(0, 599) + "…" : String(x.reason || "") }; /* long enough for the whole reason; a cut is shown */
     if (x.midLine !== undefined) Object.assign(z, { mp: x.midPick, md: n4(x.midDiff), st: x.bufferSteps });
@@ -242,7 +242,7 @@ function tnSavedOf(rows, lg) {
 function tnDqOf(p) { if (!p || p.dq) return p && p.dq || null; const x = tnSavedMap()[p.eventId], r = x && Array.isArray(x.r) && x.r.find((y) => y && y.k === p.marketKey); return r && r.dq || null; }
 function tnSavedRows(ev, lg) {
   const now = Date.now(); if (!ev || !lg || !(Number(ev.t) > now)) return null;
-  const x = tnSavedMap()[ev.id]; if (!x || x.b !== TN_V2.build || x.lg !== lg.key || x.m !== engineRule.tag() || !Array.isArray(x.r) || !(now - Number(x.at) <= TN_SAVED_MAX_AGE_MS) || !!x.p !== !!tnLeaguePausedWhy(lg.name)) return null;
+  const x = tnSavedMap()[ev.id]; if (!x || x.b !== TN_V2.build || x.lg !== lg.key || x.m !== engineRule.tag() || !Array.isArray(x.r) || !(now - Number(x.at) <= TN_SAVED_MAX_AGE_MS) || tnPlayedSince(x.nx, x.at, ev.t) || !!x.p !== !!tnLeaguePausedWhy(lg.name)) return null;
   const like = (n, m) => String(n || "").split(" ").some((w) => w.length > 2 && normName(m).split(" ").includes(w)); /* another bookmaker may write a name shorter */
   /* LOCKED NOTE #975: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (Array.isArray(x.nm) && !(like(x.nm[0], ev.h) && like(x.nm[1], ev.a))) return null; /* other players, or the two the other way round: predicted again */
@@ -542,11 +542,11 @@ function tnV2RenderRows(table, rows, lg, nameA, nameB, model, showOnly) {
     const pr = Number(e.projection), ed = Number(p.edge);
     /* tennis has no home side: a handicap names the player it is played on */
     /* LOCKED NOTE #417: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    const proj = !Number.isFinite(pr) ? "NaN" : hcp ? (isNo ? (p.side === "A" || p.side === "B" ? "(" + (p.side === "B" ? sB : sA) + ")" : ed ? "(" + (ed > 0 ? sA : sB) + ")" : "NaN") : p.side === "B" ? sB : sA) : TableView.num(pr);
+    const proj = !Number.isFinite(pr) ? "—" : hcp ? (isNo ? (p.side === "A" || p.side === "B" ? "(" + (p.side === "B" ? sB : sA) + ")" : ed ? "(" + (ed > 0 ? sA : sB) + ")" : "—") : p.side === "B" ? sB : sA) : TableView.num(pr);
     const edge = TableView.edge(ed);
     const g = isNo ? "" : String(p.grade || "");
     [name, proj, edge].forEach((t) => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
-    const tdG = document.createElement("td"); tdG.textContent = /^[ABC]$/.test(g) ? g : "NaN"; tdG.className = /^[ABC]$/.test(g) ? "conf-" + g.toLowerCase() : "conf-none"; tr.appendChild(tdG);
+    const tdG = document.createElement("td"); tdG.textContent = /^[ABC]$/.test(g) ? g : "—"; tdG.className = /^[ABC]$/.test(g) ? "conf-" + g.toLowerCase() : "conf-none"; tr.appendChild(tdG);
     const td = document.createElement("td"); td.style.whiteSpace = "nowrap"; td.style.fontSize = "11px";
     td.className = isNo ? "pred-noplay" : p.side === "A" ? "pred-home" : p.side === "B" ? "pred-away" : p.side === "UNDER" ? "pred-under" : "pred-over"; if (isNo) td.style.opacity = "0.85";
     const wrap = document.createElement("div"); wrap.style.display = "inline-block"; const sp = document.createElement("span");
