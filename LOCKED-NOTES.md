@@ -11013,3 +11013,8 @@ Where: `index.html`
 Before: One player with many matches can shift where new players start. The other way was written and waited for its judgement.  
 Now: Judged on 104,233 past matches, the ones where the ratings count: the other way is not better (loss 16.0977 against 16.0974 before July 2025, 15.9268 against 15.9264 since). It stays off and the ratings are as they were. Only in tennis: no other engine has these ratings of players.  
 Where: `tools/ratings-core.mjs`
+
+**#2203 The test of the missing meetings reads the clock once**  
+Before: Now and then the test counted eight meetings where nine were made up: the clock ticked between two of them, they lay just under a day apart, and the engine rightly took them for one match.  
+Now: The clock is read once for all made-up matches. The engine did not change. Not in basketball and football: no such test there.  
+Where: `tests/meetings-gap-page.test.mjs`
