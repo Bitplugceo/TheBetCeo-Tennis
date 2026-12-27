@@ -5123,3 +5123,8 @@ Where: `docs/ENGINE-V2-REPORT.md`
 Before: True, a text fault. The report says the ledger records "every prediction"; a match typed in by hand, a match that has started and a second run of the same match are not each kept as an own row.  
 Now: The newest prediction before the start of each listed match. Only tennis has these pages.  
 Where: `docs/ENGINE-V2-REPORT.md`
+
+**#1025 The PIN is taken on the Cloudflare address of the engine**  
+Before: The check of note 816 knew only the GitHub address and the Worker's own copy. The owner opens the engines from their Cloudflare Pages address, so the right PIN was refused on the owner's own phone as soon as the last 12-hour unlock ended, in all six engines.  
+Now: The Cloudflare Pages address of each engine (and its previews) and the GitHub address are the engine's own page. Another website is still refused, also one whose name only looks like ours. The message names the address of the page, so a screenshot tells what is wrong.  
+Where: `worker/engine-lock.js`
