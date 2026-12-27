@@ -1,4 +1,5 @@
 /* LOCKED NOTE #1516 (LOCKED #1516): issue 630, LOCKED NOTE #1534 (LOCKED #1534): issue 678, LOCKED NOTE #1556 (LOCKED #1556): issue 784, LOCKED NOTE #1557 (LOCKED #1557): issue 785, LOCKED NOTE #1585 (LOCKED #1585): issue 914, LOCKED NOTE #1616 (LOCKED #1616): issue 1146, LOCKED NOTE #1638 (LOCKED #1638): issue 1280, LOCKED NOTE #1660 (LOCKED #1660): issue 1352, LOCKED NOTE #1672 (LOCKED #1672): issue 1422, LOCKED NOTE #1694 (LOCKED #1694): issue 1732, LOCKED NOTE #1745 (LOCKED #1745): issue 1845, LOCKED NOTE #1746 (LOCKED #1746): issue 1846, LOCKED NOTE #1747 (LOCKED #1747): issue 1847, LOCKED NOTE #1782 (LOCKED #1782): issue 2022, LOCKED NOTE #1783 (LOCKED #1783): issue 2023, LOCKED NOTE #1784 (LOCKED #1784): issue 2024, LOCKED NOTE #1785 (LOCKED #1785): issue 2025, LOCKED NOTE #1786 (LOCKED #1786): issue 2026, LOCKED NOTE #1787 (LOCKED #1787): issue 2027, LOCKED NOTE #1810 (LOCKED #1810): issue 2192, LOCKED NOTE #1811 (LOCKED #1811): issue 2193, LOCKED NOTE #1876 (LOCKED #1876): issue 2422. Fixed for good, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #1987 (LOCKED #1987): issue 1361. Fixed for good, see LOCKED-NOTES.md. */
 /* Browser regression: nothing on the page waits for anything it does not need. Lines show while the stats are still
    loading, Run pressed early starts by itself once, a saved prediction (NO PLAY included) fills Auto Parlay without a
    request or a new prediction, it is dropped as soon as something it was made from changes, the page downloads only what is
@@ -27,7 +28,7 @@ await page.route("**/*", async (r) => {
   return r.abort();
 });
 await page.goto("file://" + path.join(__dirname, "..", "index.html"));
-await page.waitForFunction(() => window.BBAutoParlay && window.tnRequestRun && AppState.fixtures && AppState.fixtures.length, { timeout: 40000 }).catch(() => {}); await page.waitForTimeout(2500);
+await page.waitForFunction(() => window.BBAutoParlay && window.tnRequestRun && AppState.fixtures && AppState.fixtures.length, { timeout: 40000 }).then(() => ok("#1361 the page came up and has its matches", true), () => ok("#1361 the page came up and has its matches", false)); { const t = Date.now(); while (!["picks", "ledger"].every((k) => calls.some((x) => x.startsWith("/tn/" + k + "?"))) && Date.now() - t < 15000) await page.waitForTimeout(50); await page.waitForTimeout(2500); /* and time for a call too many */ }
 const firstPulls = calls.filter((x) => /^\/tn\/(picks|ledger)\?/.test(x));
 
 /* 1. lines at once, stats still loading, Run queued */

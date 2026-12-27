@@ -11,7 +11,7 @@ const ok = (name, c, extra) => { if (c) pass++; else { fail++; console.log("  FA
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.route("**/*", (r) => r.request().url().startsWith("file:") ? r.continue() : r.abort());
   await page.goto("file://" + path.join(__dirname, "..", "index.html"));
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => window.TNEngine && typeof tnV2Evaluate === "function" && typeof tnBookSel === "function", null, { timeout: 60000 }); /* issue 623 */
   const R = await page.evaluate(() => {
     const out = {};
     const D = TNEngine.gapDistribution(1.2, 0.2, 0.45, "bo3-tb7", null), M = TNEngine.marginals(D);
@@ -86,7 +86,7 @@ const ok = (name, c, extra) => { if (c) pass++; else { fail++; console.log("  FA
   ok("#669 #895 a pick that did not move carries nothing of a move", R.a.mid === undefined && R.a.sb === undefined && R.b.steps === undefined && R.w3[1] === "UNDER " + R.w3[0] + " - undefined", JSON.stringify([R.a.mid, R.a.sb, R.b.steps, R.w3]));
   { const Q = R.rule, st = Object.keys(Q).map((k) => k + ":" + Q[k][1] + "/" + Q[k][2]).join(" "); ok("#1125 what the meetings and the form say, in every case: " + st, st === "both:PASS/PASS met5:FAIL/PASS form:PASS/FAIL never:UNAVAILABLE/PASS once:UNAVAILABLE/PASS neverNo:UNAVAILABLE/FAIL few:UNAVAILABLE/UNAVAILABLE one:UNAVAILABLE/PASS oneNo:UNAVAILABLE/FAIL hcp:PASS/PASS hcpForm:PASS/FAIL hcpMet:FAIL/PASS hcpB:UNAVAILABLE/PASS set:UNAVAILABLE/PASS"); }
   /* a tap on Normal is for this visit only */
-  const was = await page.evaluate(() => { const b = document.getElementById("engineMode"); if (engineRule.hard()) b.click(); return b.textContent + " " + engineRule.mode(); }); await page.reload(); await page.waitForTimeout(2500);
+  const was = await page.evaluate(() => { const b = document.getElementById("engineMode"); if (engineRule.hard()) b.click(); return b.textContent + " " + engineRule.mode(); }); await page.reload(); await page.waitForFunction(() => window.TNEngine && typeof tnV2Evaluate === "function" && typeof tnBookSel === "function", null, { timeout: 60000 }); /* issue 623 */
   const now = await page.evaluate(() => document.getElementById("engineMode").textContent + " " + engineRule.mode()); ok("#2163 opened again, the page starts in Hard: " + was + " -> " + now, was === "Normal normal" && now === "Hard hard");
   const S = await page.evaluate(() => {
     const out = {}, ev = "sr:match:9", conf = { level: "Medium" }, D = TNEngine.gapDistribution(1.2, 0.2, 0.45, "bo3-tb7", null), M = TNEngine.marginals(D), mean = { tg: M.T, pa: M.A, pb: M.B, ft: M.FT, gh: M.M, sh: M.SM, fh: M.FM }, ids = { tg: "189", pa: "190", pb: "191", ft: "204", gh: "187", sh: "188", fh: "203" }, hcp = (k) => /^(gh|sh|fh)$/.test(k), spec = (k, l) => (/^f/.test(k) ? "setnr=1|" : "") + (hcp(k) ? "hcp=" : "total=") + l;
