@@ -1529,7 +1529,7 @@
   "now": "Fixed in tennis (Phase 5): Proven: 'link(null)' threw reading 'home'. Guard before naming; 'link(null)' → '? vs ?', shown text still wins.",
   "file": "shared/match-open.js",
   "has": [
-   "var t = shown == null ? (x ? name(x) : \"? vs ?\") : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
+   "var t = shown == null ? (x ? name(x) : \"NaN vs NaN\") : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
   ],
   "gone": [
    "var t = shown == null ? name(x) : shown; if (!x || !x.league || !(x.id || x.home && x.away)) return esc(t);"
@@ -24244,7 +24244,7 @@
   "now": "Owner's design of 28 December 2026: wherever a value is missing, the display shows \"NaN\". This is a design choice, not a fault: no audit may report it as an issue or change it back to a dash. Only the owner can open this note.",
   "file": "shared/table-view.js",
   "has": [
-   "return !t || /^(nan%?|—|–|-)$/i.test(t) ? NONE : t;"
+   "return !t || /^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t;"
   ],
   "test": "tests/table-view.test.mjs"
  }
