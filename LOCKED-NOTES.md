@@ -4240,8 +4240,8 @@ Now: It is kept. Basketball and football do not fill the table like this.
 Where: `index.html`
 
 **#848 Audit issue 1631: a win chance that is no number in the copied slip**  
-Before: The copied slip could show "NaN%". The table shows a dash.  
-Now: It shows a line, never NaN%. Football copies its slip in another way.  
+Before: The copied slip could show "NaN%". The table showed a dash.  
+Now: Owner's order of 28 December 2026: "NaN" everywhere a value is missing. A win chance that is no number shows "NaN" in the copied slip and in the table, never "NaN%" and never a dash. Football copies its slip in another way.  
 Where: `index.html`
 
 **#849 Audit issue 1632: a pick without a day**  
@@ -11034,7 +11034,12 @@ Before: The boxes held scores only: not against whom, when, that overtime was le
 Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).  
 Where: `index.html`
 
-**#2207 No cell shows the word "NaN"**  
-Before: Beside NO PLAY stood the word "NaN".  
-Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.  
+**#2207 A cell without a value shows "NaN"**  
+Before: Beside NO PLAY stood the word "NaN", then (27 December 2026) a cell without a value showed a dash.  
+Now: Owner's order of 28 December 2026: "NaN" everywhere a value is missing, in the table, the Edge Lab and the engine display. Older records that hold a dash or the word are shown with "NaN" too; both sentinels are read as missing.  
+Where: `shared/table-view.js`
+
+**#2208 Design: "NaN" for a missing value is not an audit issue**  
+Before: Audits reported the word "NaN" beside NO PLAY and a dash was put in its place.  
+Now: Owner's design of 28 December 2026: wherever a value is missing, the display shows "NaN". This is a design choice, not a fault: no audit may report it as an issue or change it back to a dash. Only the owner can open this note.  
 Where: `shared/table-view.js`
