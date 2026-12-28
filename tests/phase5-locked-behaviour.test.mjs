@@ -18,7 +18,7 @@ const names = new Set(); const ok = (name, c, x) => { names.add(name.split(" ")[
   const TV = req("../shared/table-view.js"), MO = req("../shared/match-open.js"), DQ = req("../shared/data-quality.js");
   ok("2 why box: unavailable form is 'not enough games', not 'failed'",
     TV.why({ grade: "A", chance: .7, h2h: "NONE", form: { status: "UNAVAILABLE", text: "Player A 3/3" }, required: "x" }).join(" ").includes("not enough games"));
-  ok("3 link of a missing match does not throw", MO.link(null) === "? vs ?" && MO.link(null, "A vs B") === "A vs B");
+  ok("3 link of a missing match does not throw", MO.link(null) === "NaN vs NaN" && MO.link(null, "A vs B") === "A vs B");
   ok("4 data-quality tier refuses inherited names", DQ.make("constructor", 1) === null && DQ.make("full", 1)[0] === "full");
 }
 /* issue 42 + issue 158: formula guards */

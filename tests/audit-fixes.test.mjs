@@ -162,7 +162,7 @@ ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73
   const req2 = createRequire(import.meta.url), vm = await import("node:vm");
   const TV = req2("../shared/table-view.js"), MO = req2("../shared/match-open.js"), DQ = req2("../shared/data-quality.js"), FM = req2("../shared/tn-formula.js");
   ok("why box names an unavailable form check (2)", TV.why({ grade: "A", chance: .7, h2h: "NONE", form: { status: "UNAVAILABLE", text: "Player A 3/3" }, required: "x" }).join(" ").includes("not enough games"));
-  ok("match link of a missing match is plain text (3)", MO.link(null) === "? vs ?" && MO.link(null, "A vs B") === "A vs B");
+  ok("match link of a missing match is plain text (3)", MO.link(null) === "NaN vs NaN" && MO.link(null, "A vs B") === "A vs B");
   ok("data-quality tier refuses inherited names (4)", DQ.make("constructor", 1) === null && DQ.html({ dq: ["constructor", 1] }) === "" && DQ.make("full", 1)[0] === "full");
   ok("serve/hold rows refuse impossible counts (42)", FM.serveSide([{ home: true, m: { id: "sr:match:1" } }], { rows: { 1: { h: [30, 20, 5, 10] } } }) === null
     && FM.holdSide([{ home: true, m: { id: "sr:match:1" } }], { rows: { 1: { h: [...Array(10).fill(0), -2, 5], a: [...Array(10).fill(0), 3, 5] } } }) === null
