@@ -8,7 +8,7 @@
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
-const { endRun } = require("./run-end.js");
+const { endRun, watchOwn } = require("./run-end.js");
 /* no request may wait without end */
 /* LOCKED NOTE #252: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const fetch = (url, opt) => globalThis.fetch(url, Object.assign({ signal: AbortSignal.timeout(120000) }, opt));
@@ -49,6 +49,7 @@ function serve() {
   { const ask = page.evaluate.bind(page); page.evaluate = (fn, arg) => { let timer = 0; return Promise.race([ask(fn, arg), new Promise((_y, no) => { timer = setTimeout(() => no(new Error("no answer from the page within ten minutes")), 600e3); })]).finally(() => clearTimeout(timer)); }; }
   /* a dry run only reads: the page saves by itself, so nothing that is sent leaves this machine */
   if (DRY) await page.route(/workers\.dev/, (r) => (r.request().method() === "POST" ? r.abort() : r.fallback()));
+  const own = watchOwn(page, (u) => /workers\.dev/.test(u));
   const errors = []; page.on("pageerror", (e) => errors.push(String(e && e.message || e)));
   const wk = { n: 0, by: {} }; page.on("request", (q) => { const u = q.url(); if (!/workers\.dev/.test(u)) return; wk.n++; const k = new URL(u).pathname.replace(/\/sr:match:\d+/g, "/:id"); wk.by[k] = (wk.by[k] || 0) + 1; });
   await page.addInitScript(() => { window.TN_SHADOW = true; });
@@ -150,5 +151,5 @@ function serve() {
   if (!slate.list.length && /error|fail/i.test(String(slate.status))) process.exitCode = 1;
   /* LOCKED NOTE #334: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* LOCKED NOTE #336: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  const fast = sync.fast || {}; if (endRun({ dry: DRY, unread: slates.length && slates.every((x) => x.unread) ? slates[0].unread : "", games: out.filter((x) => !/^starts within/.test(x.skipped || "")).length, errors: out.filter((x) => x.error || /not selected/.test(x.skipped || "")).length, saves: [{ what: "learning rows", made: (sync.ledger || {}).err ? 1 : 0, kept: 0, why: (sync.ledger || {}).err }, { what: "past matches of the players", made: !DRY && pool.error || pool.storedRows && pool.storedRows.ok !== true || pool.storedFit && pool.storedFit.ok !== true ? 1 : 0, kept: 0, why: pool.error || (pool.storedRows || {}).error || (pool.storedFit || {}).error }, { what: "loaded statistics", made: fast.captured, kept: fast.saved, why: fast.error }, { what: "new picks", made: summary.picks, kept: summary.picks - (sync.picksUnsynced || 0), why: "the worker did not take them" }] })) process.exitCode = 1;
+  const fast = sync.fast || {}; if (endRun({ dry: DRY, asked: own.asked, lost: own.lost, useful: summary.withLines + (summary.alreadySaved || 0), unread: slates.length && slates.every((x) => x.unread) ? slates[0].unread : "", games: out.filter((x) => !/^starts within/.test(x.skipped || "")).length, errors: out.filter((x) => x.error || /not selected/.test(x.skipped || "")).length, saves: [{ what: "learning rows", made: (sync.ledger || {}).err ? 1 : 0, kept: 0, why: (sync.ledger || {}).err }, { what: "past matches of the players", made: !DRY && pool.error || pool.storedRows && pool.storedRows.ok !== true || pool.storedFit && pool.storedFit.ok !== true ? 1 : 0, kept: 0, why: pool.error || (pool.storedRows || {}).error || (pool.storedFit || {}).error }, { what: "loaded statistics", made: fast.captured, kept: fast.saved, why: fast.error }, { what: "new picks", made: summary.picks, kept: summary.picks - (sync.picksUnsynced || 0), why: "the worker did not take them" }] })) process.exitCode = 1;
 })().catch((e) => { console.error(e); process.exit(1); });
