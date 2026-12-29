@@ -11328,3 +11328,8 @@ Where: `worker/gate.js`
 Before: Every other failure used the stored copy, a missing key did not.  
 Now: It does now too.  
 Where: `worker/tennis-worker.js`
+
+**#2266 The recent form counts games of this season and the last one, nothing older**  
+Before: The last ten matches of a player could be of any year.  
+Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
+Where: `index.html`
