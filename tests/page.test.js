@@ -45,6 +45,7 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     return r.abort(); });
   await page.addInitScript(() => { if (sessionStorage.getItem("__given")) return; sessionStorage.setItem("__given", "1"); localStorage.setItem("TN_LOCK_TOKEN_V3", JSON.stringify({ token: "t", exp: Date.now() + 36e5 })); }); /* the phone holds an unlock, and the server says that it counts */
   await page.goto("file://" + path.join(__dirname, "..", "index.html"));
+  await page.evaluate(() => window.Look.view("hand")); /* the boxes stand under "Predict by hand" since 29 December 2026 */
   await page.waitForTimeout(2500);
   ok(errors.length === 0, "page errors on load: " + errors.join(" | "));
   ok(await page.evaluate(() => typeof TNEngine === "object" && typeof tnV2RunEngine === "function" && runEngine.toString().includes("tnV2RunEngine")), "engine v2 wired");
