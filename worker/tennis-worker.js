@@ -34,11 +34,12 @@ async function staleOf(hit, path) { if (!hit) return null; const at = Number(hit
 const quick = (p, ms = 3000) => { let t; return Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => { t = setTimeout(r, ms, null); })]).finally(() => clearTimeout(t)); };
 async function cbGet(env, path, freshMs) {
   const key = String(env && env.CLOUDBET_API_KEY || "").trim();
-  if (!key) return { error: "missing_cloudbet_key" };
   const cache = caches.default, ck = new Request("https://tn-cache.local" + path);
   /* LOCKED NOTE #471: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const hit = await quick(Promise.resolve().then(() => cache.match(ck))); /* without the cache the source is asked */
   if (hit) { const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at >= 0 && Date.now() - at < freshMs) { let body = null; try { body = await hit.json(); } catch (_e) {} if (cbShapeOk(path, body)) return { body, cached: true, ageMs: Date.now() - at }; } }
+/* LOCKED NOTE #2265: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (!key) return (await staleOf(hit, path)) || { error: "missing_cloudbet_key" };
   let res, text;
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);

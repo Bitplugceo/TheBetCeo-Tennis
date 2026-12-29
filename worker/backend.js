@@ -39,7 +39,7 @@ function rowToSporty(r) {
 }
 async function sportyRoute(sub, request, url, env, ctx, json) {
   const sb = (body, extra) => json(Object.assign({ bizCode: 10000, data: body }, extra || {}));
-  const noSnap = () => json({ bizCode: -1, error: "no_snapshot", message: "The line snapshot has not been built yet (the cron builds it page by page, one SportyBet request at least 30 minutes apart)." }, 503);
+  const noSnap = () => json({ bizCode: -1, error: "no_snapshot", message: "The line snapshot has not been built yet (the cron builds it page by page, one SportyBet request at least 10 minutes apart)." }, 503);
   if (sub === "snapshot") {
     const text = await loadSnapshotText(env); if (!text) return noSnap();
     /* LOCKED NOTE #2158: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -520,7 +520,7 @@ export function snapshotDue(snap, now, slot) {
   if (!snap || !snap.pageAt || snap.partial) return true;
   /* LOCKED NOTE #710: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const read = Object.values(snap.pageAt).map(Number).filter((t) => t > 0 && t < now + 864e5); if (!read.length) return true; /* no time that can be read: it is read anew */
-  return now - Math.min(...read) >= (Number(snap.nPages) > 0 ? Number(snap.nPages) : 1) * (slot || RUN_MS) - 30e3;
+  return now - Math.min(...read) >= Math.max(slot ? 30 * 60e3 : 0, (Number(snap.nPages) > 0 ? Number(snap.nPages) : 1) * (slot || RUN_MS)) - 30e3; /* no page more often than every 30 minutes */
 }
 export function slotOf(gapMs) { return Math.max(RUN_MS, Math.ceil((Number(gapMs) || 0) / RUN_MS) * RUN_MS); }
 export function pickJob(meta, snap, now, slot) { return snapshotDue(snap, now, slot) ? "snapshot" : null; }
