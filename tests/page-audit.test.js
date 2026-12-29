@@ -26,6 +26,7 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
   /* the worker as far as these checks need it */
   const W = { picksRows: [], picksPosts: [], picksDelay: 0, ledger: new Map(), ledgerDelay: 0, liveReqs: [], liveEvents: new Map(), history: [], urls: [] };
+  const { serverSaysUnlocked } = await import("./page-unlocked.mjs");
   const browser = await chromium.launch(); const page = await browser.newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.route("**/*", async (r) => { const u = r.request().url(), m = r.request().method();
@@ -43,7 +44,7 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
       return json(r, { ok: true, rows: [...W.ledger.values()] }); }
     if (u.includes("/tn/history")) return json(r, { ok: true, rows: W.history });
     return r.abort(); });
-  await page.goto("file://" + path.join(__dirname, "..", "index.html"));
+  await page.addInitScript(serverSaysUnlocked, true); await page.goto("file://" + path.join(__dirname, "..", "index.html"));
   await page.waitForTimeout(2500);
   /* waits until something is no longer busy, twenty seconds at the most: a flag that stays up is a fault with a name, not a test that never ends */
   await page.evaluate(() => { window.__idle = async (busy, what) => { const end = Date.now() + 20000; while (busy()) { if (Date.now() > end) throw new Error("#2372 " + what + " is still busy after 20 seconds"); await new Promise((r) => setTimeout(r, 50)); } }; });
@@ -256,7 +257,7 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   /* Issue 30: "today (WAT)" is the WAT day (UTC+1) on a device in another time zone */
   const ctx2 = await browser.newContext({ timezoneId: "America/New_York" }); const p2 = await ctx2.newPage();
   await p2.route("**/*", (r) => (r.request().url().startsWith("file:") ? r.continue() : r.abort()));
-  await p2.goto("file://" + path.join(__dirname, "..", "index.html")); await p2.waitForTimeout(1500);
+  await p2.addInitScript(serverSaysUnlocked, true); await p2.goto("file://" + path.join(__dirname, "..", "index.html")); await p2.waitForTimeout(1500);
   const r30 = await p2.evaluate(() => { const [s, e] = watDayBounds(0), d = new Date(s + 3600000);
     return { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, wat: (s + 3600000) % 864e5 === 0 && e - s === 864e5 && Date.now() >= s && Date.now() < e,
       ap: window.BBAutoParlay._t.dayKeyOf(0) === "" + d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, "0") + String(d.getUTCDate()).padStart(2, "0") }; });
@@ -330,7 +331,7 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   ok(errors.length === 0, "#929 nor in the checks after it: " + errors.join(" | "));
   /* #1745 #2208: tomorrow, on a phone in New York: the matches of the Nigerian day, the first half hour and the last */
   { const [s1] = await page.evaluate(() => watDayBounds(1)), HOUR = 36e5, late = Object.assign({}, SNAP, { events: [-0.5, 0.5, 12, 23.5, 24.5].map((h, i) => Object.assign({}, SNAP.events[0], { id: "sr:match:4550" + i, t: s1 + h * HOUR, h: "Player" + i + ", A", a: "Player" + i + ", B" })) }), days = {};
-    for (const tz of ["America/New_York", "Asia/Tokyo"]) { const c3 = await browser.newContext({ timezoneId: tz }), p3 = await c3.newPage(); await p3.route("**/*", (r) => { const u = r.request().url(); return u.startsWith("file:") ? r.continue() : u.includes("/sporty/snapshot") ? json(r, late) : u.includes("/lock/v1/check") ? json(r, { ok: true, configured: false }) : r.abort(); }); await p3.goto("file://" + path.join(__dirname, "..", "index.html")); await p3.waitForTimeout(1500);
+    for (const tz of ["America/New_York", "Asia/Tokyo"]) { const c3 = await browser.newContext({ timezoneId: tz }), p3 = await c3.newPage(); await p3.route("**/*", (r) => { const u = r.request().url(); return u.startsWith("file:") ? r.continue() : u.includes("/sporty/snapshot") ? json(r, late) : u.includes("/lock/v1/check") ? json(r, { ok: true, configured: false }) : r.abort(); }); await p3.addInitScript(serverSaysUnlocked, true); await p3.goto("file://" + path.join(__dirname, "..", "index.html")); await p3.waitForTimeout(1500);
       days[tz] = await p3.evaluate(async () => { const k = (n) => window.BBAutoParlay._t.dayKeyOf(n), b = [-1, 0, 1].map((n) => watDayBounds(n)[0]); await loadFixtures(1); return { list: AppState.fixtures.map((f) => Number(String(f.eventId).slice(-1))).join(), step: [b[1] - b[0], b[2] - b[1]].join(), keys: [-1, 0, 1].map(k), want: b.map((x) => new Date(x + 36e5).toISOString().slice(0, 10).replace(/-/g, "")) }; }); await c3.close(); }
     ok(Object.values(days).every((d) => d.step === "86400000,86400000" && d.keys.join() === d.want.join()), "#1745 yesterday and tomorrow are one day away, for the match list and for Auto Parlay: " + JSON.stringify(days)); ok(Object.values(days).every((d) => d.list === "1,2,3"), "#2208 the list of tomorrow holds the matches of the Nigerian day, wherever the phone is: " + JSON.stringify(Object.values(days).map((d) => d.list))); }
   /* #2373: before the engine is ready a fault does show the screen, with its words and its place */

@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* LOCKED NOTE #1925 (LOCKED #1925): issue 761, LOCKED NOTE #1944 (LOCKED #1944): issue 883, LOCKED NOTE #1945 (LOCKED #1945): issue 884, LOCKED NOTE #1962 (LOCKED #1962): issue 1098, LOCKED NOTE #1963 (LOCKED #1963): issue 1099, LOCKED NOTE #1969 (LOCKED #1969): issue 1253, LOCKED NOTE #1981 (LOCKED #1981): issue 1343, LOCKED NOTE #1991 (LOCKED #1991): issue 1409, LOCKED NOTE #2026 (LOCKED #2026): issue 1834, LOCKED NOTE #2071 (LOCKED #2071): issue 2378, LOCKED NOTE #2073 (LOCKED #2073): issue 2381. Fixed for good, see LOCKED-NOTES.md. */
 /* The server side of the tennis audit of 24 Dec 2026: deletions, results typed by hand, bets that stand once a match has begun, the newest saved prediction, the order in which finals are asked for,
    and whole-number lines in the learners. Everything is built here, no network.   node tests/audit4.test.mjs */

@@ -1,3 +1,4 @@
+import { serverSaysUnlocked } from "./page-unlocked.mjs";
 /* LOCKED NOTE #1908 (LOCKED #1908): issue 637, LOCKED NOTE #1936 (LOCKED #1936): issue 798, LOCKED NOTE #1954 (LOCKED #1954): issue 926, LOCKED NOTE #1967 (LOCKED #1967): issue 1164, LOCKED NOTE #1972 (LOCKED #1972): issue 1294, LOCKED NOTE #2016 (LOCKED #2016): issue 1734, LOCKED NOTE #2017 (LOCKED #2017): issue 1735, LOCKED NOTE #2034 (LOCKED #2034): issue 1859, LOCKED NOTE #2050 (LOCKED #2050): issue 2053, LOCKED NOTE #2062 (LOCKED #2062): issue 2205, LOCKED NOTE #2063 (LOCKED #2063): issue 2206, LOCKED NOTE #2079 (LOCKED #2079): issue 2424. Fixed for good, see LOCKED-NOTES.md. */
 /* The bookmaker's line moves during the day, on the real page: the pick made first stays the one that counts on every screen, a later run writes no second row and changes nothing in
    the first, each screen says what a new bet may still do, and a chosen league fills Auto Parlay by itself. Synthetic data only, nothing leaves the page. */
@@ -23,7 +24,7 @@ await page.route("**/*", async (r) => {
   if (p === "/tn/fast") return json(r, { ok: true, rows: {} });
   left.push(r.request().method() + " " + u.split("?")[0]); return r.abort();
 });
-await page.goto("file://" + path.join(__dirname, "..", "index.html"));
+await page.addInitScript(serverSaysUnlocked, true); await page.goto("file://" + path.join(__dirname, "..", "index.html"));
 await page.waitForFunction(() => window.BBAutoParlay && window.tnRequestRun && AppState.fixtures && AppState.fixtures.length, { timeout: 40000 }).catch(() => {}); await page.waitForTimeout(2500);
 await page.evaluate(async () => { engineRule.setMode("normal"); await loadFixtures(0); const s = document.getElementById("fixtureSelect"); s.value = AppState.fixtures[0].eventId; onFixtureSelect(); await new Promise((r) => setTimeout(r, 600));
   /* the match list with another main line, and the background run's answer for it */

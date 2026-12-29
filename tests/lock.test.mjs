@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* LOCKED NOTE #1138 (LOCKED #1138): issue 680, LOCKED NOTE #1140 (LOCKED #1140): issue 794, LOCKED NOTE #1142 (LOCKED #1142): issue 919, LOCKED NOTE #1146 (LOCKED #1146): issue 1157, LOCKED NOTE #1148 (LOCKED #1148): issue 1287, LOCKED NOTE #1154 (LOCKED #1154): issue 1726, LOCKED NOTE #1160 (LOCKED #1160): issue 1855, LOCKED NOTE #1165 (LOCKED #1165): issue 2046, LOCKED NOTE #1166 (LOCKED #1166): issue 2047, LOCKED NOTE #1168 (LOCKED #1168): issue 2191, LOCKED NOTE #1173 (LOCKED #1173): issue 2315, LOCKED NOTE #1177 (LOCKED #1177): issue 2468, LOCKED NOTE #1178 (LOCKED #1178): issue 2469. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #1891 (LOCKED #1891): issue 236. Fixed for good, see LOCKED-NOTES.md. */
 /* ENGINE-LOCK-V3 tests: atomic wrong-PIN counter (SbGate /lock-try) and the token key secret, each with its fallback

@@ -8,7 +8,7 @@ const run = { st: "1st set", ss: "0:0", g: [[4, 3]] }, second = { st: "2nd set",
 ok("worker: a running first set settles nothing", [run, second, zeros].every((r) => settleFromRow(first, r) === null && ledgerResultOf(r) === null)); ok("worker: the finished match does", settleFromRow(first, { st: "Ended", ss: "2:0", g: [[6, 3], [6, 4]] }).status === "win");
 const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), errors = []; page.on("pageerror", (e) => errors.push(String(e)));
 await page.addInitScript(() => { try { localStorage.setItem("TN_LOCK_TOKEN_V3", JSON.stringify({ token: "t".repeat(64), exp: Date.now() + 36e5 })); } catch (_e) {} });
-await page.route("**/*", (r) => (r.request().url().startsWith("file:") ? r.continue() : r.request().url().includes("/lock/v1/") ? r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"locked":false}' }) : r.abort()));
+await page.route("**/*", (r) => (r.request().url().startsWith("file:") ? r.continue() : r.request().url().includes("/lock/v1/") ? r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"configured":true,"valid":true}' }) : r.abort()));
 await page.goto(file); await page.waitForFunction(() => typeof tnSettleLiveDecided === "function" && typeof applyFinal === "function", null, { timeout: 60000 });
 const R = await page.evaluate(() => {
   const real = Date.now; let ahead = 0; Date.now = () => real() + ahead; const pick = (mk, side, line) => ({ signature: mk + side + line, eventId: "sr:match:1", marketKey: mk, side, line, bo: 3, league: "ATP Doha", cat: "ATP", resultStatus: "pending" });

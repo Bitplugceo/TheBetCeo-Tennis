@@ -50,6 +50,7 @@ jobs:
           node tests/pool.test.mjs
           node tests/lock.test.mjs
           node tests/lock-counter.test.mjs
+          node tests/no-pin-shut.test.mjs
           node tests/audit-fixes.test.mjs
           node tests/proven-fixes.test.mjs
 
