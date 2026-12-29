@@ -229,6 +229,33 @@
   return { day: day, last: last, rest: rest, apart: apart, playedSince: playedSince, season: season, recent: recent, label: label, count: count, html: html, show: show, known: known };
 });
 /* === GAMES-USED END === */
+/* === PRICE-RULE BEGIN === */
+/* the same text in the five engines that predict lines: shared/price-rule.js */
+/* Design (owner's order of 29 Dec 2026): when the bookmaker shows a price it is kept and used, and it is known to the engine only: no page shows it.
+   A pick whose own win chance does not pay for itself at that price (chance times price below 1) is NO PLAY. A pick without a price is made as always.
+   chance: the win chance without the part that ends level, 0 to 1; list(): every open price of one game, by market, line and side */
+(function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.PriceRule = m; })(typeof window !== "undefined" ? window : globalThis, function () {
+  "use strict";
+  var WHY = "The bookmaker pays too little for this pick: at its own win chance it would lose money over time.";
+  function price(v) { var n = typeof v === "number" || typeof v === "string" && v.trim() ? Number(v) : NaN; return n > 1 && n < 1000 ? n : null; }
+  function shut(v) { return v === false || String(v) === "0" || String(v).toLowerCase() === "false"; }
+  function keeps(chance, paid) { var c = typeof chance === "number" ? chance : NaN, p = price(paid); return p === null || !(c > 0 && c <= 1) || c * p >= 1 - 1e-9; }
+  function key(market, spec, outcome) { return [market, String(spec == null ? "" : spec).replace(/&/g, "|"), outcome].join("#"); }
+  function list(markets) {
+    var out = {};
+    (Array.isArray(markets) ? markets : []).forEach(function (m) {
+      if (!m || typeof m !== "object" || m.suspended === true || m.derived === true || m.status != null && String(m.status) !== "0") return;
+      (Array.isArray(m.outcomes) ? m.outcomes : []).forEach(function (o) {
+        var p = o && typeof o === "object" && !shut(o.isActive) && !shut(o.active) && o.id != null ? price(o.paid != null ? o.paid : o.odds) : null;
+        if (p !== null) out[key(m._rid != null ? m._rid : m.id, m.specifier, o.id)] = p;
+      });
+    });
+    return out;
+  }
+  function of(prices, market, spec, outcome) { var k = key(market, spec, outcome); return prices && typeof prices === "object" && Object.prototype.hasOwnProperty.call(prices, k) ? price(prices[k]) : null; }
+  return { WHY: WHY, price: price, keeps: keeps, list: list, of: of };
+});
+/* === PRICE-RULE END === */
 /* === MATCH-OPEN BEGIN === */
 /* the same text in all five engines: shared/match-open.js */
 /* Design (owner's order of 24 Dec 2026): a tap on the name of a match, in Auto Parlay or in Tracked Picks, opens its full prediction page: the home page with that match chosen and its table.
@@ -3851,7 +3878,7 @@ function tnLinesRenewed(was, now) {
 }
 /* END LOCKED INPUT */
 /* LOCKED INPUT tnSbUnpackLine: owner order, do not change. */
-function tnSbUnpackLine(x) { return { tnKey: x[0], line: x[1], marketId: String(x[2]), specifier: String(x[3] || ""), s1: { outcomeId: String(x[4]), open: !!x[5] }, s2: { outcomeId: String(x[6]), open: !!x[7] }, suspended: !(x[5] && x[7]), favourite: x[8] === 1 }; }
+function tnSbUnpackLine(x) { return { tnKey: x[0], line: x[1], marketId: String(x[2]), specifier: String(x[3] || ""), s1: { outcomeId: String(x[4]), open: !!x[5], paid: x[5] ? PriceRule.price(x[10]) : null }, s2: { outcomeId: String(x[6]), open: !!x[7], paid: x[7] ? PriceRule.price(x[11]) : null }, suspended: !(x[5] && x[7]), favourite: x[8] === 1 }; }
 /* END LOCKED INPUT */
 /* LOCKED INPUT tnSbEvent: owner order, do not change. */
 function tnSbEvent(snap, eventId) { const id = String(eventId || ""); return ((snap && snap.events) || []).find((c) => c.id === id) || null; }
@@ -4687,7 +4714,7 @@ function trackPicks(list, lg, A, B) {
     const sig = (window.TN_SHADOW ? "auto|" : "") + f.eventId + "|" + p.marketKey; const old = g_tracker.picks.find((x) => x.signature === sig);
     /* LOCKED NOTE #669: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (old) { if (old.resultStatus !== "superseded") return; g_tracker.picks = g_tracker.picks.filter((x) => x !== old); /* what an old row knew does not come back with it: it is made anew */ }
-    g_tracker.picks.unshift({ signature: sig, rule: engineRule.tag(), eventId: f.eventId, leagueKey: lg.key, league: lg.name, cat: lg.cat, bo: AppState.bo, homeTeam: A, awayTeam: B, pairKey: [normName(A), normName(B)].sort().join("|"), eventDate: f.start, createdAt: Date.now(), marketKey: p.marketKey, mv: TN_BUILD, market: p.name, line: p.line, reach: p.reach || undefined, dq: p.dq || undefined, side: p.side, pick: p.pick, grade: p.grade, lean: !!p.lean, isLock: !!p.isLock, lockOld: !!p.lockOld, lockNew: !!p.lockNew, lockRule: p.lockRule || undefined, proj: Math.round(p.proj * 10) / 10, edge: Math.round(p.edge * 10) / 10, prob: isFiniteVal(p.pSide) ? Math.round(p.pSide * 1000) / 1000 : NaNv, resultStatus: "pending", actual: NaNv, pRaw: p.pRaw, pushProbability: isFiniteVal(p.push) ? p.push : 0, build: TN_BUILD, lineSrc: (p.meta && p.meta.source) || "", quoteAt: (p.meta && p.meta.at) || null, sportyBook: tnBookSel(p, f) || null, auto: !!window.TN_SHADOW });
+    g_tracker.picks.unshift({ signature: sig, rule: engineRule.tag(), eventId: f.eventId, leagueKey: lg.key, league: lg.name, cat: lg.cat, bo: AppState.bo, homeTeam: A, awayTeam: B, pairKey: [normName(A), normName(B)].sort().join("|"), eventDate: f.start, createdAt: Date.now(), marketKey: p.marketKey, mv: TN_BUILD, market: p.name, line: p.line, paid: p.paid || undefined, reach: p.reach || undefined, dq: p.dq || undefined, side: p.side, pick: p.pick, grade: p.grade, lean: !!p.lean, isLock: !!p.isLock, lockOld: !!p.lockOld, lockNew: !!p.lockNew, lockRule: p.lockRule || undefined, proj: Math.round(p.proj * 10) / 10, edge: Math.round(p.edge * 10) / 10, prob: isFiniteVal(p.pSide) ? Math.round(p.pSide * 1000) / 1000 : NaNv, resultStatus: "pending", actual: NaNv, pRaw: p.pRaw, pushProbability: isFiniteVal(p.push) ? p.push : 0, build: TN_BUILD, lineSrc: (p.meta && p.meta.source) || "", quoteAt: (p.meta && p.meta.at) || null, sportyBook: tnBookSel(p, f) || null, auto: !!window.TN_SHADOW });
   });
   g_tracker.picks = tnDedupe(g_tracker.picks);
   trackerSave(); renderTracker(); syncPicksToWorker();
@@ -6372,6 +6399,15 @@ function tnHonestRows(rows, cat) {
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
+/* the price of each pick at its own line, when the bookmaker shows one; a pick it can not pay is NO PLAY (shared/price-rule.js) */
+function tnPriceRows(rows) {
+  const raw = window.__bbSportyRaw, f = AppState.fixture; if (!raw || !f || String(raw.eventId) !== String(f.eventId)) return rows;
+  (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
+    const L = (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
+    row.paid = s ? s.paid || null : null;
+    if (row.pick !== "NO PLAY" && !PriceRule.keeps(row.pSide, row.paid)) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + PriceRule.WHY; } });
+  return rows;
+}
 function tnV2HalfRows(rows, M, inputs, conf, calib) {
   const at = (key, line) => tnV2Evaluate(M, Object.assign({}, inputs, { [key]: Object.assign({}, inputs[key], { line, half: true }) }), conf, calib).find((x) => x.marketKey === key);
   (rows || []).forEach((row, idx) => {
@@ -6651,6 +6687,7 @@ function tnV2RunEngine() {
   const rowsMain = rows.slice();
   try { tnV2HalfRows(rows, M, inputs, conf, CB.use); } catch (_halfE) { console.warn("half-point line:", _halfE); }
   tnHonestRows(rows, lg.cat);
+  tnPriceRows(rows);
   const pts = sel.pts || TNEngine.pointsFromGap(sel.c, sel.d);
   const byWindow = {};
   const probsOf = (Dx) => tnV2Evaluate(TNEngine.marginals(Dx), inputs, conf).map((r) => ({ k: r.marketKey, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj }));
@@ -6879,7 +6916,7 @@ function tnV2LedgerRecord(lg, A, B, m, rows, inputs, fin) {
   const f = AppState.fixture; if (TN_TEST_MODE || !f || !f.eventId || Number(f.start) <= Date.now()) return;
   const L = tnV2LedgerLoad(); const i = L.findIndex((x) => x.eventId === String(f.eventId));
   const rec = { eventId: String(f.eventId), start: Number(f.start), at: Date.now(), build: TN_V2.build, league: lg.name, cat: lg.cat, gender: m.C.gender, surface: (AppState.historyContext || {}).surface || "", ground: (AppState.serve && AppState.serve.ground && AppState.serve.ground.g) || "", indoor: AppState.serve && AppState.serve.ground ? /indoor/i.test(AppState.serve.ground.g) : null, model: m.use, bo: AppState.bo, format: m.format.mix, players: [A, B], conf: m.conf.level, src: m.st.src,
-    markets: rows.map((r) => [r, r.playedAs || r]).map(([r, q]) => ({ k: r.marketKey, line: r.line, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj, pick: q.pick, side: r.side, heldPick: q.heldPick || null,
+    markets: rows.map((r) => [r, r.playedAs || r]).map(([r, q]) => ({ k: r.marketKey, line: r.line, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj, paid: q.paid && Number(q.line) === Number(r.line) ? q.paid : undefined, pick: q.pick, side: r.side, heldPick: q.heldPick || null,
       d: Number.isFinite(Number(r.diff)) ? Number(r.diff) : null, me: Number.isFinite(Number(r.minEdge)) ? Number(r.minEdge) : null, xb: (q.xb || (q.pick === "NO PLAY" && !q.heldPick && q.blockedPick)) ? 1 : 0 })),     windows: Object.fromEntries(Object.entries(m.byWindow).map(([w, x]) => [w, x.probs])), result: null };
   if (fin) rec.fin = fin;
   if (typeof window !== "undefined" && window.TN_SHADOW) rec.bg = 1; /* made by the background run, which always has the newest page */

@@ -277,17 +277,17 @@ await post("/tn/picks", { picks: [pick] }); r = await call("/tn/picks"); ok("sam
 await post("/tn/picks", { picks: [Object.assign({}, pick, { line: 30.5 })] }); r = await call("/tn/picks"); { const x = r.body.rows.find((y) => y.sig === "sig-1"); ok("#614 #1410 another line later never opens a settled pick", x.status === "win" && x.p.line === 22.5 && x.p.side === "OVER" && x.actual === 28, JSON.stringify(x)); }
 r = await call("/tn/health"); ok("health shows the collector", r.body.ok && r.body.store && r.body.lastCollect > 0 && r.body.lastSnapshot > 0);
 r = await post("/tn/cron", {}); ok("manual cron rate-limited", r.status === 429);
-/* cadence: nothing due -> no request; 10 min later the snapshot again (one request) */
+/* cadence: nothing due -> no request; 30 min later the snapshot again (one request) */
 const k0 = Object.assign({}, byKind), sb1 = sbCalls; const c3 = await cronPass(ENV, ctx);
 ok("next run with nothing due: no SportyBet request at all", c3.log.job === null && sbCalls === sb1, JSON.stringify(c3.log));
-const realNow = Date.now; Date.now = () => realNow() + 10 * 60e3;
+const realNow = Date.now; Date.now = () => realNow() + 30 * 60e3;
 const c4 = await cronPass(ENV, ctx); Date.now = realNow; _resetLocalGate(); /* the gate stamped its next slot in the shifted clock */
-ok("10 min later: the snapshot only, one 100-row request", c4.log.job === "snapshot" && c4.log.snapshot.ok && sbCalls === sb1 + 1 && listPages.filter((x) => x !== "null/null").join() === "100/1,100/1" && byKind.eventResultList === k0.eventResultList, JSON.stringify([c4.log.job, sbCalls - sb1, listPages, byKind]));
+ok("30 min later: the snapshot only, one 100-row request", c4.log.job === "snapshot" && c4.log.snapshot.ok && sbCalls === sb1 + 1 && listPages.filter((x) => x !== "null/null").join() === "100/1,100/1" && byKind.eventResultList === k0.eventResultList, JSON.stringify([c4.log.job, sbCalls - sb1, listPages, byKind]));
 { const B = await import("../worker/backend.js"), T = Date.UTC(2026, 11, 17, 17), M = 60e3;
   const one = { pageAt: { 1: T }, nPages: 1, partial: false }, two = { pageAt: { 1: T, 2: T + 10 * M }, nPages: 2, partial: false };
   ok("schedule: no snapshot / partial snapshot -> snapshot", B.pickJob({}, null, T) === "snapshot" && B.pickJob({}, { pageAt: { 1: T }, nPages: 2, partial: true }, T + M) === "snapshot");
-  ok("schedule: 1 page at the 10-min floor -> refreshed every 10 min", B.pickJob({}, one, T + 5 * M, 10 * M) === null && B.pickJob({}, one, T + 10 * M, 10 * M) === "snapshot");
-  ok("schedule: 2 pages -> each page refreshed every 20 min", B.pickJob({}, two, T + 15 * M, 10 * M) === null && B.pickJob({}, two, T + 20 * M, 10 * M) === "snapshot");
+  ok("schedule: 1 page -> refreshed every 30 min", B.pickJob({}, one, T + 25 * M, 10 * M) === null && B.pickJob({}, one, T + 30 * M, 10 * M) === "snapshot");
+  ok("schedule: 2 pages -> each page refreshed every 30 min", B.pickJob({}, two, T + 25 * M, 10 * M) === null && B.pickJob({}, two, T + 30 * M, 10 * M) === "snapshot");
   ok("slot: 5 min, or the gate's spacing rounded up to whole runs", B.slotOf(10e3) === 5 * M && B.slotOf(6 * M) === 10 * M && B.slotOf(15 * M) === 15 * M);
   const watch = {}; const snapX = { events: [{ id: "sr:match:1", t: T - 2 * 3600e3, cat: "Challenger", tn: "X", h: "A, A", a: "B, B" }, { id: "sr:match:2", t: T + 3600e3, cat: "WTA", tn: "Y", h: "C, C", a: "D, D" }] };
   ok("watch: snapshot matches added once", B.watchAdd(watch, snapX, T) === 2 && B.watchAdd(watch, snapX, T) === 0);
