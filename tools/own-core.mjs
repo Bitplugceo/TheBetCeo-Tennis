@@ -12,6 +12,8 @@ export function finalFor(rec, row) {
   return finalOf({ st: "Ended", g: r.sets, ss: r.sets.filter((s) => s[0] > s[1]).length + ":" + r.sets.filter((s) => s[0] < s[1]).length });
 }
 /* 1 when the first side (over, player A) won at this line, 0 when it lost, null when the stake came back */
+/* it ended exactly on the line: no winner, though the match counts */
+export const onLine = (k, line, f) => !!f && firstWon(k, line, f) === null && firstWon(k, Number(line) + 1, f) !== null;
 export function firstWon(k, line, f) { const a = actualOf(k, f); if (a === null || !Number.isFinite(Number(line))) return null; const x = AB.has(k) ? a + Number(line) : a - Number(line); return Math.abs(x) < 1e-9 ? null : x > 0 ? 1 : 0; }
 /* LOCKED NOTE #743: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const free = (q) => { const s = Number(q && q.s1), p = Number(q && q.push) || 0, x = s / (1 - p); return q && q.s1 !== null && q.s1 !== "" && typeof q.s1 !== "boolean" && Number.isFinite(s) && p >= 0 && p < 1 && x >= 0 && x <= 1 ? x : null; }; /* a chance lies between 0 and 1, or it is none */

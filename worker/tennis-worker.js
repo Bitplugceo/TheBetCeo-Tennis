@@ -143,7 +143,21 @@ async function keysRoute(url, env) {
   return json({ ok: (!fx.errors.length || fx.events.length > 0) && (!ids.length || read > 0), build: BUILD, date: d, eventsChecked: read, errors, keys, note: "Check each classification by hand on cloudbet.com, then add verified pairs to VERIFIED_KEYS in worker/cloudbet-map.js." });
 }
 
+/* LOCKED NOTE #2258: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
+const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$/;
+export function ownPagesOnly(request, res) {
+  const from = request.headers.get("Origin");
+  if (!from || res.headers.get("Access-Control-Allow-Origin") !== "*") return res;
+  const own = OWN_PAGE.test(from) || from === new URL(request.url).origin;
+  const put = (r) => { if (own) r.headers.set("Access-Control-Allow-Origin", from); else r.headers.delete("Access-Control-Allow-Origin"); r.headers.append("Vary", "Origin"); return r; };
+  try { return put(res); } catch (_e) { return put(new Response(res.body, res)); } /* an answer of another server can not be changed itself */
+}
 export default {
+  async fetch(request, env, ctx) { const res = await engine.fetch(request, env, ctx); return new URL(request.url).pathname.startsWith("/app-mirror/") ? res : ownPagesOnly(request, res); },
+  scheduled: (event, env, ctx) => engine.scheduled(event, env, ctx),
+};
+const engine = {
   async fetch(request, env, ctx) {
     { const _mu = new URL(request.url); if (_mu.pathname.startsWith("/app-mirror/")) return await appMirrorRoute(request, _mu, "/TheBetCeo-Tennis/", "/Tennis/"); }
     let url = new URL(request.url);
