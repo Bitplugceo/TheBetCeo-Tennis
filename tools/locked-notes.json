@@ -15499,7 +15499,7 @@
   "now": "The test sees it now: every line of the match as it is stored.",
   "file": "tests/sb-lines.test.mjs",
   "has": [
-   "#644 #1065 #1066 every line of the match as it is stored: ten fields, each the right one, no price anywhere"
+   "#644 #1065 #1066 every line of the match as it is stored: ten fields, each the right one, then the price of each open side for the engine"
   ],
   "test": "tests/sb-lines.test.mjs"
  },
@@ -15554,7 +15554,7 @@
   "now": "The test sees it now: every line of the match as it is stored.",
   "file": "tests/sb-lines.test.mjs",
   "has": [
-   "#1065 #1066 every line of the match as it is stored: ten fields, each the right one, no price anywhere"
+   "#1065 #1066 every line of the match as it is stored: ten fields, each the right one, then the price of each open side for the engine"
   ],
   "test": "tests/sb-lines.test.mjs"
  },
@@ -15565,7 +15565,7 @@
   "now": "The test sees it now: every line of the match as it is stored.",
   "file": "tests/sb-lines.test.mjs",
   "has": [
-   "#1066 every line of the match as it is stored: ten fields, each the right one, no price anywhere"
+   "#1066 every line of the match as it is stored: ten fields, each the right one, then the price of each open side for the engine"
   ],
   "test": "tests/sb-lines.test.mjs"
  },
