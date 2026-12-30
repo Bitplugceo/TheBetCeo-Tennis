@@ -31,7 +31,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 6 | `parts/04-data-sources/01-fetch-json.js` 🔒 | 71 | renderLeagueOptions, refreshLeagues, fetchJson, tnSbSnapshot, g_leagueDay, _cache, gismo, sportyTN and 7 more | 4, 5, 7, 8, 9, 10, 47, 48, 54, 60 | open |
-| 7 | `parts/04-data-sources/02-gismo-competition-meta.js` 🔒 | 141 | tnLinesRenewed, tnSbUnpackLine, tnSbEvent, tnSbLines, tnSbLeagueName, tnSbPlayable, tnSbDay, tnSbDayLeagues and 13 more | 6, 8, 10, 11, 31, 47, 48, 49, 60, 63 | open |
+| 7 | `parts/04-data-sources/02-gismo-competition-meta.js` 🔒 | 141 | tnLinesRenewed, tnSbUnpackLine, tnSbEvent, tnSbLines, tnSbLeagueName, tnSbPlayable, tnSbDay, tnSbDayLeagues and 13 more | 6, 8, 10, 11, 31, 47, 48, 54, 60, 63 | open |
 | 8 | `parts/04-data-sources/03-load-player-history.js` 🔒 | 111 | tnGismoEnrich, fromGismo, tnSameMatch, fromSporty, tnCountSets, partialScore, normName, tnNameKey and 16 more | 4, 7, 9, 10, 11, 17, 24, 25, 37, 60 | open |
 | 9 | `parts/04-data-sources/04-fetch-stats.js` 🔒 | 84 | tnRenderFetchNotes, fetchStats, tnServeFetch, tnNextOf, tnPlayedSince, TN_FAST_MAX_AGE | 4, 6, 8, 10, 17, 25, 60, 95, 98, 107 | open |
 
@@ -112,13 +112,13 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 45 | `parts/14-auto-parlay/01-page-ap-modal.html` | 89 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 51 more |  | open |
 | 46 | `parts/14-auto-parlay/02-load.js` | 137 | $, sleep, esc, fin, clampInt, waitFor, withTimeout, dayKeyOf and 19 more | 30, 47, 48, 49, 50, 51, 52, 53, 54, 55 | open |
 | 47 | `parts/14-auto-parlay/03-predict-one-now.js` 🔒 | 172 | bestOfGame, dirOfCand, leagueTier, candKey, pickLabel, marketLabel, sameSelection, fmtPct and 12 more | 6, 7, 10, 46, 48, 49, 50, 51, 54, 55 | open |
-| 48 | `parts/14-auto-parlay/04-tracked-picks-for.js` 🔒 | 137 | finishGame, savedResultFor, trackedPicksFor, savedAtOf, apMoved, fillReady, fillSoon, pendingFor and 6 more | 6, 7, 17, 29, 31, 46, 47, 49, 50, 55 | open |
+| 48 | `parts/14-auto-parlay/04-tracked-picks-for.js` 🔒 | 137 | finishGame, savedResultFor, trackedPicksFor, savedAtOf, apMoved, fillReady, fillSoon, pendingFor and 6 more | 6, 7, 17, 29, 31, 46, 47, 49, 54, 55 | open |
 | 49 | `parts/14-auto-parlay/05-render.js` | 134 | sigOfEvent, sigChanged, recheckSaved, runLoop, pauseRun, counts, render, markSeg and 1 more | 6, 7, 17, 46, 47, 48, 50, 55, 96, 98 | open |
 | 50 | `parts/14-auto-parlay/06-render-all-games.js` | 163 | renderAllGames, _moved, candidates, addCandidate, apHasBook, liveStatusRows, isLocked, row and 4 more | 46, 47, 48, 49, 51, 52, 53, 55, 92, 106 | open |
 | 51 | `parts/14-auto-parlay/07-validate-legs.js` | 116 | slipStats, parlayText, tnBookName, tnValidateLiveSelection, tnNameWarn, bookBaseUrl, legName, usedAlready and 12 more | 6, 7, 8, 16, 46, 47, 52, 53, 54, 55 | open |
 | 52 | `parts/14-auto-parlay/08-book-slip-now.js` | 139 | postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow, bkClean and 11 more | 46, 47, 48, 50, 51, 53, 54, 55, 96, 105 | open |
 | 53 | `parts/14-auto-parlay/09-run-split.js` | 116 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 12 more | 46, 50, 51, 52, 54, 55, 96, 105, 106 | open |
-| 54 | `parts/14-auto-parlay/10-run-random.js` | 144 | runRandom, bindMulti, copyText, fallback, availableMap, leagueGameCount, probeAvailableLeagues, setLeague and 4 more | 6, 7, 46, 47, 48, 51, 52, 53, 55, 63 | open |
+| 54 | `parts/14-auto-parlay/10-run-random.js` | 159 | runRandom, bindMulti, copyText, fallback, availableMap, leagueGameCount, probeAvailableLeagues, setLeague and 5 more | 6, 7, 17, 46, 47, 48, 51, 52, 53, 55 | open |
 | 55 | `parts/14-auto-parlay/11-bind.js` | 144 | clearAll, forgetAll, openPanel, closePanel, bind, setLegs, setDay, seg and 6 more | 31, 46, 47, 48, 49, 50, 51, 52, 53, 54 | open |
 | 56 | `parts/14-auto-parlay/12-lock-rank.js` | 146 | gradeRank, outcome, prob, newStats, slot, addRow, buildStats, score and 8 more | 15, 17, 26, 51, 65, 84, 94, 95, 98, 101 | open |
 
@@ -195,7 +195,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 98 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 4, 9, 10, 26, 47, 56, 58, 69, 94 | open |
 | 99 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 5, 8, 9, 10, 12, 98, 106 | open |
 | 100 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 35, 50, 55, 96, 98 | open |
-| 101 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 15, 17, 31, 43, 46, 47, 48, 56, 65, 159 | open |
+| 101 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 15, 17, 31, 43, 46, 47, 48, 54, 56, 159 | open |
 | 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 10, 12, 15, 17, 18, 23, 26, 29, 62, 96 | open |
 | 103 | `shared/price-rule.js` | 27 | price, shut, keeps, key, list, of, PriceRule | 7, 16, 56, 89 | open |
 | 104 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 37, 62, 106 | open |
@@ -215,7 +215,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 113 | `worker/gate.js` 🔒 | 168 | limitedAnswer, cleanState, gateMode, sbGate, gateStatus, _resetLocalGate, sbJson, GAP_MS and 14 more | 123, 126 | open |
 | 114 | `worker/league-trust.js` | 72 | wilson, tally, leagueStats, evaluateLeagues, leaguePaused, LEAGUE_TRUST_RULES, R, r3 |  | open |
 | 115 | `worker/lines-sport.js` | 20 | PREFIX, MAIN, READS, BLOCKED, SPORTY, CLOUD, SIDED, ENDED | 116, 143, 144, 145, 151, 160, 166 | open |
-| 116 | `worker/lines.js` | 62 | linesPath, linesNext, cloudbet, linesPage, linesTick, HOUR, piece, whole | 115, 126 | open |
+| 116 | `worker/lines.js` | 68 | linesPath, linesNext, cloudbet, linesPage, linesTick, linesRound, HOUR, piece and 1 more | 115, 126 | open |
 | 117 | `worker/lock-instance.js` | 3 | lockDO, TN_LOCK | 112, 126 | open |
 | 118 | `worker/push.js` | 156 | pushBucket, pushB64u, pushUnb64u, pushCat, pushHmac, pushLoad, pushChange, pushKeysOk and 17 more | 126 | open |
 | 119 | `worker/results.js` | 208 | normName, nameKey, genderOf, compactEvent, finalOf, actualOf, scoreOf, gradeOf and 23 more | 111, 124, 131, 150, 152, 166 | open |

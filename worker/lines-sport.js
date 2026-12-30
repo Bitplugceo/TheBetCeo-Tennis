@@ -4,7 +4,7 @@
      202.N winner of a set    203.1 handicap and 204.1 total games of the first set */
 export const PREFIX = "tennis/v2/lines/", CLOUDBET = "tennis", SPORTRADAR = 5;
 const MAIN = ["winner", "total_games", "game_handicap", "set_handicap", "total_games_in_set", "game_handicap_in_set", "winner_of_set"];
-export const READS = { next: [0, 3, 15, 5, MAIN], later: [3, 10, 45, 0, MAIN], night: [10, 20, 120, 0, MAIN], tomorrow: [20, 30, 120, 0, MAIN], days: [30, 78, 360, 0, MAIN] };
+export const READS = { next: [0, 3, 5, 1, MAIN], later: [3, 10, 15, 0, MAIN], night: [10, 20, 60, 0, MAIN], tomorrow: [20, 30, 60, 0, MAIN], days: [30, 78, 360, 0, MAIN] };
 /* doubles are no game of this engine */
 export const BLOCKED = /simulated|\bsrl\b|virtual|esport|cyber|doubles|\//i;
 /* SportyBet's markets that are kept, and Cloudbet's names for them. line: the name of the line in its answer; part: the name of the set number */
