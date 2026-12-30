@@ -16,13 +16,11 @@ export function callerOf(ip) {
   ip = String(ip || "unknown").toLowerCase(); if (ip.indexOf(":") < 0 || ip.indexOf(".") >= 0) return ip;
   const two = ip.split("::"), head = two[0] ? two[0].split(":") : [], tail = two[1] ? two[1].split(":") : [];
   const all = two.length > 1 ? head.concat(new Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), tail) : head;
-  /* LOCKED NOTE #2198: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return "v6:" + all.slice(0, 4).map((g) => (g || "0").replace(/^0+(?=.)/, "")).join(":");
 }
 /* a stored count that is damaged starts clean; no wait is ever longer than an hour */
 export function soundCount(v, now) {
   const o = v && typeof v === "object" && !Array.isArray(v) ? v : {}, num = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : 0), until = num(o.until), at = num(o.at);
-  /* LOCKED NOTE #2104: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { n: num(o.n), until: until > now + 3600e3 ? 0 : until, at: at > now ? 0 : at };
 }
 export function createEngineLock(opt) {
@@ -37,7 +35,6 @@ export function createEngineLock(opt) {
   async function key(env) {
     const k = String(env && env[keyVar] || ""); if (k.length >= 32) return k + "|" + salt + "-lock-v3|" + pinOf(env);
     const st = keyStore ? keyStore(env) : null;
-    /* LOCKED NOTE #540: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (keyStore && !st) return null; /* the place of the secret is not there: refused, never signed with the PIN alone */
     if (!st) return pinOf(env) + "|" + salt + "-lock-v3";
     if (!storedKey) { try { const j = await (await st.fetch("https://gate/lock-key", { method: "POST" })).json(); if (j && /^[0-9a-f]{64}$/.test(String(j.key))) { storedKey = j.key; storedAt = Date.now(); } } catch (_e) { } }
@@ -51,7 +48,6 @@ export function createEngineLock(opt) {
     const k = await key(env); if (!k) return false;
     if (sameHex(m[2], await hmacHex(k, "v3." + m[1]))) return true;
     /* the secret may have been made anew since this copy of it: it is read again, once a minute at most */
-    /* LOCKED NOTE #559: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!storedKey || Date.now() - storedAt < 60e3) return false;
     storedKey = null; const k2 = await key(env); return !!k2 && k2 !== k && sameHex(m[2], await hmacHex(k2, "v3." + m[1]));
   }
@@ -61,20 +57,17 @@ export function createEngineLock(opt) {
     if (url.pathname === "/lock/v1/check") return configured ? J({ ok: true, configured: true, valid: !bad && await valid(env, url.searchParams.get("token"), now) }) : J({ ok: true, configured: false });
     if (url.pathname !== "/lock/v1/unlock" || request.method !== "POST") return J({ ok: false, error: "not_found" }, 404);
     /* the PIN can be typed on the engine's own page only (also on the copy of it that this server hands out): another website the owner visits can neither try PINs nor read an answer. Without an Origin it is one of our own jobs */
-    /* LOCKED NOTE #816: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #1025: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    /* LOCKED NOTE #9: chosen by the owner, see LOCKED-NOTES.md. */
     /* the engines are opened from Cloudflare Pages (thebetceo-<sport>.pages.dev) and from GitHub Pages: both are their own page */
     const OWN_PAGES = /^https:\/\/(?:bitplugceo\.github\.io|(?:[a-z0-9-]+\.)?thebetceo-(?:basketball|ice-hockey|american-football|baseball|tennis|football)\.pages\.dev)$/;
     const from = request.headers.get("Origin"); if (from && !OWN_PAGES.test(from) && from !== url.origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(from)) return J({ ok: false, configured, error: "not_the_engines_page" }, 403);
     if (!configured) return J({ ok: false, configured: false });
     if (bad) return J({ ok: false, configured: true, error: "pin_not_4_to_8_digits" }, 503);
-    /* LOCKED NOTE #891: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let body = null; try { body = JSON.parse(await shortText(request, 200)); } catch (_e) { body = null; }
     const pin = String(body && body.pin || ""), ip = request.headers.get("CF-Connecting-IP") || "unknown", B = bucket(env);
     const failKey = "lock/v1/fails/" + (await sha256Hex(salt + "-lock|" + callerOf(ip))).slice(0, 32);
     const tries = opt && typeof opt.tries === "function" ? opt.tries(env) : null;
     let t = null, fails = { n: 0, until: 0 };
-    /* LOCKED NOTE #131: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     /* the try is counted before the PIN is looked at, and only one of several at the same moment gets its place */
     const count = async (k, free, quiet) => {
       let f = { n: 0, until: 0 };
@@ -93,7 +86,6 @@ export function createEngineLock(opt) {
     if (t) { if (!t.allow) return J({ ok: false, configured: true, locked: true, retryInMs: t.retryInMs }, 429); }
     else { fails = await count(failKey, FREE_TRIES); if (fails.wait) return J({ ok: false, configured: true, locked: true, retryInMs: fails.wait }, 429); }
     /* and all callers together: many addresses do not make many more tries. A day without a wrong one starts it anew */
-    /* LOCKED NOTE #490: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const allKey = "lock/v1/fails/all"; let all = null;
     if (t) { try { all = await (await tries.fetch("https://gate/lock-try", { method: "POST", body: JSON.stringify({ key: allKey, free: FREE_TRIES_ALL }) })).json(); if (all.allow !== true) all = { wait: Number(all.retryInMs) > 0 ? Number(all.retryInMs) : 5000 }; } catch (_e) { all = { wait: 5000 }; } } else all = await count(allKey, FREE_TRIES_ALL, 864e5);
     if (all.wait) return J({ ok: false, configured: true, locked: true, retryInMs: all.wait }, 429);
@@ -108,7 +100,6 @@ export function createEngineLock(opt) {
       return J({ ok: true, configured: true, token: tk.token, exp: tk.exp });
     }
     if (!t) t = fails;
-    /* LOCKED NOTE #787: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     return J({ ok: false, configured: true, wrong: true, triesLeft: Math.max(0, FREE_TRIES + 1 - t.n), retryInMs: Math.max(t.until, all.until) ? Math.max(t.until, all.until) - now : 0 }, 403);
   }
   /* the tests of the other parts run a server without a PIN. Only code inside the same process can set this mark; no setting, address or request can */
@@ -116,12 +107,10 @@ export function createEngineLock(opt) {
   async function gate(request, env, url) {
     let lk = url.searchParams.get("lk");
     if (lk !== null) { url = new URL(url.toString()); url.searchParams.delete("lk"); request = new Request(url.toString(), request); }
-    /* LOCKED NOTE #2272: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    /* LOCKED NOTE #24: chosen by the owner, see LOCKED-NOTES.md. */
     /* Owner's order (29 Dec 2026): without a PIN the engine locks itself. It never stands open because a PIN is gone. */
     if (testMark(env) || request.method === "OPTIONS" || url.pathname.startsWith("/lock/v1/") || url.pathname === "/health") { passed.add(request); return { request, url }; }
-    /* LOCKED NOTE #607: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const head = String(request.headers.get("X-Engine-Proxy-Token") || ""), tok = lk && (!head || await valid(env, lk, Date.now())) ? String(lk) : head; /* an old token in the address does not stand in the way of a good one beside it */
-    /* LOCKED NOTE #441: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (tok && pinOf(env) && await valid(env, tok, Date.now())) { passed.add(request); return { request, url }; }
     return { response: J({ ok: false, error: "pin_required", locked: true }, 401) };
   }

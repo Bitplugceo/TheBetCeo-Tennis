@@ -16,12 +16,10 @@ function surfaceKey(value) { const x = String(value || "").toLowerCase(); return
 
 /* a category's own numbers, drawn toward all categories of that gender while it has few matches */
 function category(own, pool, priorN) {
-  /* LOCKED NOTE #368: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const w = own ? own.n / (own.n + (priorN || CFG.priorN)) : 0; return { w, n: own ? own.n : 0, avgTotal: w * (own ? own.avgTotal : 0) + (1 - w) * pool.avgTotal, p3: w * (own ? own.p3 : 0) + (1 - w) * pool.p3, mtb: w * (own ? Number(own.mtb) || 0 : 0) + (1 - w) * (Number(pool.mtb) || 0) };
 }
 const calMemo = new Map();
 function calibrate(C) {
-  /* LOCKED NOTE #789: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!C || !Number.isFinite(C.avgTotal) || !Number.isFinite(C.p3)) throw new Error("the averages of this kind of tournament are no numbers"); /* never worked out, never remembered */
   const key = (C.cat || "") + "|" + C.avgTotal.toFixed(3) + "|" + C.p3.toFixed(4);
   if (!calMemo.has(key)) { if (calMemo.size > 4000) calMemo.clear(); calMemo.set(key, Eng.calibrateCategory(C.avgTotal, C.p3, "bo3-tb7")); }
@@ -30,7 +28,6 @@ function calibrate(C) {
 
 function format(name, bo, C, matchTiebreak) {
   name = String(name || "");
-  /* LOCKED NOTE #771: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const slam = /\b(australian open|french open|roland garros|us open|wimbledon)\b/i.test(name) && !/qualif/i.test(name);
   if (bo === 5) return { mix: [{ fmt: slam ? "bo5-tb10" : "bo5-tb7", w: 1 }], label: slam ? "Best of 5, 10-point final-set tiebreak (Grand Slam rule)" : "Best of 5, tiebreak in every set", known: slam };
   if (matchTiebreak) return { mix: [{ fmt: "bo3-mtb", w: 1 }], label: "Best of 3, match tiebreak instead of a third set (ITF qualifying rule)", known: true };
@@ -41,14 +38,11 @@ function format(name, bo, C, matchTiebreak) {
 }
 
 /* tau, n0 and h2hK may come from the backtest, inside these bounds */
-/* LOCKED NOTE #658: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function par(X, k) { const b = { tau: [0.05, 1], n0: [0.5, 20], h2hK: [1, 50] }[k], v = X.params ? Number(X.params[k]) : NaN; return b && Number.isFinite(v) && v >= b[0] && v <= b[1] ? v : CFG[k]; }
 
 /* a match with real numbers of games; an empty number is no 0 */
-/* LOCKED NOTE #659: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const played = (m) => !!m && [m.gW, m.gL].every((v) => v !== null && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v)) && Number(v) >= 0);
 function share(X, hist, win, wf) {
-  /* LOCKED NOTE #660: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const g = (hist || []).slice(0, win).filter(played); let w = 0, l = 0;
   g.forEach((m) => { const k = wf ? wf(m) : 1; if (Number.isFinite(k)) { w += k * Number(m.gW); l += k * Number(m.gL); } });
   const n0 = par(X, "n0"), s = (w + n0 * 6) / (w + l + n0 * 12);
@@ -84,7 +78,6 @@ function serveSide(list, S) {
 function serveModel(X, cal) {
   const H = X.hist || {}, S = X.serve; if (!S || !S.rows) return null;
   const a = serveSide(H.A, S), b = serveSide(H.B, S); if (!a || !b || a.n < CFG.serveMinMatches || b.n < CFG.serveMinMatches) return null;
-  /* LOCKED NOTE #772: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let sr; try { sr = Eng.serveReturnPoints(a, b, Eng.pointFromHold(Eng.util.sigm(cal.c)), CFG.serveK); } catch (_e) { return null; } if (!sr || sr.issues && sr.issues.length) return null; /* numbers that can not be real say nothing */
   const lA = logit(Eng.holdProb(sr.pA)), lB = logit(Eng.holdProb(sr.pB));
   if (![lA, lB].every(Number.isFinite)) return null;
@@ -119,7 +112,6 @@ function eloModel(X, cal, sigR, fmt) {
 function gapForWin(cal, p, sigR, fmt) {
   if (!(p > 0.01 && p < 0.99)) return null;
   const find = (end) => { let lo = -end, hi = end; for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (Eng.matchWinFromGap(cal.c, mid, sigR, fmt) < p) lo = mid; else hi = mid; } return (lo + hi) / 2; };
-  /* LOCKED NOTE #682: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const d = find(4); return 4 - Math.abs(d) < 1e-5 ? find(8) : d; /* at the very end the answer lies further out */
 }
 function surfaceElo(X, cal, sigR, fmt) {
@@ -152,7 +144,6 @@ function candidates(X, cal, format, C) {
   if (rt) out["p" + w] = { c: rt.c, d: rt.d, sigR: rt.s, n: [rt.nA, rt.nB], src: `player ratings (${rt.nA} / ${rt.nB} matches since 2022)` };
   const sv = serveModel(X, cal);
   if (sv) out["s" + w] = { c: sv.c, d: sv.d, sigR: out[String(w)].sigR, n: sv.n, pts: { pA: sv.pA, pB: sv.pB }, serve: sv, src: `serve & return points, last ${w} (${sv.n[0]} / ${sv.n[1]} matches with statistics)` };
-  /* LOCKED NOTE #405: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const g = X.serve && X.serve.ground, gt = g ? String(g.g || g.main || "") : "", fs = gt ? surfaceKey(gt) : "";
   if (fs) { const ind = /indoor/i.test(gt); const wf = (v) => { const m = (v && v.m) || {}; return surfaceKey(m.surface || m.ground) === fs && /indoor/i.test(m.ground || m.surface || "") === ind ? 1 : CFG.surfaceOther; };
     out["f" + w] = pack(strength(X, w, cal, wf), `game share weighted to ${gt}, last ${w}`); }
@@ -202,25 +193,20 @@ function meet(A, B, base, k, t, C, women) { const a = aged(A, t, k, C), b = aged
    lower ran away and never came back. It stays between these two. */
 const LEVEL = Object.freeze([0, 3]), level = (c) => Math.max(LEVEL[0], Math.min(LEVEL[1], c));
 /* the same as the numbers every market is worked out from: c level, d gap, s how unsure d is */
-/* LOCKED NOTE #780: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function rate(r) { if (![r.v, r.day, r.x, r.c].every(Number.isFinite) || r.v + r.day < 0) return null; /* how sure it is, is not known: no rating is better than a perfectly sure one */ const c = level(r.c), d = Eng.gapForShareLogit(c, r.x); return { c, d, s: Math.sqrt(r.v + r.day) / Math.max(0.2, Eng.shareSlope(c, d)), nA: r.nA, nB: r.nB, x: r.x, v: r.v }; }
 const r4 = (x) => Math.round(x * 1e4) / 1e4, r5 = (x) => Math.round(x * 1e5) / 1e5;
 /* a player as a short list, and back */
 const packPlayer = (x) => [r4(x.m), r5(x.v), Math.round(x.at), x.n, r4(x.c), r5(x.cv), ...x.s.map(r4), ...x.sv.map(r5), ...x.sat.map(Math.round)];
-/* LOCKED NOTE #657: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function openPlayer(l) { return Array.isArray(l) && l.length === 18 && l.every((v) => typeof v === "number" && Number.isFinite(v)) && [l[1], l[5]].concat(l.slice(10, 14)).every((v) => v >= 0) /* how unsure a number is, is never below 0 */ ? { m: l[0], v: l[1], at: l[2], n: l[3], c: l[4], cv: l[5], s: l.slice(6, 10), sv: l.slice(10, 14), sat: l.slice(14, 18) } : null; }
 const baseKeys = (gender, cat, k, indoor) => [gender + "|" + cat + "|" + k + (indoor ? 8 : 0), gender + "|" + cat + "|" + k + 0, gender + "|" + k];
 /* X.form: { at (ms), id, base: { key: level }, A, B: the lists of both players } as the server sends it, X.C: the category numbers of the match (cat, gender) */
 function rated(X, C) {
-  /* LOCKED NOTE #355: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #661: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const F = X.form; if (!F || !F.base || !C || (C.gender !== "men" && C.gender !== "women")) return null; /* the levels are kept for men and women apart: without that there is no rating */ const now = X.now || Date.now(); if (F.id !== RATING_ID || !(now - Number(F.at) < RATED.maxAgeDays * 864e5 && Number(F.at) - now < 36e5 /* not from tomorrow */)) return null;
   const A = openPlayer(F.A), B = openPlayer(F.B); if (!A || !B || A.n < RATED.minN || B.n < RATED.minN) return null;
   const g = X.serve && X.serve.ground, text = g ? g.g || g.main || "" : "", k = groundKind(surfaceKey(text)), sex = C.gender === "women" ? 2 : 1, base = baseKeys(sex, C.cat, k, /indoor/i.test(text)).map((q) => F.base[q]).find((v) => Number.isFinite(v)); if (base === undefined) return null;
   return rate(meet(A, B, base, k, (X.fixture && Number(X.fixture.start) > 0 ? Number(X.fixture.start) : now) / 1000, null, sex === 2));
 }
 
-/* LOCKED NOTE #662: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* the version of the formula: any change of a setting gives another id. A change of a rule in the code gives none by itself: then MARK goes up by one */
 /* 1: the last ten matches; 2: 23 Dec 2026, the player ratings */
 const MARK = "3", ID = (function () { let h = 2166136261, i; const s = JSON.stringify([MARK, CFG, RATING, RATED, LEVEL]); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return MARK + "." + (h >>> 0).toString(36); })();

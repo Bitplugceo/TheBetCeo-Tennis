@@ -7,7 +7,6 @@ const SHARD_RE = (kind) => new RegExp("^" + kind + "/(\\d{4}-\\d{2}-\\d{2})\\.js
 
 export function dayKeys(kind, from, to) {
   const out = []; let t = Date.parse(dayOf(from) + "T00:00:00Z"); const end = Date.parse(dayOf(to) + "T00:00:00Z");
-  /* LOCKED NOTE #908: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (; t <= end; t += DAY) /* every day of it: a part would look like the whole */ out.push(kind + "/" + dayOf(t) + ".json");
   return out;
 }
@@ -18,7 +17,6 @@ export async function readRange(env, kind, from, to, keyOf, atOf, newer) {
   if (keys.length > 8) { const have = new Set(await list(env, kind + "/")); keys = keys.filter((k) => have.has(k)); }
   const out = new Map();
   for (const k of keys) {
-    /* LOCKED NOTE #189: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const got = await getJson(env, k, null); if (got.unreadable) throw new Error("store_corrupt:" + k); const value = got.value; if (!value) continue; if (typeof value !== "object" || !value.rows || typeof value.rows !== "object" || Array.isArray(value.rows)) throw new Error("store_corrupt:" + k);
     Object.values(value.rows).forEach((r) => { if (!r || typeof r !== "object") return; const id = keyOf(r); const ex = out.get(id); if (!ex || (newer ? newer(r, ex) : (atOf(r) || 0) >= (atOf(ex) || 0))) out.set(id, r); });
   }
@@ -26,7 +24,6 @@ export async function readRange(env, kind, from, to, keyOf, atOf, newer) {
 }
 
 /* a day file whose rows are no list by key is broken: it is left as it is, and the pass says so */
-/* LOCKED NOTE #801: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const sound = (k, v) => { if (v.rows != null && (typeof v.rows !== "object" || Array.isArray(v.rows))) throw new Error("store_corrupt:" + k); };
 export async function writeRows(env, kind, rows, keyOf, timeOf, fn) {
   const byDay = new Map();
@@ -34,7 +31,6 @@ export async function writeRows(env, kind, rows, keyOf, timeOf, fn) {
   for (const [k, list2] of byDay) {
     await update(env, k, { rows: {} }, (v) => {
       sound(k, v); v.rows = v.rows || {}; let changed = false;
-      /* LOCKED NOTE #881: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       list2.forEach((r) => { const id = keyOf(r); if (id === "__proto__") return; /* it could not be stored */ const next = fn(Object.prototype.hasOwnProperty.call(v.rows, id) ? v.rows[id] : undefined, r); if (next !== undefined) { v.rows[id] = next; changed = true; } });
       if (!changed) return false;
     });
@@ -43,7 +39,6 @@ export async function writeRows(env, kind, rows, keyOf, timeOf, fn) {
 
 export async function migrateLegacy(env, kind, legacyKey, keyOf, timeOf) {
   const { value, unreadable } = await getJson(env, legacyKey, null);
-  /* LOCKED NOTE #1008: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (unreadable) throw new Error(legacyKey + " can not be read"); /* it stays where it is, and it is said */
   if (!value) return 0;
   const rows = Object.values(value.rows || {});

@@ -30,7 +30,6 @@ export function periodOf(mk, subParams, selParams, subRaw) {
   for (const x of [selParams, subParams]) { const nr = String((x && (x.setnr || x.set)) || ""); if (nr) said.push(nr === "1" ? "s1" : "other"); }
   if (/(^|[^a-z0-9])(1st_set|first_set|set_1|set1)([^a-z0-9]|$)/.test(k)) said.push("s1");
   const whole = (x) => x === "default" || x === "ft" || x === "match";
-  /* LOCKED NOTE #2181: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let sub = all.length > 1 ? (all.some(whole) ? "ft" : all.includes("set1") && all.every((x) => x === "set1" || x === "wo") ? "s1" : "other") : all.length ? one(all[0]) : (subParams && subParams.period ? one(String(subParams.period).toLowerCase()) : "");
   if (sub === "ft" && !own && said.includes("s1") && all.every((x) => whole(x) || x === "wo")) sub = ""; /* "default" beside a set number is only Cloudbet's usual word */
   if (sub) said.push(sub);
@@ -69,8 +68,6 @@ export function sideOf(tnKey, outcome) {
 }
 
 export function mapEvent(ev) {
-  /* LOCKED NOTE #2100: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #2114: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const out = [], unclassified = Object.create(null), dropped = Object.create(null), drop = (mk, why, s) => { const d = dropped[mk] || (dropped[mk] = Object.create(null)); if (!d[why]) d[why] = { n: 0, sample: { outcome: s && s.outcome, params: s && s.params } }; d[why].n++; };
   const markets = ev && ev.markets && typeof ev.markets === "object" ? ev.markets : {};
   Object.keys(markets).sort().forEach((mk) => {
@@ -84,20 +81,15 @@ export function mapEvent(ev) {
         const tnKey = classify(mk, sub, s);
         if (!tnKey) { unclassified[mk] = unclassified[mk] || { subs: new Set(), sample: null }; unclassified[mk].subs.add(sub); unclassified[mk].sample = unclassified[mk].sample || { outcome: s.outcome, params: s.params }; return; }
         const enabled = !s.status || s.status === "SELECTION_ENABLED";
-        /* LOCKED NOTE #2099: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-        /* LOCKED NOTE #2115: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         const pp = parseKv(s.params), sp = parseKv(sub), what = ["gh", "sh", "fh"].includes(tnKey) ? "handicap" : "total", first = num(pp[what]); /* the first real number, also when an empty one stands before it */
         const line = tnKey === "mw" || tnKey === "fw" ? null : first !== null ? first : num(sp[what]);
-        /* LOCKED NOTE #2182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         if (tnKey !== "mw" && tnKey !== "fw" && !lineSane(tnKey, line)) { drop(mk, line === null ? "no line" : "not a possible line", s); return; }
         const side = sideOf(tnKey, s.outcome); if (!side) { drop(mk, "outcome not known", s); return; }
         const price = num(s.price);
         const gk = tnKey + "|" + (line === null ? "" : line);
-        /* LOCKED NOTE #2169: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         if (!groups.has(gk)) { groups.set(gk, { tnKey, cbKey: mk, sub, line, s1: null, s2: null, suspended: false }); }
         const g = groups.get(gk);
         const odds = enabled && price > 1 && price < 1000 ? price : null, had = g[side];
-        /* LOCKED NOTE #2185: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         if (!had || !had.on && enabled) g[side] = { odds, outcome: s.outcome, on: enabled }; /* the first one counts, an open one before a closed one */
       });
       groups.forEach((g) => {
@@ -112,7 +104,6 @@ export function mapEvent(ev) {
   out.forEach((g) => { const b = best[g.tnKey]; if (!b || (g.verified && !b.verified) || (g.verified === b.verified && even(g) < even(b) - 1e-9)) best[g.tnKey] = g; });
   Object.values(best).forEach((g) => { g.main = true; });
   const unc = Object.create(null); Object.keys(unclassified).forEach((k) => (unc[k] = { subs: [...unclassified[k].subs].slice(0, 6), sample: unclassified[k].sample }));
-  /* LOCKED NOTE #2184: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { lines: out, unclassified: unc, dropped };
 }
 
@@ -143,30 +134,23 @@ export function nameScore(a, b) {
   const dj = (n) => /[\u0111\u0110]/.test(String(n || "")); return dj(a) || dj(b) ? Math.max(scoreOf(a, b, "dj"), scoreOf(a, b, "d")) : scoreOf(a, b, "d");
 }
 function scoreOf(a, b, DJ) {
-  /* LOCKED NOTE #2159: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #2168: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const toks = (n) => String(n || "").toLowerCase().replace(/\u0111/g, DJ).replace(/[\u00f8\u00e6\u0153\u00df\u0142\u00f0\u00fe\u0131]/g, (x) => LETTERS[x]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s,-]/g, " ").split(/[\s,-]+/).filter(Boolean);
   const A = toks(a), B = toks(b); if (!A.some((t) => t.length >= 2) || !B.some((t) => t.length >= 2)) return 0;
   /* whole names first. A first letter is half a name: "J Sinner" is a match, "Jannik Sinner" a better one */
   const used = new Set(); let inter = 0; const leftA = [], rest = [];
   A.forEach((t) => { const i = B.findIndex((u, j) => !used.has(j) && u === t); if (i >= 0) { used.add(i); inter++; } else rest.push(t); });
-  /* LOCKED NOTE #2165: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #2174: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   rest.forEach((t) => { const i = B.findIndex((u, j) => !used.has(j) && (t.length === 1 && u.startsWith(t) || u.length === 1 && t.startsWith(u))); if (i >= 0) { used.add(i); inter += 0.5; } else leftA.push(t); });
   if (!inter) return 0;
   if ((A.length === 1) !== (B.length === 1)) return Math.min(0.49, inter / Math.max(A.length, B.length)); /* a last name alone is not enough: there are brothers and sisters */
   const leftB = B.filter((_u, j) => !used.has(j));
   const score = inter / Math.max(A.length, B.length);
   /* a shared surname with a different first name (or initial) on each side is another player, not a match */
-  /* LOCKED NOTE #186: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return leftA.length && leftB.length ? Math.min(score, 0.49) : score;
 }
 export function matchFixture(events, home, away, startMs) {
   const c = [];
   (events || []).forEach((e) => {
     const h = e.home && e.home.name, a = e.away && e.away.name; if (!h || !a || /\//.test(h + a)) return;
-    /* LOCKED NOTE #2101: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #2145: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const st = Date.parse(e.startTime || e.cutoffTime || ""); if (!Number.isFinite(st)) return; /* without a start time nobody can say which match it is */
     const dt = Number.isFinite(startMs) ? Math.abs(st - startMs) : 0; if (dt > 6 * 3600e3) return;
     const straight = Math.min(nameScore(h, home), nameScore(a, away)), crossed = Math.min(nameScore(h, away), nameScore(a, home));

@@ -27,7 +27,6 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 function json(body, status, extra) { return new Response(JSON.stringify(body), { status: status || 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, CORS, extra || {}) }); }
 const utcDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/* LOCKED NOTE #883: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const cbShapeOk = (path, body) => !!body && typeof body === "object" && !Array.isArray(body) && (path.startsWith("/fixtures") ? Array.isArray(body.competitions) : (body.id != null || !!body.markets) && (body.id == null || String(body.id) === decodeURIComponent(path.slice(8).split("?")[0])) /* another match than the one asked for is no answer */);
 async function staleOf(hit, path) { if (!hit) return null; const at = Number(hit.headers.get("X-At")) || 0; if (!(Date.now() - at >= 0 && Date.now() - at < 30 * 60e3)) return null; try { const body = await hit.json(); return cbShapeOk(path, body) ? { body, cached: true, stale: true, ageMs: Date.now() - at } : null; } catch (_e) { return null; } }
 /* the cache helps, but nobody waits for it longer than three seconds, and a fault of it is no fault of the request */
@@ -35,10 +34,8 @@ const quick = (p, ms = 3000) => { let t; return Promise.race([Promise.resolve(p)
 async function cbGet(env, path, freshMs) {
   const key = String(env && env.CLOUDBET_API_KEY || "").trim();
   const cache = caches.default, ck = new Request("https://tn-cache.local" + path);
-  /* LOCKED NOTE #471: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const hit = await quick(Promise.resolve().then(() => cache.match(ck))); /* without the cache the source is asked */
   if (hit) { const at = Number(hit.headers.get("X-At")) || 0; if (Date.now() - at >= 0 && Date.now() - at < freshMs) { let body = null; try { body = await hit.json(); } catch (_e) {} if (cbShapeOk(path, body)) return { body, cached: true, ageMs: Date.now() - at }; } }
-/* LOCKED NOTE #2265: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!key) return (await staleOf(hit, path)) || { error: "missing_cloudbet_key" };
   let res, text;
   try {
@@ -50,9 +47,7 @@ async function cbGet(env, path, freshMs) {
   }
   if (!res.ok) return (await staleOf(hit, path)) || { error: "cloudbet_http_" + res.status, detail: String(text || "").slice(0, 200) };
   let body; try { body = JSON.parse(text); } catch (_e) { return (await staleOf(hit, path)) || { error: "cloudbet_not_json" }; }
-  /* LOCKED NOTE #207: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!cbShapeOk(path, body)) return (await staleOf(hit, path)) || { error: "cloudbet_unexpected_shape" };
-  /* LOCKED NOTE #451: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   try { await quick(cache.put(ck, new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "X-At": String(Date.now()), "Cache-Control": "max-age=1800" } }))); } catch (_e) { /* the answer is good, also when it can not be kept */ }
   return { body, cached: false, ageMs: 0 };
 }
@@ -62,8 +57,6 @@ async function fixturesFor(env, dates) {
   const events = [], errors = [], seen = new Set(); /* a match that stands twice in the lists counts once */
   results.forEach((r, i) => {
     if (!r.body || !Array.isArray(r.body.competitions)) { errors.push({ date: dates[i], error: r.error || "unexpected_shape", detail: r.detail || null }); return; }
-    /* LOCKED NOTE #603: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #884: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     r.body.competitions.forEach((c) => (c && Array.isArray(c.events) ? c.events : []).forEach((e) => { if (e && e.id != null && !seen.has(String(e.id)) && seen.add(String(e.id))) events.push(Object.assign({}, e, { _comp: { key: c.key, name: c.name, category: c.category || null } })); }));
   });
   return { events, errors };
@@ -83,13 +76,10 @@ function linesPayload(ev, swapped, quote) {
 }
 
 /* a day that exists */
-/* LOCKED NOTE #545: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const realDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(Date.parse(d)).toISOString().slice(0, 10) === d;
 async function matchRoute(url, env) {
   const home = String(url.searchParams.get("home") || "").trim(), away = String(url.searchParams.get("away") || "").trim();
-  /* LOCKED NOTE #1009: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const start0 = Number(url.searchParams.get("start") || NaN), start = start0 > 0 || !Number.isFinite(start0) ? start0 : NaN; /* 0 or less is no start time, not the year 1970 */
-  /* LOCKED NOTE #546: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!home || !away) return json({ ok: false, error: "home_and_away_required" }, 400);
   if (Number.isFinite(start) && !(Math.abs(start) < 8e15)) return json({ ok: false, error: "bad_start" }, 400);
   const base = Number.isFinite(start) ? start : Date.now();
@@ -102,9 +92,7 @@ async function matchRoute(url, env) {
   if (ev.error) return json({ ok: false, found: true, cloudbetId: String(m.ev.id), error: ev.error, detail: ev.detail || null }, 502);
   /* who is home is said by the page of the match itself: the list and the page can have the two the other way round, and then every handicap had the wrong sign */
   let swapped = m.swapped;
-  /* LOCKED NOTE #486: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (ev.body.home && ev.body.home.name && ev.body.away && ev.body.away.name) { const own = matchFixture([ev.body], home, away, NaN); if (!own) return json({ ok: false, found: true, cloudbetId: String(m.ev.id), error: "names_do_not_match_event" }, 502); swapped = own.swapped; }
-  /* LOCKED NOTE #803: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return json(Object.assign({ ok: true, found: true, build: BUILD, matchScore: m.score, errors: fx.errors /* a day that could not be read is told, also when the match was found */ }, linesPayload(Object.assign({ _comp: m.ev._comp }, ev.body), swapped, ev)));
 }
 
@@ -132,21 +120,16 @@ async function keysRoute(url, env) {
   const ids = fx.events.filter((e) => !/\//.test(String(e.home && e.home.name) + String(e.away && e.away.name))).slice(0, limit).map((e) => e.id);
   const keys = {}, errors = fx.errors.slice(); let read = 0;
   for (const id of ids) {
-    /* LOCKED NOTE #604: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #693: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const ev = await cbGet(env, "/events/" + encodeURIComponent(id), FRESH.event); if (!ev.body) { errors.push({ event: String(id), error: ev.error || "no_answer" }); continue; } read++; /* a match that gave no answer is told */
     const m = mapEvent(ev.body);
     m.lines.forEach((l) => { const k = l.cbKey; keys[k] = keys[k] || { classifiedAs: {}, events: 0, exampleSub: l.sub, verified: l.verified }; keys[k].classifiedAs[l.tnKey] = (keys[k].classifiedAs[l.tnKey] || 0) + 1; });
-    /* LOCKED NOTE #544: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     Object.keys(m.unclassified).forEach((k) => { if (!keys[k]) keys[k] = { classifiedAs: {}, events: 0 }; if (!keys[k].unclassified) keys[k].unclassified = m.unclassified[k]; });
     Object.keys(ev.body.markets || {}).forEach((k) => { if (keys[k]) keys[k].events++; });
   }
   return json({ ok: (!fx.errors.length || fx.events.length > 0) && (!ids.length || read > 0), build: BUILD, date: d, eventsChecked: read, errors, keys, note: "Check each classification by hand on cloudbet.com, then add verified pairs to VERIFIED_KEYS in worker/cloudbet-map.js." });
 }
 
-/* LOCKED NOTE #2258: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
-/* LOCKED NOTE #2260: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$|^http:\/\/127\.0\.0\.1(:\d+)?$/; /* 127.0.0.1: the hourly robots open the page on their own machine */
 export function ownPagesOnly(request, res) {
   const from = request.headers.get("Origin");
@@ -193,7 +176,6 @@ const engine = {
 /* Design: The page is also served by this worker, so the Home Screen app updates without a VPN. */
 const APP_MIRROR_ORIGIN = "https://bitplugceo.github.io";
 const APP_MIRROR_TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json", webmanifest: "application/manifest+json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", css: "text/css; charset=utf-8" };
-/* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* Design: GitHub sends no visitor on from the page address of a renamed repository. An app that was put on the home screen under the old name gets its new versions here, from the new
    address; before is the old one, asked only while the new one does not have the file. */
 async function appMirrorRoute(request, url, repoPath, before) {
@@ -207,9 +189,7 @@ async function appMirrorRoute(request, url, repoPath, before) {
   const ext = (/\.([a-z0-9]+)$/i.exec(file) || [])[1] || "";
   if (!Object.prototype.hasOwnProperty.call(APP_MIRROR_TYPES, ext.toLowerCase())) return new Response("not served", { status: 404, headers: H });
   let r;
-  /* LOCKED NOTE #256: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const get = (from) => fetch(APP_MIRROR_ORIGIN + from + file, { signal: AbortSignal.timeout(15000), cf: { cacheTtl: 20, cacheEverything: true } });
-  /* LOCKED NOTE #913: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   try { r = await get(repoPath).catch((x) => { if (before) return null; throw x; }); if (before && (!r || !r.ok)) { const old = await get(before).catch(() => null); if (old && old.ok || !r) r = old; } if (!r) throw new Error("no answer"); /* any trouble at the new address asks the old one */ }
   catch (_e) { return new Response("github unreachable", { status: 502, headers: H }); }
   if (!r.ok) return new Response("github " + r.status, { status: r.status === 404 ? 404 : 502, headers: H });

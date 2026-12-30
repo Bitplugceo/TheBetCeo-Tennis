@@ -8,8 +8,6 @@ const compId = (x) => { const s = String(x == null ? "" : x); return /^\d{1,12}$
 export function poolRowOf(r) {
   if (!r || !r.id || !Number.isFinite(Number(r.t)) || !Array.isArray(r.sets) || !r.h || !r.a) return null;
   if (isDoubles(r.h, r.a)) return null;
-  /* LOCKED NOTE #923: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #931: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!r.sets.every((s) => Array.isArray(s) && s.length === 2)) return null; if (!nameKey(r.h) || !nameKey(r.a) || nameKey(r.h) === nameKey(r.a) || compId(r.hid) && compId(r.hid) === compId(r.aid)) return null; /* nobody plays against himself */
   const sets = r.sets.map((s) => [Number(s[0]), Number(s[1])]);
   let sa = 0, sb = 0; sets.forEach((s) => { if (s[0] > s[1]) sa++; else sb++; });
@@ -21,16 +19,12 @@ export function poolRowOf(r) {
 export function mergePool(oldRows, addRows, now) {
   const cut = (now || Date.now()) - POOL_KEEP_DAYS * DAY, soon = (now || Date.now()) + 10 * 60e3 /* a finished match lies in the past */, by = new Map();
   (oldRows || []).forEach((r) => { if (r && r.id && r.t >= cut && r.t <= soon) by.set(r.id, r); });
-  /* LOCKED NOTE #156: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #930: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   (addRows || []).forEach((r) => { if (r && r.id && r.t >= cut && r.t <= soon) { const o = by.get(r.id); if (o) { const m = Object.assign({}, o, r); Object.keys(o).forEach((k) => { if (m[k] == null || m[k] === "" || (Array.isArray(m[k]) && !m[k].length)) m[k] = o[k]; }); by.set(r.id, m); } else by.set(r.id, r); } });
   return [...by.values()].sort((a, b) => a.t - b.t);
 }
 
 export function fitPool(rows, now) {
   const t0 = now || Date.now();
-  /* LOCKED NOTE #825: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #924: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const singles = rows.filter((r) => !(r.t > t0 + 10 * 60e3) && !isDoubles(r.h, r.a) && !isSimulated(r.cat) && leagueAllowed(r.cat, r.tn, r.h, r.a) && finalOf(r)).sort((a, b) => a.t - b.t); /* in the order they were played, whatever the order they came in */
   const ratings = {}; Object.entries(fitRatings(singles)).forEach(([nm, v]) => { const k = nameKey(nm); if (!ratings[k] || v[1] > ratings[k][1]) ratings[k] = v; });
   const ids = {}; singles.forEach((r) => { if (r.hid) ids[r.hid] = nameKey(r.h); if (r.aid) ids[r.aid] = nameKey(r.a); });
@@ -59,11 +53,9 @@ export function fitPool(rows, now) {
 }
 
 export const SURF = ["hard", "clay", "grass"];
-/* LOCKED NOTE #921: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function surfaceOf(ground) { const x = String(ground || "").toLowerCase(); return /clay|terre battue/.test(x) ? "clay" : /grass|lawn/.test(x) ? "grass" : /hard|carpet|acrylic|plexi|decoturf|laykold/.test(x) ? "hard" : null; } /* the names the page knows (tnSurfaceKey) */
 
 export const FAT_MIN_ELO_N = 10, FAT_COVER_N = 5, FAT_COVER_DAYS = 120, FAT_MIN_USE_N = 300;
-/* LOCKED NOTE #922: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function gamesOf(sets) { const n = (sets || []).length; return (sets || []).reduce((s, x, i) => s + (n === 3 && i === 2 && (Math.max(x[0], x[1]) >= 10 || Math.max(x[0], x[1]) === 1) ? 0 : x[0] + x[1]), 0); }
 export function loadOf(list, t) { let g7 = 0, m3 = 0; (list || []).forEach((x) => { if (x.t < t && t - x.t <= 7 * DAY) g7 += x.games; if (x.t < t && t - x.t <= 3 * DAY) m3++; }); return { g7, m3 }; }
 const logit = (p) => Math.log(p / (1 - p)), sigm = (z) => 1 / (1 + Math.exp(-z));

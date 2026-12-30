@@ -3,10 +3,8 @@
    keeps its lists. No lines of past matches are stored for tennis. It only reads; the log shows totals.  CF_TOKEN=... R2_BUCKET=... node tools/settings-job.mjs */
 import fs from "fs"; import { fileURLToPath } from "url"; import { openSeasons } from "./season-store.mjs"; import { walk, st, actual, knownAt, LATER_FROM } from "./backtest-core.mjs"; import { RATING, prepare, through } from "./ratings-core.mjs"; import { table, mean } from "./tn-fast.mjs"; import { thread, main, isMainThread, workerData } from "./settings-run.mjs";
 export const PARTS = ["games of the match", "1st set", "sets"], AT = ["tg", "gh", "ft", "fh", "sh"];
-/* LOCKED NOTE #588: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const three = (D) => { const [tg, gh, ft, fh, sh] = AT.map((k) => mean(D, k)); return [[tg, gh], [ft, fh], [NaN, sh]]; }; export const kindOf = (m) => (m.gender === 2 ? "women" : m.gender === 1 ? "men" : "unknown") + ", " + m.cat + ", best of " + m.bo;
 /* wanted: the kinds of tour to bring in */
-/* LOCKED NOTE #235: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function bring(rows, tours, wanted) {
   const all = prepare(rows, tours), now = new Map(), old = new Map(), by = new Map(wanted.map((k) => [k, { key: k, name: k, games: [] }])); through(all, RATING, (m, S) => { if (!m.app || !by.has(kindOf(m))) return; const r = S.rate(m); if (r.nA >= 7 && r.nB >= 7) now.set(m.id, three(table(r.c, r.d, r.s, S.mix(m)))); });
   for (const { m, X } of walk(rows, tours, { from: Date.UTC(2023, 3, 1) / 1000 })) { if (!now.has(m.id) || Math.min(X.histFull.A.length, X.histFull.B.length) < 7) continue; const y = st(X); old.set(m.id, three(table(y.c, y.d, y.s, X.format.mix))); }
@@ -14,5 +12,5 @@ export function bring(rows, tours, wanted) {
 }
 let had = null; const load = async (store, id) => { if (had) return null; const S = await openSeasons(store); had = bring(S.all(), S.tours, workerData.settings.list); return had; };
 const plan = async (store) => { const S = await openSeasons(store), n = new Map(); for (const m of prepare(S.all(), S.tours)) if (m.app && !m.retired) n.set(kindOf(m), (n.get(kindOf(m)) || 0) + 1); const list = [...n].filter((x) => x[1] >= 200 && !/^unknown/.test(x[0])).sort((x, y) => y[1] - x[1]).map((x) => x[0]); return { list, parts: PARTS, valid: Date.UTC(2024, 6, 1) / 1000, later: LATER_FROM, groups: { men: list.filter((k) => /^men/.test(k)), women: list.filter((k) => /^women/.test(k)) }, scale: 0.25, show: 40, detail: list.slice(0, 2) }; };
-if (!isMainThread && workerData && workerData.settings) await thread(load); else /* LOCKED NOTE #2248: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+if (!isMainThread && workerData && workerData.settings) await thread(load); else
 if (isMainThread && process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(fileURLToPath(import.meta.url), plan).catch((e) => { console.log("::error::Settings: " + ((e && e.stack) || e)); process.exit(1); });

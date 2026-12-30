@@ -10,12 +10,9 @@ export async function readUsage(env, fetchImpl) {
     body: JSON.stringify({ query: q, variables: { a: A, s: d0, u: now.toISOString().slice(0, 19) + "Z" } }) }); } catch (_e) { return { ok: false, error: "analytics_unreadable", status: 0 }; } /* no answer in ten seconds */
   let j = null; try { j = await r.json(); } catch (_e) {}
   const acc = j && j.data && j.data.viewer && j.data.viewer.accounts && j.data.viewer.accounts[0];
-  /* LOCKED NOTE #802: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!acc || r.ok === false) return { ok: false, error: "analytics_unreadable", status: r.status };
   /* an answer with errors, without a list or with a count below nothing is no count */
-  /* LOCKED NOTE #543: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const list = acc.workersInvocationsAdaptive; if (j.errors && j.errors.length || !Array.isArray(list) || list.some((x) => !(x && x.sum && Number(x.sum.requests) >= 0))) return { ok: false, error: "analytics_unreadable", status: r.status };
-  /* LOCKED NOTE #2235: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (j.errors && !Array.isArray(j.errors) || list.some((x) => { const v = x.sum.requests; return v === null || typeof v === "boolean" || String(v).trim() === ""; })) return { ok: false, error: "analytics_unreadable", status: r.status };
   const used = list.reduce((s, x) => s + (Number(x && x.sum && x.sum.requests) || 0), 0);
   return { ok: true, used, cap: FREE_DAILY, day: d0.slice(0, 10), at: Date.now() };
@@ -23,8 +20,6 @@ export async function readUsage(env, fetchImpl) {
 export async function usageRoute(env, json, fetchImpl) {
   const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
   const key = new Request("https://usage.cache/v1");
-  /* LOCKED NOTE #542: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #714: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (cache) { try { const hit = await cache.match(key); if (hit) { const h = await hit.json(); if (h && h.ok === true && Number(h.used) >= 0 && h.day === new Date().toISOString().slice(0, 10)) return json(Object.assign(h, { cached: true })); } } /* the count of yesterday is not the count of today */ catch (_e) {} }
   let out; try { out = await readUsage(env, fetchImpl); } catch (e) { out = { ok: false, error: String(e && e.message || e).slice(0, 120) }; }
   if (cache && out.ok) { try { await cache.put(key, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + USAGE_CACHE_S } })); } catch (_e) {} }

@@ -1,7 +1,6 @@
 import "./no-pin-open.mjs";
-/* LOCKED NOTE #1510 (LOCKED #1510): issue 616, LOCKED NOTE #1527 (LOCKED #1527): issue 660, LOCKED NOTE #1528 (LOCKED #1528): issue 661, LOCKED NOTE #1529 (LOCKED #1529): issue 662, LOCKED NOTE #1547 (LOCKED #1547): issue 766, LOCKED NOTE #1548 (LOCKED #1548): issue 767, LOCKED NOTE #1549 (LOCKED #1549): issue 768, LOCKED NOTE #1567 (LOCKED #1567): issue 835, LOCKED NOTE #1568 (LOCKED #1568): issue 836, LOCKED NOTE #1569 (LOCKED #1569): issue 837, LOCKED NOTE #1570 (LOCKED #1570): issue 838, LOCKED NOTE #1571 (LOCKED #1571): issue 839, LOCKED NOTE #1572 (LOCKED #1572): issue 840, LOCKED NOTE #1573 (LOCKED #1573): issue 879, LOCKED NOTE #1574 (LOCKED #1574): issue 880, LOCKED NOTE #1580 (LOCKED #1580): issue 900, LOCKED NOTE #1600 (LOCKED #1600): issue 1100, LOCKED NOTE #1601 (LOCKED #1601): issue 1101, LOCKED NOTE #1626 (LOCKED #1626): issue 1254, LOCKED NOTE #1627 (LOCKED #1627): issue 1255, LOCKED NOTE #1628 (LOCKED #1628): issue 1256, LOCKED NOTE #1653 (LOCKED #1653): issue 1327, LOCKED NOTE #1654 (LOCKED #1654): issue 1328, LOCKED NOTE #1655 (LOCKED #1655): issue 1329, LOCKED NOTE #1665 (LOCKED #1665): issue 1404, LOCKED NOTE #1666 (LOCKED #1666): issue 1405, LOCKED NOTE #1671 (LOCKED #1671): issue 1417, LOCKED NOTE #1687 (LOCKED #1687): issue 1718, LOCKED NOTE #1777 (LOCKED #1777): issue 1996, LOCKED NOTE #1804 (LOCKED #1804): issue 2165, LOCKED NOTE #1861 (LOCKED #1861): issue 2380. Fixed for good, see LOCKED-NOTES.md. */
 /* Regression checks for the audit fixes on the worker, engine and pool tools (Issues 11, 12, 16, 23, 46, 47, 51, 54, 64,
-   65, 70), and on the texts, docs and workflows (Issues 13, 19, 25, 33, 42, 49, 50, 52, 57, 59, 62, 66, 72, 73).
+   65, 70), and on the texts, docs and workflows.
    No network: every input is built here or read from tests/fixtures.   node tests/audit-fixes.test.mjs */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,19 +19,19 @@ const E = createRequire(import.meta.url)("../engine/tn-engine.js");
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) pass++; else { fail++; console.log("FAIL: " + name); } };
 
-/* Issue 64: one rule for a final score (normal sets 6-0..6-4, 7-5, 7-6; only the deciding set may be longer) */
+/* one rule for a final score (normal sets 6-0..6-4, 7-5, 7-6; only the deciding set may be longer) */
 const fin = (c) => { const s = c.split(" ").map((x) => x.split("-").map(Number)), sa = s.filter((x) => x[0] > x[1]).length; return finalOf({ st: "Ended", g: s, ss: sa + ":" + (s.length - sa) }); };
 for (const c of ["6-4 4-6 8-6", "6-4 4-6 1-0", "6-4 4-6 10-8", "6-3 4-6 6-4", "6-4 4-6 6-4 4-6 13-12"]) ok("final accepted: " + c, !!fin(c));
 for (const c of ["6-0 6-0 10-8", "6-4 10-8", "6-4 6-4 4-6 8-6", "6-4 4-6 15-9", "6-0 6-0 8-6"]) ok("final refused: " + c, fin(c) === null);
 ok("a match tiebreak decider counts as one game", fin("6-4 4-6 10-8") && fin("6-4 4-6 10-8").total === 21);
 
-/* Issue 65: a quarter line is refused by the SportyBet parser; half and whole lines still map */
+/* a quarter line is refused by the SportyBet parser; half and whole lines still map */
 const mk = (spec) => { const L = spec.split("=")[1]; return { id: "189", specifier: spec, status: 0, outcomes: [{ id: "12", desc: "Over " + L, odds: "1.90", isActive: 1 }, { id: "13", desc: "Under " + L, odds: "1.90", isActive: 1 }] }; };
 ok("quarter line total=22.25 is refused with a named issue", /quarter line/.test(String((S.mapMarket(mk("total=22.25")) || {}).issue)));
 ok("total=22.5 still maps", (S.mapMarket(mk("total=22.5")) || {}).line === 22.5);
 ok("total=22 still maps", (S.mapMarket(mk("total=22")) || {}).line === 22);
 
-/* Issue 70: one outcome without a label gives an issue for that market only; the snapshot is still built */
+/* one outcome without a label gives an issue for that market only; the snapshot is still built */
 const body = JSON.parse(fs.readFileSync(path.join(here, "fixtures", "sb-list-186-187-189.json"), "utf8"));
 const base = S.mergeSnapshotPage(null, body, 1, Date.now(), 100);
 const b2 = JSON.parse(JSON.stringify(body)); let done = false;
@@ -40,7 +39,7 @@ for (const t of (Array.isArray(b2.data) ? b2.data : b2.data.tournaments)) for (c
 let snap = null, err = null; try { snap = S.mergeSnapshotPage(null, b2, 1, Date.now(), 100); } catch (e) { err = e; }
 ok("an unlabelled outcome does not stop the snapshot", done && !err && snap && snap.n === base.n && snap.issues.length === base.issues.length + 1);
 
-/* Issue 12: createEloPool uses the K settings it is given */
+/* createEloPool uses the K settings it is given */
 const m = { t: 1, a: "x", b: "y", winner: "a", surface: null, level: "main", slam: false, retired: false, walkover: false };
 const step = (cfg) => { const pool = E.createEloPool(cfg); pool.update(Object.assign({}, m)); return pool.players.get("x").r - 1500; };
 const d0 = step();
@@ -48,7 +47,7 @@ ok("Elo defaults unchanged (65.663195)", Math.abs(d0 - 65.663195) < 1e-6);
 ok("Elo kNum is used", Math.abs(step({ kNum: 1000 }) - 4 * d0) < 1e-6);
 ok("Elo kPow is used", Math.abs(step({ kPow: 0 }) - 125) < 1e-6);
 
-/* Issue 54: ITF results never reach the pool ratings or Elo */
+/* ITF results never reach the pool ratings or Elo */
 const D = 864e5, now = Date.UTC(2026, 11, 17);
 const pr = (id, daysAgo, h, a, sets, itf) => ({ id: "sr:match:" + id, t: now - daysAgo * D, h, a, hid: 100 + id, aid: 200 + id, sets,
   lg: itf ? "ITF M15 Antalya" : "ATP Challenger Test, Country Men Singles", tourCat: itf ? "ITF" : "Challenger", gender: "men", ground: "Hardcourt outdoor" });
@@ -63,7 +62,7 @@ ok("ITF matches are not fitted", A.matches === B.matches);
 ok("an ITF-only player gets no rating and no Elo", B.ratings["itfonly ivo"] === undefined && B.elo["itfonly ivo"] === undefined);
 ok("tour ratings do not move when ITF rows are added", JSON.stringify(A.ratings["max mid"]) === JSON.stringify(B.ratings["max mid"]) && JSON.stringify(A.elo["max mid"]) === JSON.stringify(B.elo["max mid"]));
 
-/* Issue 16: a Grand Slam match carries the Elo slam weight (1.1); a slam qualifying match does not */
+/* a Grand Slam match carries the Elo slam weight (1.1); a slam qualifying match does not */
 const slamStep = (lg) => { const r = P.poolRowOf({ id: "sr:match:1601", t: now - 2 * D, h: "Slam, Sid", a: "Other, Oz", hid: 1, aid: 2, sets: [[6, 3], [6, 4]], lg, tourCat: "ATP", gender: "men", ground: "Grass" });
   const F = P.fitPool(P.mergePool([], [r], now), now), e = F.elo["sid slam"]; return (Array.isArray(e) ? e[0] : e && e.r) - 1500; };
 const eN = slamStep("ATP Halle, Germany Men Singles"), eS = slamStep("Wimbledon, London, Great Britain Men Singles"), eQ = slamStep("Wimbledon, Qualification Men Singles");
@@ -82,7 +81,7 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
   async list({ prefix, cursor }) { const all = [...store.keys()].filter((k) => k.startsWith(prefix)).sort(), at = Number(cursor) || 0, more = at + 2 < all.length; env.pages++; return { objects: all.slice(at, at + 2).map((key) => ({ key })), truncated: more, cursor: more ? String(at + 2) : undefined }; },
   async delete(ks) { [].concat(ks).forEach((k) => store.delete(k)); } } }; return env; };
 
-/* Issue 46: a retried update() does not count a row twice */
+/* a retried update() does not count a row twice */
 {
   const env = fakeEnv(), t = Date.now() + 864e5, row = (sig, mk) => ({ sig, p: { signature: sig, eventId: "sr:match:46", eventDate: t, marketKey: mk } });
   const key = (r) => r.sig, time = (r) => r.p.eventDate;
@@ -90,22 +89,22 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
   env.meet = meeting(/picks46\/\d/); const [res] = await Promise.all([sleep(1).then(() => purgeRows(env, "picks46", (r) => (r.p.marketKey === "ts" ? null : r))), writeRows(env, "picks46", [row("c|gh", "gh")], key, time, (_ex, r) => r)]);
   const left = await readRange(env, "picks46", t - 864e5, t + 864e5, key, () => 0);
   ok("purgeRows reports each removed row once after a retry: " + JSON.stringify(res), res && res.removed === 1 && left.length === 2);
-  ok("#767 #837 the two really met, and the row that was to go is the one that went: " + env.refused + " " + left.map((x) => x.sig).sort().join(), env.refused >= 1 && left.map((x) => x.sig).sort().join() === "b|tg,c|gh" && left.every((x) => x.p && x.p.signature === x.sig && x.p.eventId === "sr:match:46"));
+  ok("the two really met, and the row that was to go is the one that went: " + env.refused + " " + left.map((x) => x.sig).sort().join(), env.refused >= 1 && left.map((x) => x.sig).sort().join() === "b|tg,c|gh" && left.every((x) => x.p && x.p.signature === x.sig && x.p.eventId === "sr:match:46"));
   const json = (b, st) => new Response(JSON.stringify(b), { status: st || 200, headers: { "content-type": "application/json" } });
   const pick = (sig) => ({ signature: sig, eventId: "sr:match:4601", eventDate: Date.now() + 2 * 3600e3, marketKey: "tg", side: "OVER", line: 20.5, createdAt: Date.now() });
   const post = async (sig) => { const u = new URL("https://worker.invalid/tn/picks"); const r = await backendRoute(new Request(u, { method: "POST", body: JSON.stringify({ picks: [pick(sig)] }) }), u, env, { waitUntil() {} }, json); return r.json(); };
   await post("seed|tg"); env.meet = meeting(/picks\/\d/); const r0 = env.refused; const [a, b] = await Promise.all([post("devA|tg"), sleep(1).then(() => post("devB|tg"))]);
   ok("two overlapping pick uploads each report one added row: " + JSON.stringify([a, b]), a.added === 1 && b.added === 1 && a.updated === 0 && b.updated === 0);
-  { const seen = await readRange(env, "picks", Date.now() - 864e5, Date.now() + 2 * 864e5, (r) => r.sig || r.p.signature, () => 0), of = (s) => seen.find((x) => x.p.signature === s); ok("#837 #1100 the two uploads met, and both picks are stored with what was sent: " + (env.refused - r0) + " " + seen.length, env.refused > r0 && seen.length === 3 && ["seed|tg", "devA|tg", "devB|tg"].every((s) => { const x = of(s); return x && x.p.eventId === "sr:match:4601" && x.p.side === "OVER" && x.p.line === 20.5 && x.p.marketKey === "tg"; })); }
+  { const seen = await readRange(env, "picks", Date.now() - 864e5, Date.now() + 2 * 864e5, (r) => r.sig || r.p.signature, () => 0), of = (s) => seen.find((x) => x.p.signature === s); ok("the two uploads met, and both picks are stored with what was sent: " + (env.refused - r0) + " " + seen.length, env.refused > r0 && seen.length === 3 && ["seed|tg", "devA|tg", "devB|tg"].every((s) => { const x = of(s); return x && x.p.eventId === "sr:match:4601" && x.p.side === "OVER" && x.p.line === 20.5 && x.p.marketKey === "tg"; })); }
   /* more files than fit on one page of the list */
   { const e2 = fakeEnv(), { list, remove } = await import("../worker/store.js"), d0 = Date.now(), rw = (i) => ({ sig: "s" + i, p: { eventDate: d0 + i * 864e5, marketKey: i % 2 ? "ts" : "tg" } }); await writeRows(e2, "many", [0, 1, 2, 3, 4].map(rw), (r) => r.sig, (r) => r.p.eventDate, (_x, r) => r); const files = await list(e2, "many/"), gone = await purgeRows(e2, "many", (r) => (r.p.marketKey === "ts" ? null : r)); const n = await remove(e2, files.slice(0, 1)), rest = await list(e2, "many/");
-    ok("#1329 every page of the list is read, and what is deleted is gone: " + [files.length, e2.pages, gone.removed, n, rest.length], files.length === 5 && e2.pages >= 6 && gone.removed === 2 && n === 1 && rest.length === 4 && !rest.includes(files[0])); }
+    ok("every page of the list is read, and what is deleted is gone: " + [files.length, e2.pages, gone.removed, n, rest.length], files.length === 5 && e2.pages >= 6 && gone.removed === 2 && n === 1 && rest.length === 4 && !rest.includes(files[0])); }
 }
 
 /* the very first write of a file too: two at once must both stay */
 { const { update, getJson } = await import("../worker/store.js"), env = fakeEnv(); await Promise.all(["a", "b", "c"].map((x) => update(env, "new.json", { n: [] }, (v) => { v.n.push(x); }))); const v = (await getJson(env, "new.json", null)).value; ok("three first writes at once: none is lost " + JSON.stringify(v), v.n.slice().sort().join("") === "abc"); }
 
-/* Issue 47: one ratings answer never mixes the pool fit with the finals fit */
+/* one ratings answer never mixes the pool fit with the finals fit */
 {
   const env = fakeEnv(), kA = nameKey("Pool, Pat"), kB = nameKey("Finals, Fay");
   await putJson(env, "pool-meta.json", { at: 1 }); await putJson(env, "ratings/" + shardOf(kA) + ".json", { r: { [kA]: [0.5, 12] }, e: { [kA]: [1888, 12] }, s: { [kA]: [1900, 5, 1800, 4, 1700, 3] } });
@@ -114,7 +113,7 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
   const ask = async (names) => { const u = new URL("https://worker.invalid/tn/ratings?names=" + encodeURIComponent(names)); return (await backendRoute(new Request(u), u, env, { waitUntil() {} }, json)).json(); };
   const both = await ask("Pool, Pat|Finals, Fay"), fin = await ask("Finals, Fay");
   ok("a pool rating is never paired with a finals rating: " + JSON.stringify(both.rows), both.rows && both.rows["Pool, Pat"] && !both.rows["Finals, Fay"]);
-  ok("#768 the numbers of the pool are given as they stand, the Elo of the other source is not beside them: " + JSON.stringify([both.rows, both.elo, both.eloS, fin.elo]), JSON.stringify([both.rows, both.elo, both.eloS]) === JSON.stringify([{ "Pool, Pat": [0.5, 12] }, { "Pool, Pat": [1888, 12] }, { "Pool, Pat": [1900, 5, 1800, 4, 1700, 3] }]) && JSON.stringify(fin.elo) === JSON.stringify({ "Finals, Fay": [1777, 12] }) && both.basis !== fin.basis);
+  ok("the numbers of the pool are given as they stand, the Elo of the other source is not beside them: " + JSON.stringify([both.rows, both.elo, both.eloS, fin.elo]), JSON.stringify([both.rows, both.elo, both.eloS]) === JSON.stringify([{ "Pool, Pat": [0.5, 12] }, { "Pool, Pat": [1888, 12] }, { "Pool, Pat": [1900, 5, 1800, 4, 1700, 3] }]) && JSON.stringify(fin.elo) === JSON.stringify({ "Finals, Fay": [1777, 12] }) && both.basis !== fin.basis);
   ok("with no pool rating the finals fit answers", fin.rows && fin.rows["Finals, Fay"] && fin.rows["Finals, Fay"][0] === 0.2);
 }
 
@@ -126,7 +125,7 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
     caches: { keys: async () => ["tn-shell-v2", "tn-shell-v3", "tn-app-v2", "bb-app-v2", "tt-shell-v1"], delete: async (k) => { deleted.push(k); return true; }, open: async () => ({ addAll: async () => {} }) } };
   vm.runInNewContext(src("sw.js"), ctx); let done = null; handlers.activate({ waitUntil: (p) => { done = p; } }); await done;
   ok("the old sw.js deletes only its own old shell caches: " + deleted.join(","), JSON.stringify(deleted) === JSON.stringify(["tn-shell-v2", "tn-shell-v3"]));
-  /* LOCKED NOTE #246 (LOCKED #246) */ ok("the old sw.js answers no request and saves nothing", Object.keys(handlers).sort().join() === "activate,install");
+   ok("the old sw.js answers no request and saves nothing", Object.keys(handlers).sort().join() === "activate,install");
   const TW = (await import("../worker/tennis-worker.js")).default;
   const r = await TW.fetch(new Request("https://worker.invalid/app-mirror/%E0%A4%A.html"), {}, { waitUntil() {} }).catch((e) => ({ status: "threw " + e.message }));
   ok("/app-mirror/ answers 400 to a malformed escape (got " + r.status + ")", r.status === 400);
@@ -138,24 +137,24 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
 
 /* texts, docs and workflows */
 const page = src("index.html"), app = src("engine/tn-app-v2.js"), wf = (f) => src(".github/workflows/" + f).replace(/^[ \t]*#.*$/gm, ""); /* a line that is switched off does not count (#1718) */
-ok("no text gives 10 engine markets (Issue 13)", ![page, app, src("engine/tn-engine.js")].some((x) => /all 10 markets|none of the 10 markets/.test(x)));
-ok("the ledger help gives the settle timing and Sportradar finals (Issue 13)", /rechecked every 5 minutes/.test(app) && /stored Sportradar finals/.test(app));
+ok("no text gives 10 engine markets", ![page, app, src("engine/tn-engine.js")].some((x) => /all 10 markets|none of the 10 markets/.test(x)));
+ok("the ledger help gives the settle timing and Sportradar finals", /rechecked every 5 minutes/.test(app) && /stored Sportradar finals/.test(app));
 const dep = wf("deploy-tennis-worker.yml");
-ok("the post-deploy check fails on a bad /health (Issue 19)", /curl -fsS[^\n]*\/health/.test(dep) && /grep -q '"ok":true'[^\n]*exit 1/.test(dep));
-ok("the retired v1 final gate is not stated as a rule (Issue 25)", !/Final gate: each required player needs at least 7\/10/.test(page) && /There is no 7\/10 form gate/.test(page));
-ok("the 70/30 snapshot note says 31+ (Issue 33)", /Needs 31\+ settled picks/.test(page) && !/Needs 30\+ settled picks/.test(page));
-ok("Auto Parlay has no dead spread-cap or age-limit code (Issue 42)", !/dropCap|dropStale|relaxHtml|function legOf\(x, stage\)/.test(page));
-ok("deploys pin wrangler (Issue 49)", !/wrangler@latest/.test(dep) && !/npx --yes/.test(dep) && /npm ci/.test(dep) && /"wrangler": "\d+\.\d+\.\d+"/.test(src("worker/package.json")));
-ok("the deploy runs every worker-side suite first (Issue 50)", ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("tests/" + t + "\\.test\\.").test(dep)));
-ok("the reports give the hourly whole-slate run (Issue 52)", !/every 3 hours|every 3 h;/.test(src("docs/ENGINE-V2-REPORT.md") + src("docs/PARITY-AUDIT.md")));
-ok("Auto Parlay calls no basketball-app helpers (Issue 57)", !/typeof (getLocalDateKey|bbFmt12Time|bbConditionalWinProbability|formatMarginPickForDisplay|normalizeLeagueKey|isAutoFetchLeague|getCurrentModelVersion|renderTrackedPicks) ===/.test(page));
-ok("deploy, tests and usage workflows read-only (Issue 59)", ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].every((f) => /\npermissions:\s*\n\s+contents: read/.test(wf(f))));
+ok("the post-deploy check fails on a bad /health", /curl -fsS[^\n]*\/health/.test(dep) && /grep -q '"ok":true'[^\n]*exit 1/.test(dep));
+ok("the retired v1 final gate is not stated as a rule", !/Final gate: each required player needs at least 7\/10/.test(page) && /There is no 7\/10 form gate/.test(page));
+ok("the 70/30 snapshot note says 31+", /Needs 31\+ settled picks/.test(page) && !/Needs 30\+ settled picks/.test(page));
+ok("Auto Parlay has no dead spread-cap or age-limit code", !/dropCap|dropStale|relaxHtml|function legOf\(x, stage\)/.test(page));
+ok("deploys pin wrangler", !/wrangler@latest/.test(dep) && !/npx --yes/.test(dep) && /npm ci/.test(dep) && /"wrangler": "\d+\.\d+\.\d+"/.test(src("worker/package.json")));
+ok("the deploy runs every worker-side suite first", ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("tests/" + t + "\\.test\\.").test(dep)));
+ok("the reports give the hourly whole-slate run", !/every 3 hours|every 3 h;/.test(src("docs/ENGINE-V2-REPORT.md") + src("docs/PARITY-AUDIT.md")));
+ok("Auto Parlay calls no basketball-app helpers", !/typeof (getLocalDateKey|bbFmt12Time|bbConditionalWinProbability|formatMarginPickForDisplay|normalizeLeagueKey|isAutoFetchLeague|getCurrentModelVersion|renderTrackedPicks) ===/.test(page));
+ok("deploy, tests and usage workflows read-only", ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].every((f) => /\npermissions:\s*\n\s+contents: read/.test(wf(f))));
 const bud = src("docs/CLOUDFLARE-BUDGET.md");
-ok("the budget doc does not promise the guard can never push the day over (Issue 62)", !/can never be what pushes the day over/.test(bud));
-ok("the budget doc's worst day uses the hourly run's own figure (Issue 66)", !/288 \+ 4,200/.test(bud));
-ok("no empty relabel function (Issue 72)", !/function relabel\(/.test(page) && !/relabel\(\)/.test(page));
+ok("the budget doc does not promise the guard can never push the day over", !/can never be what pushes the day over/.test(bud));
+ok("the budget doc's worst day uses the hourly run's own figure", !/288 \+ 4,200/.test(bud));
+ok("no empty relabel function", !/function relabel\(/.test(page) && !/relabel\(\)/.test(page));
 ok("no EV gate leftovers (NO-EV-V1): no minEV setting and no EV table", !/minEV|tnV2EvBucket/.test(app + page) && !/EV 2-4%\) is the floor/.test(page));
-ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73)", !/marketKey [!=]== "wt"|mk [!=]== "wt"|k [!=]== "wt"/.test(page + app));
+ok("no live code for the removed Total Sets and Winner & Total markets", !/marketKey [!=]== "wt"|mk [!=]== "wt"|k [!=]== "wt"/.test(page + app));
 
 
 /* Cross-engine fixes from the basketball audit, issues 2-6, 9, 10, 26, 35, 42, 47 (made-up data only) */
@@ -201,16 +200,16 @@ ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73
     ok("deleted large-storage copies do not come back, the unlock key least of all (6, 10)", p.ls.getItem("TN_LOCK_TOKEN_V3") === null && p.ls.getItem("OLDKEY") === null && p.idb.size === 0); }
   { const p = phone({ quota: 2000, holdTx: true }); await p.pr.ready; await tick(); p.ls.setItem("BIGKEY", "x".repeat(3000));
     const f1 = p.pr.flush(); await tick(); let second = "pending"; p.pr.flush().then((v) => second = v); await tick();
-    ok("a second flush waits for the first (9)", second === "pending"); p.release(); const firstOk = await f1; await tick(); ok("both flushes then say saved (9)", firstOk === true && second === true); ok("#661 saved means that the value stands in the large storage", p.idb.get("BIGKEY") === "x".repeat(3000)); }
+    ok("a second flush waits for the first (9)", second === "pending"); p.release(); const firstOk = await f1; await tick(); ok("both flushes then say saved (9)", firstOk === true && second === true); ok("saved means that the value stands in the large storage", p.idb.get("BIGKEY") === "x".repeat(3000)); }
   /* a value written while the first write is still running */
   { const p = phone({ quota: 2000, holdTx: true }); await p.pr.ready; await tick(); p.ls.setItem("BIGKEY", "x".repeat(3000)); const f1 = p.pr.flush(); await tick(); p.ls.setItem("BIGKEY2", "y".repeat(3000)); const f2 = p.pr.flush(); await tick(); const early = p.idb.has("BIGKEY2"); p.release(); await f1; p.hold(false); await tick(); p.release(); const said = await f2; await tick();
-    ok("#838 what is written during a write is written after it, before anyone is told it is saved", !early && said === true && p.idb.get("BIGKEY") === "x".repeat(3000) && p.idb.get("BIGKEY2") === "y".repeat(3000)); }
+    ok("what is written during a write is written after it, before anyone is told it is saved", !early && said === true && p.idb.get("BIGKEY") === "x".repeat(3000) && p.idb.get("BIGKEY2") === "y".repeat(3000)); }
   /* a phone without a note: the copies in the large storage are all that is left */
-  { const p = phone({ idbRows: { KEEP1: "one", KEEP2: "two", KEEP3: "three" } }); await p.pr.ready; await tick(); ok("#1255 #1404 copies that were not deleted come back, every one of them", ["one", "two", "three"].every((v, i) => p.ls.getItem("KEEP" + (i + 1)) === v)); }
+  { const p = phone({ idbRows: { KEEP1: "one", KEEP2: "two", KEEP3: "three" } }); await p.pr.ready; await tick(); ok("copies that were not deleted come back, every one of them", ["one", "two", "three"].every((v, i) => p.ls.getItem("KEEP" + (i + 1)) === v)); }
   { const p = phone({ quota: 2000, failTx: true }); await p.pr.ready; await tick(); p.ls.setItem("BIGKEY", "x".repeat(3000));
     let retries = 0; for (let i = 0; i < 8; i++) { await p.pr.flush(); await tick(); retries += p.timers.splice(0).filter((t) => t.ms >= 2000 && t.ms !== 7000 /* the wait for the storage to open */).length; }
     ok("a failed large-storage write keeps being retried (5)", retries >= 8);
-    ok("#661 each failed write asks for exactly one new try: " + retries, retries === 8 && !p.idb.has("BIGKEY")); p.fail(false); await p.pr.flush(); await tick(); ok("#661 and once the storage works again the value is really there", p.idb.get("BIGKEY") === "x".repeat(3000)); }
+    ok("each failed write asks for exactly one new try: " + retries, retries === 8 && !p.idb.has("BIGKEY")); p.fail(false); await p.pr.flush(); await tick(); ok("once the storage works again the value is really there", p.idb.get("BIGKEY") === "x".repeat(3000)); }
   { const store = new Map([["TN_LOCK_TOKEN_V3", JSON.stringify({ token: "madeup", exp: Date.now() + 3600e3 })]]);
     const sb = { console, JSON, Math, Date, String, Number, Promise, Object, TypeError, Error, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1,
       document: { addEventListener() {}, getElementById: () => null, body: null, head: null, createElement: () => ({ style: {}, querySelector: () => null }) },
@@ -222,7 +221,7 @@ ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73
     ok("a failed token delete does not bring the stale token back (26)", sb.window.__engineLock.token() === "");
     /* the app is opened again: the old unlock is still in the storage, and the server says that it is over */
     let asked = 0; sb.window = { ENGINE_LOCK_CFG: sb.window.ENGINE_LOCK_CFG, addEventListener() {}, fetch: async () => { asked++; return { status: 200, ok: true, json: async () => ({ ok: true, configured: true, valid: false }) }; } }; const s2 = Object.assign({}, sb, { window: sb.window }); vm.createContext(s2); vm.runInContext(src("tools/engine-lock.client.js"), s2); s2.window.__engineLock.check(); await tick(); await tick();
-    ok("#662 #1329 a stale unlock that could not be deleted is asked about at the next start, and then it opens nothing: " + asked, asked > 0 && s2.window.__engineLock.token() === "" && store.has("TN_LOCK_TOKEN_V3")); store.delete("TN_LOCK_TOKEN_V3"); }
+    ok("a stale unlock that could not be deleted is asked about at the next start, and then it opens nothing: " + asked, asked > 0 && s2.window.__engineLock.token() === "" && store.has("TN_LOCK_TOKEN_V3")); store.delete("TN_LOCK_TOKEN_V3"); }
   { let written = null; const taken = [];
     const cx2 = { console, TN_TEST_MODE: false, TRACKER_KEY: "TN_TRACKER_V1", TN_TRACKER_BAK_KEY: "B", TN_TRACKER_CORRUPT_KEY: "C",
       g_tracker: { picks: [{ signature: "old", resultStatus: "pending" }] }, g_tnPersist: {}, window: {},
@@ -230,18 +229,18 @@ ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73
       tnMergeInto: () => ({ added: 0, replaced: 0 }), engineDebug() {}, tnPruneOldPicks() {}, tnSyncFp() {}, tnIdbSave() {}, tnIdbHydrate() {}, tnPaintBadge() {}, tnScheduleRetry() {}, setEngineAlert() {},
       localStorage: { getItem(k) { if (k === "TN_TRACKER_V1") throw new Error("read failed"); return written; }, setItem(k, v) { written = v; }, removeItem(k) { taken.push(k); } } };
     vm.createContext(cx2); vm.runInContext(grab("trackerSave") + ";trackerSave()", cx2);
-    ok("a tracker copy that could not be read is not overwritten (34)", written === null); ok("#880 and it is not deleted either: " + taken.join(), !taken.includes("TN_TRACKER_V1")); }
+    ok("a tracker copy that could not be read is not overwritten (34)", written === null); ok("it is not deleted either: " + taken.join(), !taken.includes("TN_TRACKER_V1")); }
 /* weak tests of the list, part 17 */
   { /* the why box, the links, the badge, the served and held games, the record and the settling by hand: also when all is well */
-    const say = (o) => TV.why(Object.assign({ grade: "A", chance: .7, h2h: "NONE", required: "x" }, o)).join(" | "); ok("#1328 the why box says passed and failed", /Player A 8\/10 — passed/.test(say({ form: { status: "PASS", text: "Player A 8/10" } })) && /Player A 3\/10 — failed/.test(say({ form: { status: "FAIL", text: "Player A 3/10" } })) && /win chance 70\.0%/.test(say({})) && /2\/3 same-market meetings/.test(say({ h2h: { hits: 2, used: 3, result: "passed" } })));
-    const L = MO.link({ league: "ATP|x", id: "sr:match:1", home: 'A "x" <b>', away: "B & C", start: 5 }); ok("#1328 a match with a league is a link, and its names are only text: " + L, /^<span class="match-open" role="link"/.test(L) && L.includes("A &quot;x&quot; &lt;b&gt; vs B &amp; C") && !L.includes("<b>") && JSON.parse(/data-match-open="([^"]*)"/.exec(L)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")).id === "sr:match:1");
-    ok("#1328 the badge says high, medium and low", [["full", 1, "H"], ["full", 0, "M"], ["thin", 1, "M"], ["thin", 0, "L"], ["insufficient", 1, "L"]].every(([t, n, w]) => DQ.html({ dq: DQ.make(t, n) }).includes(">DQ " + w + "</span>")));
+    const say = (o) => TV.why(Object.assign({ grade: "A", chance: .7, h2h: "NONE", required: "x" }, o)).join(" | "); ok("the why box says passed and failed", /Player A 8\/10 — passed/.test(say({ form: { status: "PASS", text: "Player A 8/10" } })) && /Player A 3\/10 — failed/.test(say({ form: { status: "FAIL", text: "Player A 3/10" } })) && /win chance 70\.0%/.test(say({})) && /2\/3 same-market meetings/.test(say({ h2h: { hits: 2, used: 3, result: "passed" } })));
+    const L = MO.link({ league: "ATP|x", id: "sr:match:1", home: 'A "x" <b>', away: "B & C", start: 5 }); ok("a match with a league is a link, and its names are only text: " + L, /^<span class="match-open" role="link"/.test(L) && L.includes("A &quot;x&quot; &lt;b&gt; vs B &amp; C") && !L.includes("<b>") && JSON.parse(/data-match-open="([^"]*)"/.exec(L)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")).id === "sr:match:1");
+    ok("the badge says high, medium and low", [["full", 1, "H"], ["full", 0, "M"], ["thin", 1, "M"], ["thin", 0, "L"], ["insufficient", 1, "L"]].every(([t, n, w]) => DQ.html({ dq: DQ.make(t, n) }).includes(">DQ " + w + "</span>")));
     const cnt = (hw, hp, sw) => [sw, 20, 5, 10, 0, 0, 0, 0, 0, 0, hw, hp], rw = { rows: { 1: { h: cnt(8, 10, 12), a: cnt(3, 5, 9) }, 2: { h: cnt(7, 9, 11), a: [14, 30, 6, 21, 0, 0, 0, 0, 0, 0, 6, 8] } } }, mm = (id, home) => ({ home, m: { id: "sr:match:" + id } });
     const s1 = FM.serveSide([mm(1, true)], rw), s2 = FM.serveSide([mm(2, false)], rw), sb2 = FM.serveSide([mm(1, true), mm(2, false)], rw), h1 = FM.holdSide([mm(1, true)], rw), h2 = FM.holdSide([mm(2, false)], rw);
-    ok("#1254 the served points of the player at home and away: " + JSON.stringify([s1, s2, sb2]), JSON.stringify(s1) === JSON.stringify({ serveWon: 12, servePlayed: 20, returnWon: 5, returnPlayed: 10, n: 1 }) && JSON.stringify(s2) === JSON.stringify({ serveWon: 14, servePlayed: 30, returnWon: 6, returnPlayed: 21, n: 1 }) && JSON.stringify(sb2) === JSON.stringify({ serveWon: 26, servePlayed: 50, returnWon: 11, returnPlayed: 31, n: 2 }));
-    ok("#879 the games held and broken: " + JSON.stringify([h1, h2]), JSON.stringify(h1) === JSON.stringify({ hw: 8, hp: 10, bw: 2, bp: 5, n: 1 }) && JSON.stringify(h2) === JSON.stringify({ hw: 6, hp: 8, bw: 2, bp: 9, n: 1 }));
-    const R = cx._rec([{ resultStatus: "win" }, { resultStatus: "win" }, { resultStatus: "win" }, { resultStatus: "loss" }, { resultStatus: "push", actualScore: "22" }, { resultStatus: "push", actualScore: "VOID" }, { resultStatus: "pending" }, { resultStatus: "win", lean: true }]); ok("#1256 the record counts wins, losses and real pushes: " + JSON.stringify(R), R.wins === 3 && R.losses === 1 && R.pushes === 1 && R.settled === 5 && R.winPct === 75);
-    ok("#616 with two lines the one of the time of the pick decides", cx.val({ marketKey: "tg", side: "OVER", bo: 3, lineAtPick: 21.5, line: 30.5 }, "win", 22).ok && !cx.val({ marketKey: "tg", side: "OVER", bo: 3, lineAtPick: 21.5, line: 30.5 }, "loss", 22).ok); }
+    ok("the served points of the player at home and away: " + JSON.stringify([s1, s2, sb2]), JSON.stringify(s1) === JSON.stringify({ serveWon: 12, servePlayed: 20, returnWon: 5, returnPlayed: 10, n: 1 }) && JSON.stringify(s2) === JSON.stringify({ serveWon: 14, servePlayed: 30, returnWon: 6, returnPlayed: 21, n: 1 }) && JSON.stringify(sb2) === JSON.stringify({ serveWon: 26, servePlayed: 50, returnWon: 11, returnPlayed: 31, n: 2 }));
+    ok("the games held and broken: " + JSON.stringify([h1, h2]), JSON.stringify(h1) === JSON.stringify({ hw: 8, hp: 10, bw: 2, bp: 5, n: 1 }) && JSON.stringify(h2) === JSON.stringify({ hw: 6, hp: 8, bw: 2, bp: 9, n: 1 }));
+    const R = cx._rec([{ resultStatus: "win" }, { resultStatus: "win" }, { resultStatus: "win" }, { resultStatus: "loss" }, { resultStatus: "push", actualScore: "22" }, { resultStatus: "push", actualScore: "VOID" }, { resultStatus: "pending" }, { resultStatus: "win", lean: true }]); ok("the record counts wins, losses and real pushes: " + JSON.stringify(R), R.wins === 3 && R.losses === 1 && R.pushes === 1 && R.settled === 5 && R.winPct === 75);
+    ok("with two lines the one of the time of the pick decides", cx.val({ marketKey: "tg", side: "OVER", bo: 3, lineAtPick: 21.5, line: 30.5 }, "win", 22).ok && !cx.val({ marketKey: "tg", side: "OVER", bo: 3, lineAtPick: 21.5, line: 30.5 }, "loss", 22).ok); }
   { const now2 = Date.now(), m = P.mergePool([{ id: "1", t: now2, hid: "sr:competitor:5", ground: "Clay", cat: "ATP" }], [{ id: "1", t: now2, hid: null, ground: "", cat: "" }], now2)[0];
     ok("a duplicate pool row keeps the fields the later copy lacks (50)", m.hid === "sr:competitor:5" && m.ground === "Clay" && m.cat === "ATP"); }
 }
@@ -249,31 +248,31 @@ ok("no live code for the removed Total Sets and Winner & Total markets (Issue 73
 /* weak tests of the list, part 17 */
 { /* final scores: what the long last sets count for */
   const want = { "6-4 4-6 8-6": [34, 18, 16, 2, 1, 3, false], "6-4 4-6 12-10": [21, 11, 10, 2, 1, 3, true], "4-6 6-4 10-8": [21, 11, 10, 2, 1, 3, true], "6-4 4-6 1-0": [21, 11, 10, 2, 1, 3, true], "6-4 4-6 6-4 4-6 13-12": [65, 33, 32, 3, 2, 5, false], "6-4 4-6 6-4 4-6 12-10": [62, 32, 30, 3, 2, 5, false], "6-3 4-6 6-4": [29, 16, 13, 2, 1, 3, false] };
-  Object.keys(want).forEach((c) => { const f = fin(c), got = f && [f.total, f.gA, f.gB, f.sa, f.sb, f.bestOf, !!f.mtb]; ok("#1101 #2165 the games of " + c + ": " + JSON.stringify(got), JSON.stringify(got) === JSON.stringify(want[c])); });
+  Object.keys(want).forEach((c) => { const f = fin(c), got = f && [f.total, f.gA, f.gB, f.sa, f.sb, f.bestOf, !!f.mtb]; ok("the games of " + c + ": " + JSON.stringify(got), JSON.stringify(got) === JSON.stringify(want[c])); });
   /* the SportyBet reader: which side is which, and no quarter lines anywhere */
-  const o = S.mapMarket(mk("total=22.5")), w = S.mapMarket(mk("total=22")); ok("#766 over is over and under is under: " + JSON.stringify([o.tnKey, o.s1, o.s2]), [o, w].every((x, i) => x.tnKey === "tg" && x.marketId === "189" && x.s1.outcomeId === "12" && x.s1.desc === "Over " + (i ? "22" : "22.5") && x.s2.outcomeId === "13" && x.s2.desc === "Under " + (i ? "22" : "22.5") && x.s1.odds === 1.9));
+  const o = S.mapMarket(mk("total=22.5")), w = S.mapMarket(mk("total=22")); ok("over is over and under is under: " + JSON.stringify([o.tnKey, o.s1, o.s2]), [o, w].every((x, i) => x.tnKey === "tg" && x.marketId === "189" && x.s1.outcomeId === "12" && x.s1.desc === "Over " + (i ? "22" : "22.5") && x.s2.outcomeId === "13" && x.s2.desc === "Under " + (i ? "22" : "22.5") && x.s1.odds === 1.9));
   const hc = (id, l, set) => ({ id, specifier: (set ? "setnr=1|" : "") + "hcp=" + l, status: 0, outcomes: [{ id: "1714", desc: `Home (${l})`, odds: "1.90", isActive: 1 }, { id: "1715", desc: `Away (${-l > 0 ? "+" : ""}${-l})`, odds: "1.90", isActive: 1 }] });
-  [mk("total=22.25"), mk("total=22.75"), Object.assign(mk("total=9.75"), { id: "204", specifier: "setnr=1|total=9.75" }), hc("187", -3.25), hc("187", -3.75), hc("188", -1.25), hc("203", -1.75, true)].forEach((x) => { const r = S.mapMarket(x) || {}; ok("#840 #900 a quarter line gives a reason and nothing that can be played: " + x.id + " " + x.specifier + " " + JSON.stringify(r), /quarter line/.test(String(r.issue)) && Object.keys(r).join() === "issue"); });
-  ok("#840 a half handicap is read", (S.mapMarket(hc("187", -3.5)) || {}).line === -3.5 && (S.mapMarket(hc("203", -1.5, true)) || {}).tnKey === "fh");
+  [mk("total=22.25"), mk("total=22.75"), Object.assign(mk("total=9.75"), { id: "204", specifier: "setnr=1|total=9.75" }), hc("187", -3.25), hc("187", -3.75), hc("188", -1.25), hc("203", -1.75, true)].forEach((x) => { const r = S.mapMarket(x) || {}; ok("a quarter line gives a reason and nothing that can be played: " + x.id + " " + x.specifier + " " + JSON.stringify(r), /quarter line/.test(String(r.issue)) && Object.keys(r).join() === "issue"); });
+  ok("a half handicap is read", (S.mapMarket(hc("187", -3.5)) || {}).line === -3.5 && (S.mapMarket(hc("203", -1.5, true)) || {}).tnKey === "fh");
   /* the outcome without a label: only its own line goes */
-  const all = (s) => s.events.flatMap((x) => (x.L || []).map((l) => x.id + " " + l[2] + " " + l[3])).sort(), lost = all(base).filter((x) => !all(snap).includes(x)); ok("#836 only the line with the missing label is gone: " + lost.join(), lost.length === 1 && / 189 /.test(lost[0]) && all(snap).length === all(base).length - 1 && snap.issues.some((x) => !base.issues.includes(x) && x.includes(lost[0].split(" ")[0])));
+  const all = (s) => s.events.flatMap((x) => (x.L || []).map((l) => x.id + " " + l[2] + " " + l[3])).sort(), lost = all(base).filter((x) => !all(snap).includes(x)); ok("only the line with the missing label is gone: " + lost.join(), lost.length === 1 && / 189 /.test(lost[0]) && all(snap).length === all(base).length - 1 && snap.issues.some((x) => !base.issues.includes(x) && x.includes(lost[0].split(" ")[0])));
 }
 { /* Elo: every setting, both players, the ground */
   const run = (cfg, o) => { const p = E.createEloPool(cfg); p.update(Object.assign({}, m, o)); return p; }, d = (p, x) => p.players.get(x).r - 1500, by = (a, b) => Math.abs(a - b) < 1e-9, k = (off, n) => 250 / Math.pow(n + off, 0.4) / 2;
-  ok("#1327 the settings of the Elo each do what they say", by(d(run({ kOff: 100 }), "x"), k(100, 0)) && by(d(run(), "x"), k(5, 0)) && by(d(run(), "y"), -k(5, 0)) && by(d(run({ slamWeight: 2 }, { slam: true }), "x"), 2 * k(5, 0)) && by(d(run({ retiredWeight: 0.25 }, { retired: true }), "x"), k(5, 0) / 4) && by(d(run({ slamWeight: 2 }), "x"), k(5, 0)) && by(E.eloK(30), 250 / Math.pow(35, 0.4)));
-  { const p = run({}, { surface: "clay" }), x = p.players.get("x"), y = p.players.get("y"); ok("#1327 and the ground of the match moves for both", by(x.surf.clay, 1500 + k(5, 0)) && by(y.surf.clay, 1500 - k(5, 0)) && x.surf.hard === 1500 && x.ns.clay === 1); }
-  ok("#660 the pool of the tour really is fitted: " + JSON.stringify([A.matches, A.ratings["max mid"], A.elo["max mid"]]), A.matches === 12 && ["max mid", "sam strong", "weak will"].every((n) => Array.isArray(A.ratings[n]) && Number.isFinite(A.ratings[n][0]) && A.ratings[n][1] === (n === "max mid" ? 12 : 6) && A.elo[n][1] === A.ratings[n][1]) && A.ratings["sam strong"][0] > A.ratings["max mid"][0] && A.ratings["max mid"][0] > A.ratings["weak will"][0]);
-  ["US Open, New York, USA Men Singles", "Australian Open, Melbourne, Australia Men Singles", "French Open, Paris, France Men Singles", "Roland Garros Men Singles"].forEach((lg) => { const s = slamStep(lg), q = slamStep(lg.replace(/ Men Singles/, ", Qualification Men Singles")); ok("#835 the pool gives this Grand Slam its weight, its qualifying not: " + lg + " " + [s, q], Math.abs(s / eN - 1.1) < 0.01 && Math.abs(q - eN) < 1e-9); });
+  ok("the settings of the Elo each do what they say", by(d(run({ kOff: 100 }), "x"), k(100, 0)) && by(d(run(), "x"), k(5, 0)) && by(d(run(), "y"), -k(5, 0)) && by(d(run({ slamWeight: 2 }, { slam: true }), "x"), 2 * k(5, 0)) && by(d(run({ retiredWeight: 0.25 }, { retired: true }), "x"), k(5, 0) / 4) && by(d(run({ slamWeight: 2 }), "x"), k(5, 0)) && by(E.eloK(30), 250 / Math.pow(35, 0.4)));
+  { const p = run({}, { surface: "clay" }), x = p.players.get("x"), y = p.players.get("y"); ok("the ground of the match moves for both", by(x.surf.clay, 1500 + k(5, 0)) && by(y.surf.clay, 1500 - k(5, 0)) && x.surf.hard === 1500 && x.ns.clay === 1); }
+  ok("the pool of the tour really is fitted: " + JSON.stringify([A.matches, A.ratings["max mid"], A.elo["max mid"]]), A.matches === 12 && ["max mid", "sam strong", "weak will"].every((n) => Array.isArray(A.ratings[n]) && Number.isFinite(A.ratings[n][0]) && A.ratings[n][1] === (n === "max mid" ? 12 : 6) && A.elo[n][1] === A.ratings[n][1]) && A.ratings["sam strong"][0] > A.ratings["max mid"][0] && A.ratings["max mid"][0] > A.ratings["weak will"][0]);
+  ["US Open, New York, USA Men Singles", "Australian Open, Melbourne, Australia Men Singles", "French Open, Paris, France Men Singles", "Roland Garros Men Singles"].forEach((lg) => { const s = slamStep(lg), q = slamStep(lg.replace(/ Men Singles/, ", Qualification Men Singles")); ok("the pool gives this Grand Slam its weight, its qualifying not: " + lg + " " + [s, q], Math.abs(s / eN - 1.1) < 0.01 && Math.abs(q - eN) < 1e-9); });
   /* the worker works out the same from its stored finals */
   const { rebuildDerived } = await import("../worker/backend.js"), day = new Date(Date.now() - 2 * D).toISOString().slice(0, 10), out = {};
   for (const tn of ["Halle, Germany Men Singles", "Wimbledon, London, Great Britain Men Singles", "US Open, New York, USA Men Singles", "Australian Open, Melbourne, Australia Men Singles", "French Open, Paris, France Men Singles", "Wimbledon, Qualification Men Singles", "US Open, New York, USA, Qualification Men Singles"]) { const env = fakeEnv(); await putJson(env, "finals/" + day + ".json", { rows: { 1: { id: "sr:match:1", t: Date.now() - 2 * D, st: "Ended", cat: "ATP", tn, h: "Slam, Sid", a: "Other, Oz", g: [[6, 3], [6, 4]], ss: "2:0" } } }); await rebuildDerived(env); const j = JSON.parse(env.store.get("tennis/v2/derived.json").body); out[tn] = j.elo[nameKey("Slam, Sid")][0] - 1500; }
-  const n = out["Halle, Germany Men Singles"]; ok("#835 the worker gives the Grand Slams their weight, the qualifying not: " + JSON.stringify(out), n > 0 && Object.keys(out).every((t) => Math.abs(out[t] / n - (/Halle|Qualif/.test(t) ? 1 : 1.1)) < 0.01)); }
+  const n = out["Halle, Germany Men Singles"]; ok("the worker gives the Grand Slams their weight, the qualifying not: " + JSON.stringify(out), n > 0 && Object.keys(out).every((t) => Math.abs(out[t] / n - (/Halle|Qualif/.test(t) ? 1 : 1.1)) < 0.01)); }
 { /* texts, documents and workflows: what must be there, and in any form what must not */
-  ok("#839 the reports say that the whole slate runs every hour", /whole-slate run \(headless page, every hour/.test(src("docs/ENGINE-V2-REPORT.md")) && /shadow-run\.yml` \(hourly/.test(src("docs/PARITY-AUDIT.md"))); { const row = /Hourly whole-slate run \|[^\n]*?= \*\*([\d,]+)\*\*/.exec(bud), worst = /\*\*Worst day:\*\*[^\n]*/.exec(bud); ok("#839 the worst day is counted with the figure of the hourly run: " + (row && row[1]), !!row && row[1] === "14,808" && 24 * (17 + 120 * 5) === 14808 && !!worst && worst[0].includes(row[1])); }
-  const every = (dep.match(/(?:npx|npm exec|pnpm|yarn)[^\n|;&]*?wrangler\S*/g) || []); ok("#1405 only the installed wrangler is used: " + [...new Set(every)].join(), every.length >= 5 && every.every((x) => x === "npx --no wrangler") && !/wrangler@/.test(dep));
-  ok("#1718 a check that is switched off is not there", !/curl -fsS[^\n]*\/health/.test(dep.replace(/^.*curl -fsS.*$/gm, "")) && dep.split("\n").every((l) => !/^\s*#/.test(l)) && /\n {10}[^\n]*curl -fsS[^\n]*\/health/.test(dep) && ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("\\n\\s+(?:run: |- )?node tests/" + t + "\\.test\\.").test(dep)));
-  ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].forEach((f) => { const b = wf(f).split(/\n(?=[ \t]*permissions:)/).slice(1).map((x) => { const L = x.split("\n"), ind = /^\s*/.exec(L[0])[0].length, r = [L[0].trim()]; for (const l of L.slice(1)) { if (!l.trim()) continue; if (/^\s*/.exec(l)[0].length <= ind) break; r.push(l.trim()); } return r.join(" "); }); ok("#1996 this workflow may read and nothing else: " + f + " " + b.join(" / "), b.length >= 1 && b.every((x) => x === "permissions: contents: read")); });
-  const wt = (page + app).split("\n").filter((l) => /["'`]wt["'`]|\bwt\s*:/.test(l)); ok("#1417 the removed market is named only in the list of removed markets: " + wt.length, wt.length === 1 && /^const TN_REMOVED_MARKETS = new Set\(\["mw", "fw", "ts", "wt"\]\);/.test(wt[0].trim()));
-  const alien = (page + app).match(/\b(getLocalDateKey|bbFmt12Time|bbConditionalWinProbability|formatMarginPickForDisplay|normalizeLeagueKey|isAutoFetchLeague|getCurrentModelVersion|renderTrackedPicks)\b/g); ok("#2380 no helper of the basketball app is named in any form: " + (alien || []).join(), !alien); }
+  ok("the reports say that the whole slate runs every hour", /whole-slate run \(headless page, every hour/.test(src("docs/ENGINE-V2-REPORT.md")) && /shadow-run\.yml` \(hourly/.test(src("docs/PARITY-AUDIT.md"))); { const row = /Hourly whole-slate run \|[^\n]*?= \*\*([\d,]+)\*\*/.exec(bud), worst = /\*\*Worst day:\*\*[^\n]*/.exec(bud); ok("the worst day is counted with the figure of the hourly run: " + (row && row[1]), !!row && row[1] === "14,808" && 24 * (17 + 120 * 5) === 14808 && !!worst && worst[0].includes(row[1])); }
+  const every = (dep.match(/(?:npx|npm exec|pnpm|yarn)[^\n|;&]*?wrangler\S*/g) || []); ok("only the installed wrangler is used: " + [...new Set(every)].join(), every.length >= 5 && every.every((x) => x === "npx --no wrangler") && !/wrangler@/.test(dep));
+  ok("a check that is switched off is not there", !/curl -fsS[^\n]*\/health/.test(dep.replace(/^.*curl -fsS.*$/gm, "")) && dep.split("\n").every((l) => !/^\s*#/.test(l)) && /\n {10}[^\n]*curl -fsS[^\n]*\/health/.test(dep) && ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("\\n\\s+(?:run: |- )?node tests/" + t + "\\.test\\.").test(dep)));
+  ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].forEach((f) => { const b = wf(f).split(/\n(?=[ \t]*permissions:)/).slice(1).map((x) => { const L = x.split("\n"), ind = /^\s*/.exec(L[0])[0].length, r = [L[0].trim()]; for (const l of L.slice(1)) { if (!l.trim()) continue; if (/^\s*/.exec(l)[0].length <= ind) break; r.push(l.trim()); } return r.join(" "); }); ok("this workflow may read and nothing else: " + f + " " + b.join(" / "), b.length >= 1 && b.every((x) => x === "permissions: contents: read")); });
+  const wt = (page + app).split("\n").filter((l) => /["'`]wt["'`]|\bwt\s*:/.test(l)); ok("the removed market is named only in the list of removed markets: " + wt.length, wt.length === 1 && /^const TN_REMOVED_MARKETS = new Set\(\["mw", "fw", "ts", "wt"\]\);/.test(wt[0].trim()));
+  const alien = (page + app).match(/\b(getLocalDateKey|bbFmt12Time|bbConditionalWinProbability|formatMarginPickForDisplay|normalizeLeagueKey|isAutoFetchLeague|getCurrentModelVersion|renderTrackedPicks)\b/g); ok("no helper of the basketball app is named in any form: " + (alien || []).join(), !alien); }
 console.log(`audit-fix tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

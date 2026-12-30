@@ -10,12 +10,10 @@ export function score(all, cfg) {
 }
 if (!isMainThread) { const S = await openSeasons(openStore()), all = prepare(S.all(), S.tours); parentPort.postMessage({ ready: all.length }); parentPort.on("message", (m) => parentPort.postMessage({ id: m.id, r: score(all, m.cfg) })); }
 else if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  /* LOCKED NOTE #828: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   { const a = process.argv.find((x) => x.startsWith("--minutes=")); if (a && !(Number(a.slice(10)) > 0)) { console.log("::error::--minutes must be a number above 0"); process.exit(1); } } /* else it ends green without having looked at anything */
   const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith("--" + n + "=")); return a ? a.slice(n.length + 3) : d; }, late = Date.now() + Number(arg("minutes", 20)) * 60e3, N = 4, W = Array.from({ length: N }, () => new Worker(fileURLToPath(import.meta.url))), wait = new Map(), free = [], jobs = []; let id = 0;
   const next = () => { while (free.length && jobs.length) free.pop().postMessage(jobs.shift()); }, run = (cfg) => new Promise((ok) => { const k = ++id; wait.set(k, ok); jobs.push({ id: k, cfg }); next(); });
   W.forEach((w) => { w.on("exit", () => { console.log("::error::a thread stopped before the end"); process.exit(1); }); w.on("error", (e) => { console.log("::error::" + e.stack); process.exit(1); }); w.on("message", (m) => { if (m.ready) console.log("matches: " + m.ready); else { wait.get(m.id)(m.r); wait.delete(m.id); } free.push(w); next(); }); });
-  /* LOCKED NOTE #623: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let best = Object.assign({}, RATING, JSON.parse(arg("start", "") || "{}")), t0 = Date.now(), r0 = await run(best), r = r0, step = 0.6; if (!r0.n[0] || !r0.before.every(Number.isFinite)) { console.log("::error::there are no earlier matches to fit the numbers on"); process.exit(1); } const say = (x) => "before " + x.before.map((y) => y.toFixed(4)).join(" ") + " | since " + x.since.map((y) => y.toFixed(4)).join(" ");
   console.log("one try takes " + Math.round((Date.now() - t0) / 1000) + " s; matches " + r0.n.join(" and ") + "\n" + MARKETS.join(" ") + " all\nstart: " + say(r0));
   const plus = { debut: 0.08, win: 0.08 };

@@ -11,7 +11,6 @@ export const knownAt = (r, bo) => (r[1] % DAY === 0 ? r[1] + DAY : r[1] + (bo ==
 
 /* one played match in plain numbers */
 export function plain(r, tours) {
-  /* LOCKED NOTE #324: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const T = tours[r[2]] || ["", "", 0, 0, 3], n = r[5].length, a = r[5], b = r[6], over = (x, y) => r[7] !== 1 || (x >= 6 && x - y >= 2) || (x === 7 && y === 6), sa = a.filter((x, i) => x > b[i] && over(x, b[i])).length, sb = r[7] === 1 ? b.filter((x, i) => x > a[i] && over(x, a[i])).length : n - sa, mtb = n === 3 && sa !== sb && Math.max(sa, sb) === 2 && (Math.max(a[2], b[2]) >= 10 || Math.max(a[2], b[2]) === 1); let gA = 0, gB = 0;
   for (let i = 0; i < n; i++) if (mtb && i === 2) { if (a[i] > b[i]) gA++; else gB++; } else { gA += a[i]; gB += b[i]; }
   return { id: r[0], t: r[1], tour: T, cat: T[0], name: T[1], surface: T[2], gender: T[3], bo: Math.max(sa, sb) === 3 || (r[7] === 1 && Number(T[4]) === 5) ? 5 : 3, h: r[3], a: r[4], sets: a.map((x, i) => [x, b[i]]), sa, sb, gA, gB, mtb, retired: r[7] === 1, app: offered(T), row: r };
@@ -29,7 +28,6 @@ export function start(m, cats, gen) {
 const same = (x, y) => Object.assign({}, x, y), way = (name, params, fn) => [name, (x) => fn(same(x, { params }))];
 const st = (x, wf, win) => { const r = F.strength(x, win || F.CFG.window, x.cal, wf), tau = F.par(x, "tau"); return { c: x.cal.c, d: r.d, s: Math.sqrt(r.seD * r.seD + tau * tau) }; };
 const age = (half) => (x) => (v) => Math.pow(0.5, Math.max(0, x.now - v.t) / (half * 864e5)), floor = (w) => (x) => (v) => (surf(v.g) === surf(x.ground) && (v.g & 8) === (x.ground & 8) ? 1 : w);
-/* LOCKED NOTE #401: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const elo = (x, r) => { if (!r) return null; const d = gapForWin(x.cal.c, E.eloExpected(r[0], r[1]), x.base.s, x.format.mix.slice().sort((a, b) => b.w - a.w)[0].fmt); /* in the format that is played */ return d === null ? null : { c: x.cal.c, d, s: x.base.s }; };
 export const WAYS = [
   ["last ten and the old ratings, as before 23 Dec 2026", (x) => st(x)], ["last ten only", (x) => st(same(x, { ratings: null }))], ["category average alone", (x) => ({ c: x.cal.c, d: 0, s: 0.6 })],
@@ -66,11 +64,9 @@ export function replay(rows, tours, ways = WAYS, part = 0, parts = 1, opt = {}) 
   const W = ways.length, board = scoreboard(K, W), two = () => [0, 1].map(() => MARKETS.map(newCalls)), out = { judged: 0, thin: 0, rated: 0, first: 0, last: 0, by: {}, calls: [two(), two()] }, loss = new Float64Array(K * W), miss = new Float64Array(K * W);
   for (const x of walk(rows, tours, opt)) {
     const { m, X } = x; if (Math.min(X.histFull.A.length, X.histFull.B.length) < 7) { out.thin += part ? 0 : 1; if (!opt.thin) continue; }
-    /* LOCKED NOTE #400: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (Math.floor(m.t / (7 * DAY)) % parts !== part) continue; /* a whole week stays with one thread: its matches count as one group */ const block = m.t >= LATER_FROM ? 1 : 0, act = actual(m); X.base = st(X); X.more = x.all; X.m = m; X.rate = opt.rates ? opt.rates.get(m.id) : null;
     for (let w = 0; w < W; w++) { const y = ways[w].make(X), D = table(y.c, y.d, y.s, y.mix || X.format.mix); for (let k = 0; k < K; k++) { const name = MARKETS[k]; loss[k * W + w] = low(chance(D, name, act[k])); miss[k * W + w] = Math.abs(act[k] - mean(D, name)); if (w < 2) { for (const l of lines(k, X)) { const o = overAt(D, name, l), over = o >= 0.5; call(out.calls[block][w][k], over ? o : 1 - o, act[k] > l === over); } } } }
     board.add(Math.floor(m.t / (7 * DAY)), block, loss, miss); out.judged++; if (X.ratings && X.ratings.A[1] >= 5 && X.ratings.B[1] >= 5) out.rated++; out.first = out.first || m.t; out.last = m.t;
-    /* LOCKED NOTE #926: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (const part of [m.cat, m.gender === 2 ? "women" : m.gender === 1 ? "men" : "men or women not known", ["", "hard", "clay", "grass", "carpet"][m.surface & 7] || "ground not known"]) { const b = (out.by[part] = out.by[part] || { n: 0, d: new Float64Array(W), dd: new Float64Array(W) }); b.n++; for (let w = 1; w < W; w++) { let s = 0; for (let k = 0; k < K; k++) s += loss[k * W + w] - loss[k * W]; b.d[w] += s; b.dd[w] += s * s; } }
   }
   board.done(); out.cells = board.cells; return out;
@@ -78,7 +74,6 @@ export function replay(rows, tours, ways = WAYS, part = 0, parts = 1, opt = {}) 
 /* a plain line for each market: the .5 line that an average match of the category goes over and under about equally often; handicaps at fixed steps */
 const evens = new Map(); function lines(k, X) {
   if (k === 1) return [-5.5, -3.5, -1.5, 1.5, 3.5, 5.5]; if (k === 4) return [-1.5, 1.5]; if (k === 6) return [-2.5, -1.5, 1.5, 2.5];
-  /* LOCKED NOTE #326: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const key = k + "," + Math.round(X.cal.c * 20) + "," + X.format.mix.map((f) => f.fmt + ":" + Math.round(f.w * 50)).join("+"); if (!evens.has(key)) { const t = table(X.cal.c, 0, 0.6, X.format.mix); let best = 0.5, gap = 1; for (let l = 0.5; l < 60; l++) { const g = Math.abs(overAt(t, MARKETS[k], l) - 0.5); if (g < gap) { gap = g; best = l; } } evens.set(key, best); } return [evens.get(key)];
 }
 export { K, st, logit };

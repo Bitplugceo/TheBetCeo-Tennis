@@ -1,4 +1,3 @@
-/* LOCKED NOTE #1917 (LOCKED #1917): issue 674, LOCKED NOTE #1947 (LOCKED #1947): issue 903, LOCKED NOTE #2039 (LOCKED #2039): issue 2000, LOCKED NOTE #2040 (LOCKED #2040): issue 2001, LOCKED NOTE #2057 (LOCKED #2057): issue 2179, LOCKED NOTE #2075 (LOCKED #2075): issue 2399. Fixed for good, see LOCKED-NOTES.md. */
 /* Browser test: while a match runs nothing settles, except an OVER whose line was passed in two reads a minute apart; the final checks that result again and corrects it.
    The worker settles finished matches only. Synthetic scores only; every request is aborted. */
 import { createRequire } from "module"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { settleFromRow, ledgerResultOf } from "../worker/results.js";
@@ -37,7 +36,7 @@ ok("a game handicap, a NO PLAY and a stopped match wait", [R.gh, R.off, R.stop].
 ok("a score that jumped back starts the count again", R.jump === "pending", R.jump); ok("the final confirms a right early win", R.right.join() === "win,23,false", R.right); ok("and turns a wrong one into a loss", R.wrong.join() === "loss,20,false,false", R.wrong);
 /* weak tests of the list, part 38 */
 { const run2 = [["tg", "OVER", 8.5], ["tg", "UNDER", 8.5], ["ft", "OVER", 6.5], ["ft", "UNDER", 6.5], ["pa", "OVER", 3.5], ["gh", "A", -0.5], ["sh", "A", -0.5], ["fh", "A", -0.5]].map(([marketKey, side, line]) => ({ marketKey, side, line, bo: 3 })), early = run2.flatMap((p) => [run, second, zeros].map((r) => settleFromRow(p, r))), done = run2.map((p) => (settleFromRow(p, { st: "Ended", ss: "2:0", g: [[6, 3], [6, 4]] }) || {}).status);
-  ok("#903 worker: a bet that is already past its line in a running match waits as well, in every market", early.every((x) => x === null) && done.join() === "win,loss,win,loss,win,win,win,win", [early.filter(Boolean), done]); }
+  ok("worker: a bet that is already past its line in a running match waits as well, in every market", early.every((x) => x === null) && done.join() === "win,loss,win,loss,win,win,win,win", [early.filter(Boolean), done]); }
 { const S = await page.evaluate(() => {
     const real = Date.now; let ahead = 0; Date.now = () => real() + ahead; const pick = (mk, side, line, x) => Object.assign({ signature: mk + side + line, eventId: "sr:match:1", marketKey: mk, side, line, bo: 3, league: "ATP Doha", cat: "ATP", resultStatus: "pending" }, x), live = (...games) => ({ set: games.length, games }), end = (sets) => ({ kind: "final", name: "Ended", r: finishMatch({ sets }) }), out = {}, say = (p) => [p.resultStatus, isFiniteVal(p.actual) ? p.actual : "", p.awaitFinal === true].join();
     const gap = (ms) => { Decided.clear(); const p = pick("tg", "OVER", 20.5), t = real(); Date.now = () => t + ahead; tnSettleLiveDecided(p, live([6, 4], [6, 5])); ahead += ms; tnSettleLiveDecided(p, live([6, 4], [6, 5])); Date.now = () => real() + ahead; return say(p); }; out.gap = [1000, 30000, 59000, 59999, 60000, 61000].map(gap);
@@ -47,12 +46,12 @@ ok("a score that jumped back starts the count again", R.jump === "pending", R.ju
     const v = pick("tg", "OVER", 20.5); applyFinal(v, { kind: "void", name: "Walkover" }); out.void = [say(v), v.settledBy, v.settledAt > 0].join();
     const r = pick("tg", "OVER", 20.5); out.ret = [applyFinal(r, { kind: "retired", name: "Retired", r: { sets: [[6, 4], [3, 2]], gA: 9, gB: 6, total: 15 } }) === true, say(r)].join(); const q = pick("tg", "OVER", 12.5); applyFinal(q, { kind: "retired", name: "Retired", r: { sets: [[6, 4], [3, 2]], gA: 9, gB: 6, total: 15 } }); out.retPast = say(q);
     const o = pick("tg", "OVER", 20.5); two(o, live([6, 4], [6, 5])); const t0 = o.settledAt; o.synced = true; applyFinal(o, end([[6, 4], [7, 6]])); out.right = [say(o), t0 > 0 && o.settledAt === t0, o.finalAt > 0].join(); Date.now = real; Decided.clear(); return out; });
-  ok("#2000 the second look counts from a full minute on, not a moment earlier", S.gap.join(" ") === "pending,,false pending,,false pending,,false pending,,false win,21,true win,21,true", S.gap);
-  ok("#2001 a count that stands exactly on the line decides nothing while games are still played", S.whole.join(" ") === "pending,,false pending,,false win,21,true loss,21,true pending,,false pending,,false", S.whole);
-  ok("#2001 a part that has ended exactly on the line is a push, never a win", S.part.join(" ") === "push,10,true push,10,true push,2,true", S.part);
-  ok("#2179 a match that is called void makes the bet void", S.void === "void,,false,Sportradar Walkover,true", S.void);
-  ok("#2399 a player who gives up before the line is passed: void, also for a bet that was still open; a line that was passed stands", S.ret === "true,void,,false" && S.retPast === "win,15,false", [S.ret, S.retPast]);
-  ok("#674 a final that confirms the result brings the last number, keeps the time it was settled and notes its own", S.right === "win,23,false,true,true", S.right);
-  ok("#674 the number of an early win is the one of that look, and a player's open bet stays open in full", R.two[2] === 22 && R.pbOver === "false,false,pending,,false", [R.two, R.pbOver]); }
+  ok("the second look counts from a full minute on, not a moment earlier", S.gap.join(" ") === "pending,,false pending,,false pending,,false pending,,false win,21,true win,21,true", S.gap);
+  ok("a count that stands exactly on the line decides nothing while games are still played", S.whole.join(" ") === "pending,,false pending,,false win,21,true loss,21,true pending,,false pending,,false", S.whole);
+  ok("a part that has ended exactly on the line is a push, never a win", S.part.join(" ") === "push,10,true push,10,true push,2,true", S.part);
+  ok("a match that is called void makes the bet void", S.void === "void,,false,Sportradar Walkover,true", S.void);
+  ok("a player who gives up before the line is passed: void, also for a bet that was still open; a line that was passed stands", S.ret === "true,void,,false" && S.retPast === "win,15,false", [S.ret, S.retPast]);
+  ok("a final that confirms the result brings the last number, keeps the time it was settled and notes its own", S.right === "win,23,false,true,true", S.right);
+  ok("the number of an early win is the one of that look, and a player's open bet stays open in full", R.two[2] === 22 && R.pbOver === "false,false,pending,,false", [R.two, R.pbOver]); }
 ok("a match stopped before the line was passed is void", R.stopped === "void", R.stopped); ok("no error on the page", errors.length === 0, errors.slice(0, 3));
 await browser.close(); console.log("Early settlement tests: " + pass + " passed, " + fail + " failed"); if (fail) process.exit(1);

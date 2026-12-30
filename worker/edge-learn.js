@@ -13,10 +13,8 @@ export function edgeRowsOfRecord(rec, grade) {
   const seen = new Set(); /* a market that stands twice counts once */
   rec.markets.forEach((q) => {
     if (!q || seen.has(q.k)) return; seen.add(q.k);
-    /* LOCKED NOTE #779: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!q.k || !sideFits(q.k, q.side) || q.line === null || q.line === undefined || !Number.isFinite(Number(q.line))) return;
     const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v)); /* no number is not nought */
-    /* LOCKED NOTE #554: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const s1 = num(q.s1), push = Number(q.push) || 0; if (!(s1 >= 0) || !(push >= 0 && push < 1) || s1 + push > 1 + 1e-6) return;
     const first = q.side === "OVER" || q.side === "A", pS1 = s1 / (1 - push), pSide = first ? pS1 : 1 - pS1;
     const diff = pSide - 0.5;
@@ -26,7 +24,6 @@ export function edgeRowsOfRecord(rec, grade) {
     const own = num(q.d), byEdge = q.xb === 0 && Number.isFinite(own) && own < me - 1e-9;
     if (!played && diff >= me - 1e-9 && !byEdge) return;
     const g = grade(q, rec); if (g !== "win" && g !== "loss") return;
-    /* LOCKED NOTE #915: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     out.push({ lg: String(rec.league), mk: String(q.k), t: Number(rec.start), id: String(rec.eventId || ""), diff, play: played, win: g === "win" });
   });
   return out;
@@ -44,9 +41,7 @@ export function pairedGain(rows, b, a) {
   const d = rows.map((r) => rowRet(r, b) - rowRet(r, a)), n = d.length;
   if (!n) return { n: 0, mean: 0, p: 1 };
   const m = d.reduce((x, y) => x + y, 0) / n, v = n > 1 ? d.reduce((x, y) => x + (y - m) * (y - m), 0) / (n - 1) : 0, se = Math.sqrt(v / n);
-  /* LOCKED NOTE #557: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const z = se > 0 ? m / se : m > 0 ? Infinity : m < 0 ? -Infinity : 0, p = 0.5 * erfc(z / Math.SQRT2);
-  /* LOCKED NOTE #711: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { n, mean: m, p }; /* the real numbers: the rules look at these, only the text is rounded */
 }
 export function edgeGrid(R) {
@@ -56,7 +51,6 @@ export function edgeGrid(R) {
 }
 const pts = (c) => (Math.round(c * 1e4) / 100) + " pts";
 /* the value that was taken back: it is not tried again on the same games, only after as many new plays as it took to take it back */
-/* LOCKED NOTE #482: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const backed = (set, prev, R) => (prev && prev.rolledBack === true && Number.isFinite(prev.prev) && scoreAt(set.filter((r) => r.t > Number(prev.changedAt)), prev.prev).k < R.rollbackAfter ? prev.prev : null);
 export function tuneEdge(rows, prev, now, R) {
   R = R || R0;
@@ -64,8 +58,6 @@ export function tuneEdge(rows, prev, now, R) {
   const within = (v) => Number.isFinite(v) && v >= R.lo && v <= R.hi; /* a stored number that can not have been learnt is not used */
   const cur = prev && within(prev.v) ? prev.v : R.start;
   const state = Object.assign({}, prev || {}, { v: cur, n, plays, noPlays: n - plays, checkedAt: now });
-  /* LOCKED NOTE #170: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #606: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (prev && typeof prev === "object" && within(prev.v) && within(prev.prev) && Number(prev.changedAt) > 0 && !prev.rolledBack) {
     const after = set.filter((r) => r.t > prev.changedAt), nw = scoreAt(after, cur), old = scoreAt(after, prev.prev);
     if (nw.k >= R.rollbackAfter) {
@@ -74,7 +66,6 @@ export function tuneEdge(rows, prev, now, R) {
           log: { action: "rollback", from: cur, to: prev.prev, reason: `next ${nw.k} plays at ${pts(cur)}: ${nw.w}W ${nw.k - nw.w}L (${nw.u} points); ${pts(prev.prev)} would have scored ${old.u} on the same games` } };
       }
       state.prev = undefined; state.changedAt = undefined;
-    /* LOCKED NOTE #343: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     } else if (!(prev.changedAt <= now && now - prev.changedAt <= R.windowDays * 864e5)) { state.prev = undefined; state.changedAt = undefined; /* hardly a game passes it: the waiting ends with the window, and it is learnt again */
     } else return { state: Object.assign(state, { status: "checking the last change (" + nw.k + "/" + R.rollbackAfter + " plays)" }), log: null, n };
   }
@@ -94,7 +85,6 @@ export function tuneEdge(rows, prev, now, R) {
 }
 export function tuneAll(rows, prev, now, R) {
   R = R || R0; const groups = new Map(), seen = new Set();
-  /* LOCKED NOTE #879: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   rows.forEach((r) => { const k = r.lg + "|" + r.mk + "|" + (r.id || JSON.stringify(r)); /* a row without a number is known by all it says */ if (seen.has(k)) return; seen.add(k); const g = r.lg + "\u0001" + r.mk; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
   const old = (prev && prev.leagues) || {}, leagues = Object.create(null), counts = Object.create(null), log = ((prev && prev.changelog) || []).slice();
   groups.forEach((list, g) => {
@@ -103,15 +93,12 @@ export function tuneAll(rows, prev, now, R) {
     if (res.n >= R.minRows || p) (leagues[lg] = leagues[lg] || {})[mk] = res.state;
     if (res.log) log.unshift(Object.assign({ at: now, league: lg, market: mk }, res.log));
   });
-  /* LOCKED NOTE #555: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   Object.keys(old).forEach((lg) => Object.keys(old[lg] || {}).forEach((mk) => { if (now - Number(old[lg][mk] && old[lg][mk].checkedAt) > R.windowDays * 864e5) return; /* its last game is over the window: forgotten */ if (!(leagues[lg] && leagues[lg][mk])) (leagues[lg] = leagues[lg] || {})[mk] = Object.assign({}, old[lg][mk], { n: 0, plays: 0, noPlays: 0, status: "waiting 0/" + R.minRows }); /* kept for when its matches come back, but it does not play without any */ }));
   return { ok: true, at: now, leagues, counts, changelog: log.slice(0, 100), rows: rows.length, rules: R };
 }
 export function edgePublic(doc) {
-  /* LOCKED NOTE #558: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const out = Object.create(null);
   Object.entries((doc && doc.leagues) || {}).forEach(([lg, ms]) => Object.entries(ms || {}).forEach(([mk, s]) => {
-    /* LOCKED NOTE #483: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (s && Number.isFinite(s.v) && Number(s.n) >= R0.minRows && s.v >= R0.lo - 1e-9 && s.v <= R0.hi + 1e-9 && Math.abs(s.v - R0.start) > 1e-9) (out[lg] = out[lg] || Object.create(null))[mk] = { v: s.v, n: s.n, status: s.status };
   }));
   return out;

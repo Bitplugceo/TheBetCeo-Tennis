@@ -9,9 +9,7 @@ export function tally(rows) {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) (async () => {
   const store = openStore(), rows = [], days = (await store.list(PREFIX + "days/")).filter((k) => /\d{4}-\d\d-\d\d\.json\.gz$/.test(k)).sort();
-  /* LOCKED NOTE #328: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const k of days) for (const [id, g] of Object.entries(((await store.json(k)) || {}).games || {})) for (const b of ["sb", "cb"]) if (g && g[b]) rows.push([b, b === "cb" && g.cb.id ? String(g.cb.id) : id, g.c, g.l, Object.keys(g[b].m || {})]);
-  /* LOCKED NOTE #925: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const k of await store.list(PREFIX + "raw/")) { let p = null; try { p = JSON.parse(await store.text(k)); } catch (_e) { continue; } if (p && p.raw) { let q = null; try { q = p.src === "cb" ? packCloudbet(p.raw, p.at) : packSporty(p.raw, p.page, p.at); } catch (_e) { console.log("not readable: " + k); } for (const g of (q && q.g) || []) if (g) rows.push([p.src === "cb" ? "cb" : "sb", g.i, g.c, g.l, Object.keys(g.m || {})]); } }
   const snap = await store.json("tennis/v2/sb/snapshot.json").catch(() => null); if (snap) console.log("SportyBet's list now: " + snap.n + " kept, left out " + JSON.stringify(snap.skipped) + ", the list says " + snap.totalNum);
   console.log(days.length + " days"); for (const [k, o] of Object.entries(tally(rows)).sort()) console.log(k + ": " + JSON.stringify(o));

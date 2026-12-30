@@ -1,4 +1,4 @@
-/* LOCKED NOTE #221 (LOCKED #221) */
+/* Holds the owner's choices: LOCKED #3. */
 /* What the check of the audit fixes of 25 Dec 2026 found and put right in this engine. Real code on made-up data; nothing goes out to the net. */
 import fs from "node:fs"; import vm from "node:vm";
 const text = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), page = text("index.html"); let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " " + JSON.stringify(x).slice(0, 400))); } };
@@ -18,38 +18,27 @@ const quiet = (name) => { const i = page.search(new RegExp("(?:async )?function 
   const api = new Function("localStorage", "KEY", "var mem = null, memLost = false; " + src.slice(a, z) + "; return { load: load, save: save, clear: clearTok };")({ getItem: () => stored.v, setItem: () => { throw new Error("full"); }, removeItem: () => { throw new Error("blocked"); } }, "K");
   const first = api.load().token; api.clear(); const gone = api.load(); api.save({ token: "new", exp: Date.now() + 9e6 }); const now = api.load().token; api.clear(); ok("a thrown away unlock stays gone, a new one counts", first === "old" && gone === null && now === "new" && api.load() === null, [first, gone, now]);
   ok("the page runs the same lock", page.includes(src.slice(a, z).replace(/^.*LOCKED NOTE #.*\n/gm, "").trim().split("\n")[0])); }
-/* LOCKED NOTE #223 (LOCKED #223): the matches that wait for a result show the names of the players */
 { const names = new Function(quiet("tnV2Names") + "; return tnV2Names;")(); ok("a waiting match shows its players", names({ players: ["Made Up", "Player Two"] }) === "Made Up vs Player Two" && names({ home: "A", away: "B" }) === "A vs B" && names({}) === "? vs ?"); }
-/* LOCKED NOTE #224 (LOCKED #224): the SportyBet queue: only a good answer forgives a pause; an error answer is never handed out again; a queue that can not be reached is an answer, not a crash */
 { const G = await import("../worker/gate.js"), old = globalThis.fetch, g = new G.SbGate(null, {}); await g.ready; let body = "{}", st = 200, n = 0; globalThis.fetch = async () => { n++; return new Response(body, { status: st }); };
   const ask = async () => { g.s.nextAt = 0; g.s.pausedUntil = 0; if (g.s.turn) g.s.turn.read = { want: {} }; g.s.pauseMs = 7e5; const r = await g.one({ path: "x/" + body.length, method: "GET", kind: "list", reuseMs: 6e4 }); return [r.reused === true, g.s.pauseMs]; };
   body = '{"bizCode":19999,"data":null}'; const bad = [await ask(), await ask()]; body = "err"; st = 500; const five = await ask(); st = 200; body = '{"bizCode":10000,"data":[]}'; const good = [await ask(), await ask()]; globalThis.fetch = old;
   ok("an error answer keeps the pause and is not reused", !bad[0][0] && !bad[1][0] && bad[1][1] === 7e5 && five[1] === 7e5, [bad, five]); ok("a good answer ends the pause and is reused", good[0][1] === 0 && good[1][0] === true, good);
   const env = { "SB_GATE": { idFromName: () => "x", get: () => ({ fetch: async () => { throw new Error("no road"); } }) } }, r = await G.sbGate(env, { path: "x" }).catch((e) => ({ threw: String(e) })); ok("a queue that can not be reached gives an error answer", r.gate === "error" && /no road/.test(r.error), r); }
-/* LOCKED NOTE #225 (LOCKED #225): odd league names and odd values in the learning rows */
 { const L = await import("../worker/league-trust.js"), src = text("worker/league-trust.js") + text("worker/edge-learn.js"); ok("a league called like a built-in word is a league", !/leagues = \{\}|counts = \{\}/.test(src)); }
-/* LOCKED NOTE #226 (LOCKED #226): a stored list of used games in the wrong shape starts empty */
 { const src = quiet("rndLoad"), RND = { used: {}, codes: [] }; new Function("RND", "RND_KEY", "root", "BK_MAX", "bkClean", src + "; rndLoad();")(RND, "K", { localStorage: { getItem: () => JSON.stringify({ used: [1, 2], codes: [null, { code: "ABC" }] }) } }, 60, (c) => c); ok("used games are a list by name", !Array.isArray(RND.used) && RND.codes.length === 1, RND); }
-/* LOCKED NOTE #227 (LOCKED #227): a hole in the bookmaker's list does not stop the daily line reading */
 { const L = await import("../tools/lines-core.mjs"); let r = null; try { r = L.packSporty({ data: { tournaments: [null, { events: [null, 3] }] } }, 1, Date.now()); } catch (e) { r = String(e); } ok("holes in the list are passed over", r && typeof r === "object", r); }
-/* LOCKED NOTE #228 (LOCKED #228): a yes/no value or a blank is not a number */
 { const f = new Function("return " + (page.match(/function fin\(x\) \{ return \(typeof[^\n]*/) || ["null"])[0].replace(/^\s*/, ""))(); ok("only numbers are numbers", f(3) && f("3.5") && !f(true) && !f(" ") && !f([4]) && !f(null)); }
 /* a blank line is no line on the Auto Parlay list */
 { const f = new Function(quiet("lineOf") + "; return lineOf;")(); ok("a blank or a yes/no value is shown as the pick says", f({ line: "", pick: "OVER 45.5" }) === "45.5" && f({ line: true, pick: "UNDER 7" }) === "7" && f({ line: 0, pick: "" }) === "0" && f({ line: "5.5" }) === "5.5"); }
 /* what was put right on 25 December 2026: the winner market, two deleted pairs of leagues and the open faults of the audit */
-/* LOCKED NOTE #229 (LOCKED #229) */
 { const gone = JSON.parse(page.match(/const TN_REMOVED_MARKETS = new Set\((\[[^\]]*\])\)/)[1]); ok("no winner market", gone.includes("mw") && gone.includes("fw") && !/const TN_MARKETS = \{[^\n]*\b(mw|fw|winner):/.test(page), gone); }
-/* LOCKED NOTE #230 (LOCKED #230) */
 { const line = page.split("\n").find((l) => l.includes("codes are in Booked codes below")); ok("a split without a code does not point to codes", /\(okCodes \? " · codes are in Booked codes below" : ""\) \+ "<\/div>"/.test(line)); }
-/* LOCKED NOTE #231 (LOCKED #231) */
 { ok("a number that nobody reads is not written", !/g\.nPlays = res\.n/.test(page)); }
-/* LOCKED NOTE #232 (LOCKED #232) */
 { const a = page.indexOf('  var push = { on: false, err: "", checked: false }'), z = page.indexOf("window.appNotifyPanel = panel;", a), body = page.slice(page.indexOf("  function panel() {", a), z), els = {}, made = [];
   const el = (k) => els[k] || (els[k] = { onclick: null, innerHTML: "", textContent: "", disabled: false }), doc = { getElementById: () => null, createElement: () => ({ setAttribute() {}, querySelector: el, querySelectorAll: () => [], remove() {}, set innerHTML(v) { made.push(v); }, get innerHTML() { return made[made.length - 1]; } }), body: { appendChild() {} } };
   const box = new Function("document", "Notification", "let allowed = 'default'; " + page.slice(a, page.indexOf("\n", a)) + " const NAME = 'X', cfg = () => ({ settled: true, ap: true }), saveCfg = () => {}, perm = () => allowed, sendWatch = () => {}, show = async () => true, api = async () => ({ ok: true }); Notification.requestPermission = async () => { allowed = 'granted'; }; const ensurePush = async () => { push.on = true; push.checked = true; if (redraw) redraw(); return true; }; " + body + "; return panel;")(doc, {});
   box(); const before = made[0]; await els["[data-go]"].onclick.call(els["[data-go]"]);
   ok("the panel first offers to turn notifications on", /not asked yet/.test(before) && />Enable notifications</.test(before)); ok("after turning on it says so at once", /allowed/.test(els["[data-st]"].innerHTML) && /arrives with the app closed/.test(els["[data-st]"].innerHTML) && els["[data-go]"].textContent === "Send test from the server", els); }
-/* LOCKED NOTE #233 (LOCKED #233) */
 { const move = new Function(quiet("waitAgain") + "; " + quiet("apToDay") + "; return apToDay;")(), g = { dayKey: "2026-12-25", status: "play", at: 5, best: { x: 1 }, alts: [1], err: "" }, same = Object.assign({}, g, { best: g.best });
   ok("a game on the same day stays as it is", move(same, "2026-12-25") === false && same.status === "play" && same.best === g.best); ok("a game moved to another day waits there for a new prediction", move(g, "2026-12-26") === true && g.dayKey === "2026-12-26" && g.status === "pending" && g.best === null && g.alts.length === 0 && g.at === 0, g); }
 console.log("verified fixes: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

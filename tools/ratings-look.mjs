@@ -27,7 +27,6 @@ else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [name, cfg] of runs) {
     const R = await Promise.all(Array.from({ length: N }, (_, part) => new Promise((ok, no) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { cfg, part, parts: N } }); w.on("message", ok); w.on("error", no); w.on("exit", () => no(new Error("a thread stopped without an answer"))); }))), n = [0, 1].map((b) => R.reduce((s, r) => s + r.n[b], 0));
     console.log("== " + name + ": " + n.join(" and ") + " matches (before July 2025 | since); level outside its bounds in " + [0, 1].map((b) => R.reduce((s, r) => s + r.out[b], 0)).join(" and "));
-    /* LOCKED NOTE #582: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (const k of new Set(R.flatMap((r) => Object.keys(r.sums)))) console.log("  total games, " + k + ": " + [0, 1].map((b) => { const S = new Float64Array(11); R.forEach((r) => r.sums[k] && r.sums[k][b].forEach((x, i) => { S[i] += x; })); const c = solve(S); return c ? "shift " + f(c[0], 2) + ", level " + f(c[1], 2) + ", gap " + f(c[2], 2) + ", real spread / called " + f(Math.sqrt(S[9] / S[10]), 3) : "-"; }).join(" | "));
     console.log("  loss " + MARKETS.join(" ") + " all"); WAYS.forEach(([k, u, t], j) => console.log("  level x" + k + (u ? ", its uncertainty counts" : "") + (t ? ", day " + t : "") + ": " + [0, 1].map((b) => Array.from({ length: 8 }, (_, h) => f(R.reduce((s, r) => s + r.L[b][j][h], 0) / n[b])).join(" ")).join(" | ")));
   }

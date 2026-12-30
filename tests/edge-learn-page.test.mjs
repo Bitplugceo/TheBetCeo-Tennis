@@ -1,5 +1,3 @@
-/* LOCKED NOTE #1888 (LOCKED #1888): The list of learnt minimums shows only what is used. */
-/* LOCKED NOTE #1926 (LOCKED #1926): issue 764, LOCKED NOTE #1948 (LOCKED #1948): issue 907, LOCKED NOTE #1965 (LOCKED #1965): issue 1145, LOCKED NOTE #2027 (LOCKED #2027): issue 1840, LOCKED NOTE #2041 (LOCKED #2041): issue 2009, LOCKED NOTE #2058 (LOCKED #2058): issue 2182, LOCKED NOTE #2076 (LOCKED #2076): issue 2400. Fixed for good, see LOCKED-NOTES.md. */
 /* TN-EDGE-LM-V1 page side: the learnt minimum of a league + market is used for that league + market only; every other one
    keeps the 3-point starting value; out-of-range values are ignored. Every network request is aborted.
    Run: node tests/edge-learn-page.test.mjs */

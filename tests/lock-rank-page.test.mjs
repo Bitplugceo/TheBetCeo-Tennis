@@ -1,4 +1,3 @@
-/* LOCKED NOTE #1933 (LOCKED #1933): issue 791, LOCKED NOTE #1951 (LOCKED #1951): issue 920, LOCKED NOTE #1993 (LOCKED #1993): issue 1425, LOCKED NOTE #2047 (LOCKED #2047): issue 2042, LOCKED NOTE #2068 (LOCKED #2068): issue 2314. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCK-RANK-V1 on the tennis page: the real tnV2RenderRows with the shared lock module and a synthetic tracker history.
    Synthetic numbers only; every non-file request is aborted. */
 import { createRequire } from "module"; const require = createRequire(import.meta.url); const { chromium } = require("playwright");
@@ -43,11 +42,11 @@ ok("the current rule's choice is still recorded", R.b.locks[0][2] === true && R.
 ok("the why list names the evidence rule", /Chosen by the evidence rule/.test(R.b.text));
 /* weak tests of the list, part 39 */
 { const J = JSON.stringify, two = (l) => J(l.map((x) => x.slice(1)));
-  ok("#791 all four marks of both rows, without a history and with one", two(R.a.locks) === '[[true,true,true,"current"],[false,false,false,"current"]]' && two(R.b.locks) === '[[false,true,false,"evidence"],[true,false,true,"evidence"]]', J([R.a.locks, R.b.locks]));
-  ok("#920 the lock sign stands on the screen, only at the chosen row", J(R.a.cells.map((c) => c[2])) === "[true,false]" && J(R.b.cells.map((c) => c[2])) === "[false,true]" && R.a.cells[0][0].endsWith(" 🔒") && !R.a.cells[1][0].includes("🔒"), J([R.a.cells, R.b.cells]));
-  ok("#1425 the highest win chance is the lock, not the biggest edge or the best grade", two(R.c.locks) === '[[false,false,false,"current"],[true,true,true,"current"],[false,false,false,null]]' && J(R.c.cells.map((c) => c[2])) === "[false,true,false]", J(R.c.locks));
-  ok("#2042 a NO PLAY never gets the lock, however high its number and however well its market did", R.d.locks[2][1] === false && R.d.locks[2][3] === false && R.d.locks.filter((x) => x[1]).length === 1 && R.d.cells[2][2] === false && !R.e.locks[0][1] && !R.e.cells[0][2] && !/Chosen by/.test(R.e.text), J([R.d.locks, R.e.locks]));
-  ok("#2314 the screen shows the pick and the grade of each row itself", R.c.cells.every((c, i) => { const no = R.c.was[i] === "NO PLAY", n = (/[\d.]+/.exec(R.c.was[i]) || [""])[0]; return no ? /^NO PLAY/.test(c[0]) && c[1] === "NaN" : c[0].includes(n) && n !== "" && c[1] === ["B", "C"][i]; }), J([R.c.was, R.c.cells])); }
+  ok("all four marks of both rows, without a history and with one", two(R.a.locks) === '[[true,true,true,"current"],[false,false,false,"current"]]' && two(R.b.locks) === '[[false,true,false,"evidence"],[true,false,true,"evidence"]]', J([R.a.locks, R.b.locks]));
+  ok("the lock sign stands on the screen, only at the chosen row", J(R.a.cells.map((c) => c[2])) === "[true,false]" && J(R.b.cells.map((c) => c[2])) === "[false,true]" && R.a.cells[0][0].endsWith(" 🔒") && !R.a.cells[1][0].includes("🔒"), J([R.a.cells, R.b.cells]));
+  ok("the highest win chance is the lock, not the biggest edge or the best grade", two(R.c.locks) === '[[false,false,false,"current"],[true,true,true,"current"],[false,false,false,null]]' && J(R.c.cells.map((c) => c[2])) === "[false,true,false]", J(R.c.locks));
+  ok("a NO PLAY never gets the lock, however high its number and however well its market did", R.d.locks[2][1] === false && R.d.locks[2][3] === false && R.d.locks.filter((x) => x[1]).length === 1 && R.d.cells[2][2] === false && !R.e.locks[0][1] && !R.e.cells[0][2] && !/Chosen by/.test(R.e.text), J([R.d.locks, R.e.locks]));
+  ok("the screen shows the pick and the grade of each row itself", R.c.cells.every((c, i) => { const no = R.c.was[i] === "NO PLAY", n = (/[\d.]+/.exec(R.c.was[i]) || [""])[0]; return no ? /^NO PLAY/.test(c[0]) && c[1] === "NaN" : c[0].includes(n) && n !== "" && c[1] === ["B", "C"][i]; }), J([R.c.was, R.c.cells])); }
 ok("no page errors", errors.length === 0, errors.join(" | "));
 console.log("tennis lock-rank page tests: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

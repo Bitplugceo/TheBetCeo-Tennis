@@ -33,13 +33,11 @@ export const REBUILD_MS = 10 * 60e3;
 export const MAX_EVENTS = 160;
 const SB_MARKET = { gh: ["187", "hcp"], sh: ["188", "hcp"], tg: ["189", "total"], pa: ["190", "total"], pb: ["191", "total"], fh: ["203", "hcp"], ft: ["204", "total"] };
 
-/* LOCKED NOTE #2131: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export const SKEW_MS = 5 * 60e3; /* a page read in this same pass is a little later than its beginning */
 export function snapshotAgeMs(snap, now) {
   if (!snap || !snap.at) return Infinity;
   const pa = snap.pageAt && Object.values(snap.pageAt).map(Number).filter((x) => x > 0);
   const oldest = pa && pa.length ? Math.min(...pa) : Number(snap.at);
-  /* LOCKED NOTE #2187: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return oldest > now + SKEW_MS ? Infinity : Math.max(0, now - oldest); /* a time that is still to come is no reading */
 }
 
@@ -54,7 +52,6 @@ export function srCompactDay(js) {
         hid: m.teams.home.uid != null ? "sr:competitor:" + m.teams.home.uid : null, aid: m.teams.away.uid != null ? "sr:competitor:" + m.teams.away.uid : null });
     }); }); });
   } catch (_e) {}
-  /* LOCKED NOTE #2112: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const seen = new Set(); return out.filter((g) => !seen.has(g.id) && seen.add(g.id)); /* a match that stands twice is one match */
 }
 
@@ -93,7 +90,6 @@ export async function buildSupplement(deps, now) {
   const events = [], skipped = { started: 0, league: 0, noSportradar: 0, noLines: 0, cap: 0, twice: 0 }, byId = new Map(), openOf = (x) => x.L.filter((l) => l[5] && l[7]).length;
   const list = (fx.events || []).filter((e) => e && e.home && e.away).map((e) => Object.assign(e, { _t: Date.parse(e.cutoffTime || e.startTime || "") })).sort((x, y) => x._t - y._t);
   for (const e of list) {
-    /* LOCKED NOTE #2081: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!(e._t > now) || (e.status && String(e.status) !== "TRADING")) { skipped.started++; continue; }
     const comp = e._comp || {}, catName = comp.category && comp.category.name || "";
     if (leagueBlockReason(catName, comp.name, e.home.name, e.away.name, "")) { skipped.league++; continue; }
@@ -104,10 +100,8 @@ export async function buildSupplement(deps, now) {
     if (leagueBlockReason(g.cat, g.tn, g.h, g.a, "")) { skipped.league++; continue; }
     const all = sbLinesFromCloudbet(e, p.swapped);
     if (!all.length) { skipped.noLines++; continue; }
-    /* LOCKED NOTE #2089: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const packed = packEvent({ eventId: id, start: Math.max(g.uts * 1000, e._t), cat: g.cat, catId: g.catId, tid: g.tid, tn: g.tn, h: g.h, a: g.a, hid: g.hid, aid: g.aid, src: "cloudbet", nMarkets: null, main: sbPickMain(all), all });
     packed.cbId = String(e.id); packed.src = "cloudbet";
-    /* LOCKED NOTE #2098: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const had = byId.get(id); if (had !== undefined) { skipped.twice++; if (openOf(packed) > openOf(events[had])) events[had] = packed; continue; } /* one match, listed twice: the one with the most open lines */
     byId.set(id, events.length); events.push(packed);
   }
@@ -120,7 +114,6 @@ export function keepMissing(sup, prev, now) {
   /* only the days that could not be read: what Cloudbet took off a day it did answer is gone. Without a day in the error (or when nothing came at all) every day counts */
   const days = new Set((sup.errors || []).map((x) => x && x.date).filter(Boolean)), some = days.size > 0 && (sup.errors || []).every((x) => x && x.date), dayOf = (t) => new Date(t).toISOString().slice(0, 10), room = Math.max(0, MAX_EVENTS - sup.events.length);
   const have = new Set(sup.events.map((e) => e.id)), all = (prev.events || []).filter((e) => !have.has(e.id) && e.t > now && (!some || days.has(dayOf(e.t))) && Number(e.la || prev.at || 0) <= now + SKEW_MS && now - Number(e.la || prev.at || 0) < KEEP_MS), kept = all.slice(0, room).map((e) => Object.assign({}, e, { la: e.la || prev.at }));
-  /* LOCKED NOTE #2113: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const events = sup.events.concat(kept).sort((x, y) => x.t - y.t); return Object.assign({}, sup, { events, n: events.length, kept: kept.length }, all.length > kept.length ? { cut: all.length - kept.length } : null);
 }
 /* Cloudbet's match with the markets only SportyBet lists, their main lines pointed to anew */
@@ -129,7 +122,6 @@ function withMissing(c, e, at) {
   (e.L || []).forEach((x, i) => { if (!have.has(x[0])) { to.set(i, L.length); L.push(x); } });
   if (!to.size) return c;
   Object.entries(e.M || {}).forEach(([k, v]) => { if (!M[k] && to.has(v[0])) M[k] = [to.get(v[0]), v[1]]; });
-  /* LOCKED NOTE #2097: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const lm = Object.assign({}, c.lm); [...to.keys()].forEach((i) => { lm[e.L[i][0]] = at; }); return Object.assign({}, c, { L, M, lm }); /* lm: when each market that is not Cloudbet's was read */
 }
 export function servedSnapshot(snap, sup, now) {
@@ -140,15 +132,13 @@ export function servedSnapshot(snap, sup, now) {
   cb.forEach((e) => { if (e.tid && e.tn && !name[e.tid]) name[e.tid] = { cat: e.cat, tn: e.tn }; });
   (snap && snap.events || []).forEach((e) => {
     const c = cb.get(e.id), at = readAt(e);
-    /* LOCKED NOTE #50: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #2167: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    /* LOCKED NOTE #1: chosen by the owner, see LOCKED-NOTES.md. */
     if (!c) { events.push(Object.assign({}, lineOnlyEvent(e), { la: at }, name[e.tid])); return; }
     if (now - at <= SB_FRESH_MS) cb.set(e.id, withMissing(c, lineOnlyEvent(e), at));
   });
   const n = cb.size; cb.forEach((e) => events.push(Object.assign({}, e, { la: e.la || sup.at }, name[e.tid])));
   events.sort((x, y) => x.t - y.t);
   /* what is told about SportyBet's pages stands apart: it says nothing about this list */
-  /* LOCKED NOTE #2175: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of ["pages", "nPages", "pageSize", "totalNum", "pageAt", "partial", "partialReason", "next", "newestAt", "skippedBy"]) { if (k in rest) sporty[k] = rest[k]; delete rest[k]; }
   /* the number of this very list: it is another one whenever a match, a line or a time in it is */
   const at = Math.max(Number(snap && snap.at) || 0, Number(sup && sup.at) || 0), text = JSON.stringify(events); let ver = 2166136261; for (let i = 0; i < text.length; i++) ver = Math.imul(ver ^ text.charCodeAt(i), 16777619); ver = (ver >>> 0) || 1;

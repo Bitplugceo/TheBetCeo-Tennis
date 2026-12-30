@@ -3,7 +3,6 @@ export const MARKET_KEYS = ["tg", "gh", "pa", "pb", "sh", "ft", "fh"];
 /* Design: The removed markets are never stored or settled. */
 export const REMOVED_MARKETS = new Set(["mw", "fw", "ts", "wt"]);
 
-/* LOCKED NOTE #570: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function normName(n) { return String(n || "").replace(/[øæœßłđðþı]/gi, (c) => ({ "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i" })[c.toLowerCase()]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export function nameKey(n) { return normName(n).split(" ").filter(Boolean).sort().join(" "); }
 export const isDoubles = (h, a) => /\//.test(String(h || "") + String(a || ""));
@@ -27,7 +26,6 @@ export function compactEvent(e, t) {
 }
 
 export const isEnded = (row) => row && row.st === "Ended";
-/* LOCKED NOTE #183: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export const isVoidStatus = (st) => /cancel|walkover|forfeit|no contest|abandon/i.test(String(st || ""));
 export const isRetiredStatus = (st) => /retired|defaulted/i.test(String(st || ""));
 export const isTerminal = (row) => row && (isEnded(row) || isVoidStatus(row.st) || isRetiredStatus(row.st));
@@ -35,7 +33,6 @@ export const isTerminal = (row) => row && (isEnded(row) || isVoidStatus(row.st) 
 export function finalOf(row) {
   if (!isEnded(row)) return null;
   const sets = (row.g || []).map((s) => (Array.isArray(s) ? [Number(s[0]), Number(s[1])] : [NaN, NaN]));
-  /* LOCKED NOTE #2105: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   while (sets.length > 1 && Array.isArray(row.g[sets.length - 1]) && row.g[sets.length - 1].every((x) => x === 0 || x === "0")) sets.pop(); /* a source fills up with 0-0: an empty set at the end is none */
   if (!sets.length || sets.some((s) => s.length !== 2 || !s.every((x) => Number.isInteger(x) && x >= 0) || s[0] === s[1])) return null;
   const ss = String(row.ss || "").split(":").map(Number);
@@ -47,7 +44,6 @@ export function finalOf(row) {
   for (let i = 0; i < n; i++) {
     const [x, y] = sets[i], w = Math.max(x, y), l = Math.min(x, y), last = i === n - 1;
     if (ra === W || rb === W) return null;
-    /* LOCKED NOTE #568: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const decider = last && (n === 3 || n === 5) && ra === rb, mtb = decider && n === 3 && (w >= 10 && w - l >= 2 || (w === 1 && l === 0)); if (last) lastMtb = mtb;
     const ok = (w === 6 && l <= 4) || (w === 7 && (l === 5 || l === 6)) || (mtb && (w === 1 || (w - l >= 2 && (w === 10 || w - l === 2)))) || (decider && !mtb && ((w >= 8 && w - l === 2) || (w === 13 && l === 12)));
     if (!ok) return null;
@@ -69,7 +65,6 @@ export function actualOf(mk, f) {
   return null;
 }
 /* the score of the part a market is about, player A first: games, sets for the set handicap, the first set for its own markets */
-/* LOCKED NOTE #118: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function scoreOf(mk, f) {
   const s = f && f.sets && f.sets[0], two = (a, b) => (Number.isInteger(a) && Number.isInteger(b) ? a + " - " + b : undefined);
   return !f ? undefined : mk === "ft" || mk === "fh" ? (s ? two(s[0], s[1]) : undefined) : mk === "sh" ? two(f.sa, f.sb) : two(f.gA, f.gB);
@@ -78,12 +73,9 @@ export function scoreOf(mk, f) {
 const SIDES = { tg: "OU", ft: "OU", pa: "OU", pb: "OU", gh: "AB", sh: "AB", fh: "AB" };
 export const sideFits = (k, side) => { const s = Object.prototype.hasOwnProperty.call(SIDES, String(k)) ? SIDES[k] : ""; return s === "OU" ? side === "OVER" || side === "UNDER" : s === "AB" ? side === "A" || side === "B" : false; };
 /* a number, or a text that is one: spaces, a list or a true are none */
-/* LOCKED NOTE #2166: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const isNumeric = (x) => (typeof x === "number" ? Number.isFinite(x) : typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x)));
 export function gradeOf(p, actual) {
   if (!p || REMOVED_MARKETS.has(p.marketKey)) return null;
-  /* LOCKED NOTE #15: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #778: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!isNumeric(actual)) return null; const a = Number(actual), line = typeof p.line === "number" || typeof p.line === "string" && p.line.trim() !== "" ? Number(p.line) : NaN; /* a true, a list or an empty text is no line */
   if (p.side === "OVER" || p.side === "UNDER") { if (!Number.isFinite(line)) return null; return Math.abs(a - line) < 1e-9 ? "push" : (a > line) === (p.side === "OVER") ? "win" : "loss"; }
   if (p.side !== "A" && p.side !== "B") return null;
@@ -98,7 +90,6 @@ export function gamesLeft(S, bo, mtb) {
   const need = (bo + 1) / 2, ENDS = [[6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [7, 5], [7, 6]], full = (x) => ENDS.some((e) => (e[0] === x[0] && e[1] === x[1]) || (e[0] === x[1] && e[1] === x[0])); if (bo !== 3 && bo !== 5) return null;
   let wa = 0, wb = 0, d = 0, i = 0; const last = (n) => n === bo - 1;
   for (; i < S.length && full(S[i]) && !(last(i) && mtb); i++) { d += S[i][0] - S[i][1]; if (S[i][0] > S[i][1]) wa++; else wb++; }
-  /* LOCKED NOTE #484: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (i < S.length - 1) return null; /* a set that is not over with another one after it: the score is not to be trusted */
   if (wa >= need || wb >= need) return [d, d];
   let lo = Infinity, hi = -Infinity; const cur = S[i] || null, any = [[6, 0], [7, 6], [6, 7], [0, 6]];
@@ -109,21 +100,18 @@ export function gamesLeft(S, bo, mtb) {
 export function settleRetiredRow(p, row, opt) {
   if (!p || !row || REMOVED_MARKETS.has(p.marketKey)) return null;
   const _rawS = (row.g || []).map((s) => (Array.isArray(s) ? [Number(s[0]), Number(s[1])] : [NaN, NaN])), _okS = (s) => s.length === 2 && s.every((x) => Number.isInteger(x) && x >= 0) && !(s[0] === 0 && s[1] === 0), _badS = _rawS.findIndex((s) => !_okS(s)); const S = _badS < 0 ? _rawS : _rawS.slice(_badS + 1).some(_okS) ? [] : _rawS.slice(0, _badS);
-  /* LOCKED NOTE #360: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!_rawS.length) return null; /* without a score nothing can be said yet: the second source is asked, and a pick without any result is dropped after seven days */
   const score = S.map((s) => s.join("-")).join(" ") || "no games";
   const voidIt = (why) => ({ status: "void", actual: null, note: "retired (" + score + "): " + why });
   if (AB.has(p.marketKey)) {
     if (p.side !== "A" && p.side !== "B") return null;
     const bo = Number(p.bo || p.bestOf);
-    /* LOCKED NOTE #569: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const done = (x) => !!x && ((Math.max(x[0], x[1]) === 6 && Math.min(x[0], x[1]) <= 4) || (Math.max(x[0], x[1]) === 7 && (Math.min(x[0], x[1]) === 5 || Math.min(x[0], x[1]) === 6))), sound = S.every((x, i) => i === S.length - 1 || done(x)); /* a set that can not be over with another one after it: the score is not to be trusted */
     let lo = NaN, hi = NaN, now = NaN, whole = "";
     if (p.marketKey === "fh" && sound && S[0] && done(S[0])) { lo = hi = now = S[0][0] - S[0][1]; }
     if (p.marketKey === "sh" && sound && (bo === 3 || bo === 5)) {
       const need = (bo + 1) / 2, full = S.filter((x, i) => i < S.length - 1 || done(x));
       const wa = full.filter((x) => x[0] > x[1]).length, wb = full.filter((x) => x[1] > x[0]).length;
-      /* LOCKED NOTE #1006: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       lo = wa - need; hi = need - wb; now = wa - wb; if (wa >= need || wb >= need) lo = hi = now; /* already won: nothing is left open */
     }
     if (p.marketKey === "gh") { const mtb = !!(opt && typeof opt.mtbPossible === "function" && opt.mtbPossible(p)), r = S.length ? gamesLeft(S, bo, mtb) : null; const C = mtb && bo === 3 ? S.slice(0, 2) : S; /* points are not games */ if (r) { lo = r[0]; hi = r[1]; now = C.reduce((t, x) => t + x[0] - x[1], 0); whole = C.reduce((t, x) => t + x[0], 0) + " - " + C.reduce((t, x) => t + x[1], 0); } }
@@ -139,21 +127,17 @@ export function settleRetiredRow(p, row, opt) {
     const done = !!s && ((w === 6 && l <= 4) || (w === 7 && (l === 5 || l === 6)));
     a = s ? s[0] + s[1] : NaN; decided = Number.isFinite(a) && (done || a > line);
   } else if (p.marketKey === "tg" || p.marketKey === "pa" || p.marketKey === "pb") {
-    /* LOCKED NOTE #919: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const dec = Number(p.bo || p.bestOf) || 3, mtbPossible = !!(opt && typeof opt.mtbPossible === "function" && opt.mtbPossible(p));
-    /* LOCKED NOTE #323: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const g = S.filter((x, i) => !(mtbPossible && dec === 3 && i === 2)); /* only the third set of a best of three can be a match tiebreak */
     const gA = g.reduce((t, x) => t + x[0], 0), gB = g.reduce((t, x) => t + x[1], 0);
     a = p.marketKey === "tg" ? gA + gB : p.marketKey === "pa" ? gA : gB; decided = a > line;
   } else return null;
   if (!decided) return voidIt("line not passed");
   const status = gradeOf(p, a); if (!status) return null;
-  /* LOCKED NOTE #446: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { status, actual: a, score: p.marketKey === "ft" ? S[0].join(" - ") : S.reduce((t, x) => t + x[0], 0) + " - " + S.reduce((t, x) => t + x[1], 0), note: "retired (" + score + "): line already passed" };
 }
 export const STATIC_MTB_CATS = { "ITF": 0.2158, "Davis Cup": 0.0345, "ITF Men": 0.2941 };
 export function mtbPossibleOf(derivedCats) {
-  /* LOCKED NOTE #314: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return (p) => { if (!p) return false; const d = derivedCats && derivedCats[p.cat]; return Number(d && d.mtb) > 0 || STATIC_MTB_CATS[p.cat] > 0; }; /* a small sample without one does not prove that there are none */
 }
 
@@ -193,7 +177,6 @@ export function catStats(rows, minN) {
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   const out = {};
   by.forEach((o, cat) => {
-    /* LOCKED NOTE #909: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (o.n < (minN || 1)) return;
     const p3 = o.deciders / o.n;
     const t3 = !o.deciders ? 0 : o.three.length ? mean(o.three) : mean(o.firstTwo) + mean(o.setGames); /* a kind of tournament with only two-set or only three-set matches has its numbers too */
@@ -206,7 +189,6 @@ export function fitRatings(rows, opt) {
   const lambda = (opt && opt.lambda) || 3, iters = (opt && opt.iters) || 40;
   const pools = new Map();
   rows.forEach((row) => {
-    /* LOCKED NOTE #910: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (isDoubles(row.h, row.a) || isSimulated(row.cat)) return; const f = finalOf(row); if (!f) return; if (!nameKey(row.h) || !nameKey(row.a) || nameKey(row.h) === nameKey(row.a)) return; /* two players, each with a name */
     const g = genderOf(row.cat, row.tn) || "x"; const P = pools.get(g) || { m: [], idx: new Map(), names: [] }; pools.set(g, P);
     const id = (nm) => { const k = nameKey(nm); if (!P.idx.has(k)) { P.idx.set(k, P.names.length); P.names.push(nm); } return P.idx.get(k); };
@@ -218,7 +200,6 @@ export function fitRatings(rows, opt) {
     P.m.forEach(([i, j, y]) => { adj[i].push([j, y]); adj[j].push([i, -y]); });
     for (let it = 0; it < iters; it++) for (let i = 0; i < N; i++) { let s = 0; for (const [j, y] of adj[i]) s += y + r[j]; r[i] = s / (adj[i].length + lambda); }
     /* a player who stands in two pools (also in a mixed team cup) keeps the numbers of the one with the most matches */
-    /* LOCKED NOTE #322: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (let i = 0; i < N; i++) { const had = out[P.names[i]]; if (!had || adj[i].length > had[1]) out[P.names[i]] = [+r[i].toFixed(4), adj[i].length]; }
   });
   return out;

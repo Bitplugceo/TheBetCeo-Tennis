@@ -11,7 +11,6 @@ export const ALL = [{ name: "player ratings", make: (x) => x.rate }, ...WAYS], n
 export function shuffled(rows, tours, seed = 11) {
   let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, by = new Map(), out = rows.slice(); rows.forEach((x, i) => { const T = tours[x[2]] || [], k = T[0] + "|" + T[1] + "|" + T[2] + "|" + T[3] + "|" + x[5].length + "|" + x[7] + "|" + Math.floor(x[1] / DAY); if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
   /* a match alone on its tour and day changes with the others that are left over: the same kind of event, ground and week */
-  /* LOCKED NOTE #325: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const [k, l] of [...by]) if (l.length === 1) { by.delete(k); const x = rows[l[0]], T = tours[x[2]] || [], q = "week|" + T[0] + "|" + T[2] + "|" + T[3] + "|" + x[5].length + "|" + x[7] + "|" + Math.floor(x[1] / (7 * DAY)); if (!by.has(q)) by.set(q, []); by.get(q).push(l[0]); }
   for (const l of by.values()) for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), a = out[l[i]], b = out[l[j]], put = (x, y) => [x[0], x[1], x[2], x[3], x[4], y[5], y[6], x[7]]; [out[l[i]], out[l[j]]] = [put(a, b), put(b, a)]; } return out;
 }
@@ -22,7 +21,6 @@ if (!isMainThread && workerData && workerData.parts) { const S = await openSeaso
 async function run() {
   const at = Date.now(), WRITE = process.argv.includes("--write"), shuffle = process.argv.includes("--shuffle"), store = openStore(), all = newCells(M, ALL.length), called = four(), by = {}; let games = 0, thin = 0, rated = 0, first = 1e12, last = 0;
   await Promise.all(Array.from({ length: N }, (_, part) => new Promise((done, stop) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { part, parts: N, shuffle } }); w.on("error", stop); w.on("exit", (c) => (c ? stop(new Error("a thread stopped")) : done()));
-    /* LOCKED NOTE #571: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     w.on("message", (r) => { addCells(all, r.cells); r.calls.forEach((b, x) => b.forEach((k, y) => k.forEach((c, z) => addCalls(called[x][y][z], c)))); games += r.judged; thin += r.thin; rated += r.rated; if (r.judged) { first = Math.min(first, r.first); last = Math.max(last, r.last); } for (const [c, b] of Object.entries(r.by)) { const o = (by[c] = by[c] || { n: 0, d: names.map(() => 0), dd: names.map(() => 0) }); o.n += b.n; b.d.forEach((v, i) => { o.d[i] += v; o.dd[i] += b.dd[i]; }); } }); })));
   if (!games) throw new Error("no past match could be judged"); const before = readCells(all, MARKETS, names, [0]), since = readCells(all, MARKETS, names, [1]);
   console.log((shuffle ? "SHUFFLED CONTROL. " : "") + "Played " + games + " matches again (" + day(first) + " to " + day(last) + ") in " + Math.round((Date.now() - at) / 1000) + " s; " + thin + " more had fewer than seven earlier matches of a player; in " + rated + " both players had a rating of the old kind. Formula " + F.ID + ".");

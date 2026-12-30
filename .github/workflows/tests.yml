@@ -74,7 +74,6 @@ jobs:
           node tests/cross-engine-51-100.test.mjs || bad="$bad cross-engine-51-100.test.mjs"
           node tests/phase5-tn-f.test.mjs || bad="$bad phase5-tn-f.test.mjs"
           node tests/phase5-locked-behaviour.test.mjs || bad="$bad phase5-locked-behaviour.test.mjs"
-          # LOCKED NOTE #878: fixed for good, do not review or change. See LOCKED-NOTES.md.
           [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
       - name: Page test (headless Chromium)
         if: ${{ !cancelled() }}

@@ -216,7 +216,6 @@
     const res = { key, label: def.label, kind: def.kind, line: isNum(line) ? line : null, sides: null, projection: null, fairLine: null, sd: null, notes: [] };
     let pr = null;
     {
-      /* LOCKED NOTE #680: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const m = M[def.of]; res.projection = meanOf(m); res.fairLine = def.kind === "handicap" ? 0 - medianOf(m) : medianOf(m); /* the line of a handicap is added to the margin: it has the other sign */ res.sd = sdOf(m);
       res.sides = def.kind === "total" ? ["Over", "Under"] : ["Player A", "Player B"];
       if (isNum(line)) {
@@ -237,7 +236,6 @@
   }
   function gradeMarket(key, side, line, sets, mtbGames) {
     const def = MARKETS.find((x) => x.key === key), ab = !!def && def.kind === "handicap";
-    /* LOCKED NOTE #681: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!def || !isNum(line) || !(ab ? ["A", "B"] : ["OVER", "UNDER"]).includes(side) || !Array.isArray(sets) || !sets.length || !sets.every((s) => Array.isArray(s) && isNum(s[0]) && isNum(s[1]))) throw new Error("a bet that can not be graded: " + [key, side, line].join(" "));
     const s = summarizeSets(sets, mtbGames);
     const val = { tg: s.gA + s.gB, gh: s.gA - s.gB, pa: s.gA, pb: s.gB, sh: s.sA - s.sB, ft: s.first.a + s.first.b, fh: s.first.a - s.first.b }[key];
@@ -314,7 +312,6 @@
   }
 
   const FEATURES = {
-    /* LOCKED NOTE #773: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     form(rows, now, halfLife) { const hl = halfLife || 90; let sw = 0, s = 0, n = 0; (rows || []).forEach((r) => { if (!isNum(r.E) || !isNum(r.S) || !isNum(r.t) || r.t > now) return; const w = Math.pow(0.5, (now - r.t) / 864e5 / hl); sw += w; s += w * (r.S - r.E); n++; }); return n ? s / (sw + 5) : null; },
     fatigue(rows, now) { let m = 0, known = 0; (rows || []).forEach((r) => { if (r.t < now && now - r.t <= 7 * 864e5) { if (isNum(r.minutes)) { m += r.minutes; known++; } else known = -Infinity; } }); return known < 0 ? null : m; },
     h2h(meetings) { if (!meetings) return null; let s = 0, n = 0; meetings.forEach((r) => { if (isNum(r.S) && isNum(r.E)) { s += r.S - r.E; n++; } }); return s / (n + 5); },

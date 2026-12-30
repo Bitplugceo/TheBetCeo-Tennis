@@ -30,9 +30,8 @@ const TN_V2_KEYS = new Set(TN_V2_MARKETS.map((m) => m.k));
 const tnV2El = (id) => document.getElementById(id);
 function tnV2Num(id, signed) {
   const v = String((tnV2El(id) || {}).value || "").trim(); if (!v) return null;
-/* LOCKED NOTE #2270: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #22: chosen by the owner, see LOCKED-NOTES.md. */
   const r = !signed && v.match(/^(\d+(?:\.\d+)?)\s*[-\u2013\u2014]\s*(\d+(?:\.\d+)?)$/); if (r) return Number(r[1]) > 0 && Number(r[2]) > 0 ? Math.round(Number(r[1]) + Number(r[2])) / 2 : NaN; /* a range, however wide, counts with its middle, to the half */
-  /* LOCKED NOTE #973: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!(signed ? /^[+-]?\d+(\.\d+)?$/ : /^\+?\d+(\.\d+)?$/).test(v)) return NaN;
   return Number(v);
 }
@@ -49,10 +48,8 @@ function tnV2Pool(gender) {
 }
 function tnV2Category(lg) {
   const own = catStats(lg), gender = tnGenderKeyFromLabel(lg.name, lg.cat) || tnV2CatGender(lg.cat);
-  /* LOCKED NOTE #788: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const pool = tnV2Pool(gender) || tnV2Pool("") || { n: 0, avgTotal: 21.3, p3: 0.3, mtb: 0.1 }; /* nothing at all is known: the averages of the matches the page was built with */
   if (!own) return { cat: lg.cat, n: 0, avgTotal: pool.avgTotal, p3: pool.p3, mtb: pool.mtb, gender };
-  /* LOCKED NOTE #989: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const S = TNFormula.category(own, pool, TN_V2.priorN);
   return { cat: lg.cat, n: own.n, avgTotal: S.avgTotal, p3: S.p3, mtb: S.mtb, gender };
 }
@@ -65,7 +62,6 @@ const tnForm = (function () {
   const EVERY = 3 * 36e5, AGAIN = 60e3, st = { file: null, at: 0, tried: 0, error: null, fails: 0 }; let busy = null, timer = 0;
   function take(f) { if (!f || f.v !== 1 || !f.p || !f.base) throw new Error("not a ratings file"); if (f.id !== TNFormula.RATING_ID) throw new Error("ratings of another version"); st.file = f; st.at = Date.now(); st.error = null; st.fails = 0; }
   function pull(force) {
-    /* LOCKED NOTE #466: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (busy) return busy; const wait = /HTTP 40[13]|abort/i.test(st.error || "") ? 4500 : AGAIN; if (!force && ((st.file && Date.now() - st.at < EVERY) || (st.error && Date.now() - st.tried < wait))) return Promise.resolve(st.file); st.tried = Date.now();
     busy = (async () => { const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 15000);
       try { const gz = typeof DecompressionStream === "function", r = await fetch(TN_WORKER_URL + "/tn/form" + (gz ? "" : "?plain=1"), { credentials: "omit", signal: ctl.signal }); if (!r.ok) throw new Error("HTTP " + r.status); take(gz ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json()); }
@@ -78,7 +74,6 @@ const tnForm = (function () {
   if (typeof document !== "undefined" && typeof setTimeout === "function" && !(typeof TN_TEST_MODE !== "undefined" && TN_TEST_MODE)) { setTimeout(() => pull(false), 1200); setInterval(() => { if (!document.hidden) pull(false); }, 15 * 60e3); }
   /* a prediction waits for the ratings, at most eight seconds; after one failed try they are asked for again five seconds later. After three failures in a row the minute counts again */
   const nap = (ms) => new Promise((r) => setTimeout(r, ms)), good = () => !!st.file && !(Date.now() - Number(st.file.at) >= 4 * 864e5);
-  /* LOCKED NOTE #369: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const ready = () => (good() || (typeof TN_TEST_MODE !== "undefined" && TN_TEST_MODE) ? Promise.resolve(st.file) : Promise.race([busy || st.fails >= 3 ? pull(false) : nap(Math.max(0, st.tried + 5e3 - Date.now())).then(() => pull(true)), nap(8000).then(() => st.file)]));
   /* the honest win chance and its test, when it belongs to this version of the formula */
   const honest = () => { const F = st.file, H = F && F.honest; return H && Date.now() - F.at < 4 * 864e5 && H.id === "H1/" + TNFormula.ID ? H : null; };
@@ -87,7 +82,6 @@ const tnForm = (function () {
 const tnV2Calibrate = (C) => TNFormula.calibrate(C), tnV2Format = (lg, bo, C) => TNFormula.format(lg && lg.name, bo, C), tnV2P = (k) => TNFormula.par(tnV2X(), k);
 /* The games share of matches over best of five is turned into a strength with the table of best of three. Worked out: that moves a chance by 0.0003 to 0.0025, too little to change a pick, so the
    formula stays as it was tested on the past matches. */
-/* LOCKED NOTE #515: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const tnV2Candidates = (cal, format, C) => TNFormula.candidates(Object.assign({}, tnV2X(), { form: tnForm.of(tnV2X().fixture) }), cal, format, C), tnV2Distribution = TNFormula.distribution;
 
 function tnV2ReadInputs() {
@@ -127,10 +121,8 @@ function tnV2Evaluate(M, inputs, conf, calib) {
     const inp = inputs[m.k];
     const badLine = Number.isNaN(inp.line) || (inp.line !== null && Math.abs(inp.line * 2 - Math.round(inp.line * 2)) > 1e-9);
     const r = TNEngine.evaluateMarket(m.k, M, badLine ? null : inp.line);
-    /* LOCKED NOTE #455: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (calib && calib[m.k] && !honestLive) tnV2ApplyCalib(r, calib[m.k]); /* the honest chance learnt from the raw chance: the same difference is never pulled down twice */
     const label = m.k === "pa" ? (AppState.nameA || "Player A") + " games" : m.k === "pb" ? (AppState.nameB || "Player B") + " games" : m.label;
-    /* LOCKED NOTE #988: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const row = { marketKey: m.k, name: label, line: badLine ? NaNv : inp.line, proj: r.projection, fairLine: r.fairLine, eval: r, meta: inp.meta, conf: conf.level, pick: "NO PLAY", grade: "", side: "", reason: "", minEdge: tnMinEdgeFor(g_tnEvalLeague, m.k) };
     if (badLine) { row.reason = "The line is not a whole or half number (quarter lines are not supported)."; return row; }
     if (inp.line === null) { row.reason = "No bookmaker line: projection only."; return row; }
@@ -139,13 +131,10 @@ function tnV2Evaluate(M, inputs, conf, calib) {
     Object.assign(row, { side, pSide: pm, diff: best.diff, push: r.model.push, pRaw: pm });
     row.edge = ab ? (sideIdx === 0 ? 1 : -1) * ((m.k === "sh" ? TNEngine.meanOf(M.SM) : m.k === "fh" ? TNEngine.meanOf(M.FM) : TNEngine.meanOf(M.M)) + inp.line) : r.projection - inp.line;
     /* a line further from the prediction than any real result can reach is a data error, not a confident play. Totals too, by the owner's choice of 27 Dec 2026 */
-    /* LOCKED NOTE #175: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #2130: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    /* LOCKED NOTE #10: chosen by the owner, see LOCKED-NOTES.md. */
     const hcpBound = { gh: 20, sh: 4, fh: 7, tg: 20, pa: 12, pb: 12, ft: 8 }[m.k];
-    /* LOCKED NOTE #291: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (hcpBound && Math.abs(row.edge) > hcpBound + (inp.half ? 0.5 : 0)) { /* the .5 line beside a good main line stands half a game further away */ row.pick = "NO PLAY"; row.grade = ""; row.reason = (ab ? "Handicap " : "Line ") + inp.line + " is more than " + hcpBound + " away from the " + (ab ? "predicted margin" : "projection") + ": the line is taken for a data error."; return row; }
     const verdict = [], need = row.minEdge;
-    /* LOCKED NOTE #195: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (best.diff < need) verdict.push(tnEdgeBelow(best.diff, need));
     if (conf.level === "Very low" || conf.level === "Low") verdict.push(`${conf.level.toLowerCase()} confidence`);
     if (inp.meta && inp.meta.verified === false) verdict.push("line not yet verified");
@@ -160,7 +149,6 @@ function tnV2Evaluate(M, inputs, conf, calib) {
     return row;
   });
 }
-/* LOCKED NOTE #974: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnV2LineText(k, side, line) { return " " + (TN_V2_AB.has(k) ? ((side === "B" ? line <= 0 : line >= 0) ? "+" : "-") + Math.abs(line) : line); }
 
 /* Design: every pick stands on the bookmaker's main line (the owner's order of 22 Dec 2026: no buffer, no forced picks). The engine never plays a whole-number line: the side is decided
@@ -186,10 +174,8 @@ function tnMainLadder(k) {
 function tnHonestRows(rows, cat) {
   const H = tnForm.honest(); if (!H || H.state !== "LIVE") return rows;
   (rows || []).forEach((row) => { if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1)) return;
-    /* LOCKED NOTE #518: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const first = row.side === "OVER" || row.side === "A", of = (p) => (first ? p : 1 - p), main = row.midDiff !== undefined && Number.isFinite(Number(row.midDiff)) ? 0.5 + Number(row.midDiff) : row.pSide, h1 = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(row.pSide)); if (h1 === null || !Number.isFinite(h1)) return; const h = first ? h1 : 1 - h1;
     row.pModel = row.pSide; row.pSide = h; row.honestFrom = TNFormula.HONEST_FROM; if (row.pick === "NO PLAY") { row.reason = String(row.reason || "") + ` Honest chance ${(h * 100).toFixed(1)}%.`; return; } row.grade = tnGradeOf(h); row.reason += ` Honest chance ${(h * 100).toFixed(1)}%.`;
-    /* LOCKED NOTE #418: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
@@ -207,7 +193,6 @@ function tnV2HalfRows(rows, M, inputs, conf, calib) {
   (rows || []).forEach((row, idx) => {
     if (!row || row.pick === "NO PLAY" || !row.side || !Number.isInteger(Number(row.line))) return;
     const found = tnMainLadder(row.marketKey), L = found && Number(found.sb.line) === Number(row.line) ? found : null, line = tnHalfLine(row.line, row.side), r2 = at(row.marketKey, line); if (!r2) return;
-    /* LOCKED NOTE #290: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const listed = L && L.ladder.find((x) => Number(x.line) === line), own = L && (L.ladder.find((x) => Number(x.line) === Number(row.line)) || (L.sb.o1 && L.sb.o2 ? { specifier: String(L.sb.specifier || ""), oid1: String(L.sb.o1), oid2: String(L.sb.o2) } : null)) /* a main line that is suspended is not in the ladder; its own numbers are known */, c = Object.assign({}, listed || own, { line }, L && !listed ? { specifier: tnHalfSpec((own || L.sb).specifier, line) } : {});
     rows[idx] = Object.assign(r2, { midLine: row.line, midPick: row.pick, midDiff: row.diff, bufferSteps: 0, bufferVersion: "TN-BUFFER-LINE-V1" }, L ? { bufferSb: { marketId: String(L.sb.marketId), specifier: c.specifier, line, o1: c.oid1, o2: c.oid2 } } : {});
   });
@@ -220,11 +205,9 @@ function tnV2HalfRows(rows, M, inputs, conf, calib) {
    under TN_SAVED_MAX_AGE_MS old, and the match has not started. */
 const TN_SAVED_KEY = "TN_SAVED_PRED_V1", TN_SAVED_MAX_AGE_MS = 6 * 3600e3, TN_SAVED_PULL_MS = 10 * 60e3;
 let g_tnSaved = null, g_tnSavedPullAt = 0;
-/* LOCKED NOTE #196: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnSavedMap() { if (!g_tnSaved) { try { const v = JSON.parse(localStorage.getItem(TN_SAVED_KEY) || "{}"); g_tnSaved = v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_e) { g_tnSaved = {}; } } return g_tnSaved; }
 function tnSavedPut(list) {
   const m = tnSavedMap(), now = Date.now(); let n = 0;
-  /* LOCKED NOTE #503: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   (list || []).forEach((x) => { if (!x || !x.id || !Array.isArray(x.r) || !(Number(x.t) > now) || !(Number(x.at) > 0 && Number(x.at) <= now + 3600e3)) return; x.r = x.r.filter((y) => y && typeof y === "object" && y.k); if (!m[x.id] || Number(x.at) > Number(m[x.id].at)) { m[x.id] = x; n++; } });
   Object.keys(m).forEach((k) => { const x = m[k]; if (!x || !Array.isArray(x.r) || !(Number(x.t) > now) || !(now - Number(x.at) <= TN_SAVED_MAX_AGE_MS) || Number(x.at) > now + 3600e3) { delete m[k]; n++; } });
   if (n && !TN_TEST_MODE) { try { localStorage.setItem(TN_SAVED_KEY, JSON.stringify(m)); } catch (_e) {} }
@@ -241,7 +224,6 @@ async function tnPullSaved(force) {
 function tnSavedOf(rows, lg) {
   const n4 = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v)) ? Math.round(Number(v) * 1e4) / 1e4 : null);
   return { ...(tnForm.state.file ? {} : { nr: 1 }) /* made without the player ratings */, b: TN_V2.build, nx: tnNextOf(AppState.fixture), lg: lg.key, m: engineRule.tag(), nm: [normName(AppState.fixture && AppState.fixture.home || AppState.nameA), normName(AppState.fixture && AppState.fixture.away || AppState.nameB)] /* whose match it is */, p: tnLeaguePausedWhy(lg.name) ? 1 : 0, r: rows.filter((x) => x.line !== null && Number.isFinite(Number(x.line))).map((x) => {
-    /* LOCKED NOTE #715: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const play = x.pick !== "NO PLAY", q = x.h2hQ, z = { k: x.marketKey, ln: Number(x.midLine !== undefined ? x.midLine : x.line), pl: Number(x.line), rc: x.reach || null, dq: x.dq || null, nd: n4(x.minEdge), pr: n4(x.proj), ed: n4(x.edge), d: n4(x.diff), sd: x.side || "", s: n4(x.pSide), pm: x.pModel === undefined ? null : n4(x.pModel), pu: n4(x.push), pk: play ? x.pick : "", g: play ? x.grade : "", wy: String(x.reason || "").length > 600 ? String(x.reason).slice(0, 599) + "…" : String(x.reason || "") }; /* long enough for the whole reason; a cut is shown */
     if (x.midLine !== undefined) Object.assign(z, { mp: x.midPick, md: n4(x.midDiff), st: x.bufferSteps });
     if (q) z.h = { status: q.status, hits: q.hits, decided: q.decided, required: q.required || null, form: q.form ? { status: q.form.status, text: q.form.text } : null };
@@ -255,13 +237,11 @@ function tnSavedRows(ev, lg) {
   const now = Date.now(); if (!ev || !lg || !(Number(ev.t) > now)) return null;
   const x = tnSavedMap()[ev.id]; if (!x || x.b !== TN_V2.build || x.lg !== lg.key || x.m !== engineRule.tag() || !Array.isArray(x.r) || !(now - Number(x.at) <= TN_SAVED_MAX_AGE_MS) || tnPlayedSince(x.nx, x.at, ev.t) || !!x.p !== !!tnLeaguePausedWhy(lg.name)) return null;
   const like = (n, m) => String(n || "").split(" ").some((w) => w.length > 2 && normName(m).split(" ").includes(w)); /* another bookmaker may write a name shorter */
-  /* LOCKED NOTE #975: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (Array.isArray(x.nm) && !(like(x.nm[0], ev.h) && like(x.nm[1], ev.a))) return null; /* other players, or the two the other way round: predicted again */
   const L = tnSbLines(ev), src = ev.src === "cloudbet" ? "Cloudbet" : "SportyBet", out = [], nA = String(ev.h).split(",")[0], nB = String(ev.a).split(",")[0];
   for (const m of TN_V2_MARKETS) {
     const q = L.main[m.k], z = x.r.find((y) => y && y.k === m.k);
     /* its line was there when the prediction was saved and is gone now: predicted again */
-    /* LOCKED NOTE #283: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!q) { if (z && z.ln !== null && z.ln !== undefined) return null; continue; }
     if (!z || Number(z.ln) !== Number(q.line)) return null;
     /* saved beside the main line, before the order "no buffer": predicted again */
@@ -270,8 +250,6 @@ function tnSavedRows(ev, lg) {
     const listed = (ln) => L.all.find((y) => y.tnKey === m.k && y.marketId === q.marketId && Number(y.line) === ln), near = (ln) => { const y = listed(ln); return y && Object.assign({}, y, { line: Number(z.pl), specifier: tnHalfSpec(y.specifier, Number(z.pl)) }); };
     /* a .5 line made from a listed whole number is found again through that number */
     const leg = Number(z.pl) === Number(q.line) ? q : listed(Number(z.pl)) || near(Number(z.pl) - 0.5) || near(Number(z.pl) + 0.5); if (z.pk && !leg) return null;
-    /* LOCKED NOTE #292: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    /* LOCKED NOTE #2120: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const row = { marketKey: m.k, name: m.k === "pa" ? nA + " games" : m.k === "pb" ? nB + " games" : m.label, line: Number(z.pl), reach: z.rc || null, dq: z.dq || null, pick: z.pk || "NO PLAY", grade: z.g || "", side: z.sd, reason: q.suspended && !/suspended at the moment/.test(String(z.wy || "")) ? (z.wy ? z.wy + " " : "") + "(line suspended at the moment)" : z.wy, pSide: z.s, pRaw: z.pm === undefined || z.pm === null ? z.s : z.pm, prob: z.s === null ? NaN : z.s * (1 - (z.pu || 0)), push: z.pu || 0, diff: z.d, edge: z.ed === null ? NaN : z.ed, minEdge: z.nd, proj: z.pr, eval: { projection: z.pr, model: null }, h2hQ: z.h || null, isLock: !!z.lk, saved: true,
       meta: { source: src, at: Number(ev.lm && ev.lm[m.k]) || Number(ev.la) || null, verified: true, suspended: !!q.suspended, sb: { eventId: ev.id, marketId: q.marketId, specifier: q.specifier, line: q.line, o1: q.s1.outcomeId, o2: q.s2.outcomeId } } };
     if (leg && leg !== q) Object.assign(row, { midLine: Number(z.ln), midPick: z.mp, midDiff: z.md, bufferSteps: z.st, bufferVersion: "TN-BUFFER-LINE-V1", bufferSb: { marketId: leg.marketId, specifier: leg.specifier, line: Number(leg.line), o1: leg.s1.outcomeId, o2: leg.s2.outcomeId } });
@@ -294,7 +272,6 @@ function tnH2HQualify(r) {
   list.forEach((h) => { const g = tnV2Grade({ marketKey: r.marketKey, side: r.side, line: Number(r.line) }, tnV2Actual(r.marketKey, tnH2HFinal(h))); if (!g) return; n++; if (g === "win") hits++; else if (g === "loss") against++; else pushes++; });
   const decided = hits + against;
   if (!n) return { status: "UNAVAILABLE", n, hits, decided, pushes, required: null, why: "no same-format meeting" };
-  /* LOCKED NOTE #39: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (decided < 2) return { status: "UNAVAILABLE", n, hits, decided, pushes, required: null, why: "fewer than 2 decided meetings" };
   const required = tnH2HRequired(decided);
   return { status: hits >= required ? "PASS" : "FAIL", n, hits, decided, pushes, required };
@@ -306,17 +283,13 @@ function tnFormCheck(r) {
   (r.marketKey === "pa" ? ["A"] : r.marketKey === "pb" ? ["B"] : ["A", "B"]).forEach((p) => { teams[p] = (H[p] || []).map((h) => { const g = tnH2HFinal(h), x = tnV2Grade({ marketKey: r.marketKey, side: r.side, line: Number(r.line) }, tnV2Actual(r.marketKey, p === "A" ? g : turn(g))); return x === "win" ? 1 : x === "loss" ? -1 : x === "push" ? 0 : null; }); });
   return engineRule.form(teams, 0, "OVER");
 }
-/* LOCKED NOTE #37: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* Design: Hard: a pick, in every market, stays only when the meetings and the last ten matches both back it; without two meetings that decide the form decides alone (shared/one-rule.js).
    Normal: both are only shown. The page and the background run always start in Hard. */
 function tnApplyPredMode(rows) {
   (rows || []).forEach((r) => {
-    /* LOCKED NOTE #43: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (r && isFiniteVal(r.line)) { const h = AppState.hist || {}, n = (x) => (Array.isArray(x) ? x.length : 0); r.dq = DataQuality.count(Math.min(n(h.A), n(h.B)), !/^(UNAVAILABLE|GAP)$/.test(tnH2HQualify(r).status)); }
-    /* LOCKED NOTE #40: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     /* how far the line may move before the 60% break, for both sides; counted for a NO PLAY too, because an easier line can bring the pick back */
     if (r && isFiniteVal(r.line)) r.reach = engineRule.reach(r.line, (l, up) => { const x = { marketKey: r.marketKey, side: TN_V2_AB.has(r.marketKey) ? (up ? "B" : "A") : up ? "OVER" : "UNDER", line: l }; return !engineRule.agree(tnH2HQualify(x), tnFormCheck(x)); });
-    /* LOCKED NOTE #987: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (r && r.pick === "NO PLAY" && r.stopped) { r.h2hQ = tnH2HQualify(r); r.h2hQ.form = tnFormCheck(r); return; } /* stopped by the honest chance: what the meetings and the last ten matches say is still shown and kept */
     if (!r || r.pick === "NO PLAY") return;
     const q = tnH2HQualify(r); r.h2hQ = q; q.form = tnFormCheck(r); const no = engineRule.agree(q, q.form);
@@ -328,12 +301,9 @@ function tnApplyPredMode(rows) {
 }
 /* Design: A paused league is still predicted and still learnt from, so it can earn its way back. */
 const TN_TRUST_KEY = "TN_LEAGUE_TRUST_V1";
-/* LOCKED NOTE #176: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const tnCleanEntries = (o) => { const out = {}; if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach((k) => { if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) out[k] = o[k]; }); return out; };
-/* LOCKED NOTE #514: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 let g_tnTrust = (() => { try { const v = JSON.parse(localStorage.getItem(TN_TRUST_KEY) || "null"); const real = v && v.leagues && typeof v.leagues === "object" && !Array.isArray(v.leagues); if (real) v.leagues = tnCleanEntries(v.leagues); return real && Date.now() - Number(v.fetchedAt || 0) < 6 * 3600e3 ? v : null; } catch (_e) { return null; } })();
 let g_tnTrustAt = 0, g_tnTrustP = null, g_tnTrustTries = 0, g_tnTrustT = null;
-/* LOCKED NOTE #288: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const tnTrustKnown = () => !!(g_tnTrust && g_tnTrust.leagues && typeof g_tnTrust.leagues === "object" && !Array.isArray(g_tnTrust.leagues) && !(Date.now() - Number(g_tnTrust.fetchedAt) > 6 * 3600000)); /* records older than six hours count as not loaded, also in a page that stays open */
 /* Design: while the league records are missing every pick is held as NO PLAY, so they are asked for again after half a minute, not after a quarter of an hour, and what was held is predicted again as soon as they are there. */
 function tnLoadLeagueTrust(force) {
@@ -344,9 +314,7 @@ function tnLoadLeagueTrust(force) {
     let came = false;
     try {
       const ask = fetch(TN_WORKER_URL + "/tn/league-trust", { cache: "no-store" }).then((r) => r.json());
-      /* LOCKED NOTE #219: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const j = await (typeof setTimeout === "function" ? Promise.race([ask, new Promise((_r, no) => setTimeout(() => no(new Error("the league records did not answer in time")), 15000))]) : ask);
-      /* LOCKED NOTE #454: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (j && j.ok && j.leagues && typeof j.leagues === "object" && !Array.isArray(j.leagues)) { /* the learnt minimum edges come with the league records: no pick is made on the records without them */ tnTakeMinEdge(j.edges); delete j.edges; j.leagues = tnCleanEntries(j.leagues); g_tnTrust = Object.assign({}, j, { fetchedAt: Date.now() }); try { localStorage.setItem(TN_TRUST_KEY, JSON.stringify(g_tnTrust)); } catch (_s) {} came = true; }
     } catch (e) { }
     g_tnTrustP = null;
@@ -368,11 +336,10 @@ function tnTrustCame() {
   try { const h = window.__tnHeld; if (h && h.f && h.f === AppState.fixture && !window.TN_SHADOW && tnHoldOver(h.why, h.lg)) { window.__tnHeld = null; runEngine(); } } catch (_e) {}
 }
 function tnLeaguePausedWhy(name) {
-  /* LOCKED NOTE #216: unknown trust is not "unpaused" (audit issue 293):
+  /* unknown trust is not "unpaused" (audit issue 293):
      until the learner's records have loaded (no cache, or cache older than 6h), every
      league is held as NO PLAY shadow, so a paused league can never leak a real pick
      in the window before the fetch lands. */
-  /* LOCKED NOTE #216: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!tnTrustKnown()) { tnLoadLeagueTrust(false); return "LEAGUE TRUST NOT LOADED YET: picks are held as NO PLAY (shadow) until the learner's league records arrive, so a paused league cannot give a real pick before they load."; }
   const l = g_tnTrust.leagues[name];
   if (!l || l.state !== "paused") return "";
@@ -383,7 +350,6 @@ function tnLeaguePauseRows(rows, lg) {
   (rows || []).forEach((r) => { if (!r || r.pick === "NO PLAY") return; r.heldPick = r.pick; r.blockedPick = r.pick; r.pick = "NO PLAY"; r.grade = ""; r.leaguePaused = true; r.reason = why + (r.reason ? " " + r.reason : ""); });
   return rows;
 }
-/* LOCKED NOTE #236: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* Design: the Config lab of basketball and ice hockey; the server counts it with the league records (worker/config-lab.js). It only shows. */
 function configLabHtml(list) {
   const E = escapeHtml, pct = (x) => Math.round(Number(x) * 1000) / 10 + "%";
@@ -395,7 +361,6 @@ function tnLeagueTrustHtml(row, muted) {
   const R = Object.fromEntries(Object.entries(T.rules || {}).map(([k, v]) => [k, Number(v) || 0])), order = { paused: 0, probation: 1, trusted: 2, ok: 3, new: 4 }, lab = { paused: "⛔ PAUSED", probation: "🟡 PROBATION", trusted: "🟢 TRUSTED", ok: "OK", new: "NEW (learning)" };
   const list = Object.keys(T.leagues).map((k) => { const l = Object.assign({ lg: k }, T.leagues[k]); ["wins", "plays", "score", "sincePlays", "sinceScore"].forEach((x) => { l[x] = Number(l[x]) || 0; }); return l; }).sort((a, b) => (order[a.state] - order[b.state]) || (b.plays - a.plays));
   const rows = list.map((l) => row(E(l.lg), (lab[l.state] || E(l.state)) + " · " + l.wins + "/" + l.plays + " (" + Math.round((l.hit || 0) * 100) + "% vs " + Math.round((l.be || 0) * 100) + "%) · " + l.score + " pts · " + E(l.consistency && !/^(nan%?|—|–|-)$/i.test(String(l.consistency).trim()) ? l.consistency : "NaN") + (l.state === "paused" || l.state === "probation" ? (l.state === "paused" ? " · shadow since pause " : " · since probation began ") + (l.sincePlays || 0) + " plays, " + (l.sinceScore || 0) + " pts" : ""))).join("");
-  /* LOCKED NOTE #502: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const log = (Array.isArray(T.log) ? T.log : []).filter((e) => e && typeof e === "object").slice(0, 20).map((e) => row(fmtDT(e.at) + " · " + E(e.lg), E(e.from) + " → " + E(e.to) + ": " + E(e.why || ""))).join("");
   return muted("Automatic. Every hour each league's last " + (R.WINDOW_DAYS || 60) + " days of settled picks are graded. A league with " + (R.MIN_JUDGE || 20) + "+ plays that wins less than " + Math.round((R.MIN_WIN_RATE || 0.55) * 100) + "% and whose 80% confidence hit rate stays below that, or that collapses over its last " + (R.RECENT || 20) + " plays, is PAUSED: its picks show NO PLAY but it keeps being predicted in the shadow. After " + (R.REGAIN_PLAYS || 15) + "+ shadow plays at or above that rate it goes on PROBATION (picks back on); " + (R.PROBATION_PLAYS || 15) + " good probation plays return it to OK, losing " + (R.PROBATION_LOSS || 4) + " points pauses it again (a win earns about 0.8 point, a loss costs 1). Consistent = 60%+ of 10-play blocks at or above that rate.")
     + (rows || muted("No settled picks yet.")) + muted("<b>Changes</b>") + (log || muted("No changes yet."));
@@ -413,13 +378,11 @@ async function tnLoadMinEdge(force) {
   g_tnMinEdgeAt = Date.now();
   const turn = ++g_tnMinEdgeTurn;
   try {
-    /* LOCKED NOTE #841: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const j = await tnSoon(fetch(TN_WORKER_URL + "/tn/min-edge", { cache: "no-store" }).then((r) => r.json())); if (turn === g_tnMinEdgeTurn) tnTakeMinEdge(j); /* an answer that comes after a newer question is not taken */
   } catch (_e) {}
   return g_tnMinEdge;
 }
 /* the learnt edges that really play: the ones the engine itself takes */
-/* LOCKED NOTE #460: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnLiveEdges() { const E = (g_tnMinEdge && g_tnMinEdge.minEdge) || {}; return Object.keys(E).flatMap((l) => Object.keys(E[l] || {}).filter((m) => E[l][m] && tnMinEdgeFor(l, m) === Number(E[l][m].v)).map((m) => ({ l, m, v: Number(E[l][m].v) }))); }
 function tnMinEdgeFor(league, k) {
   const x = g_tnMinEdge && !(Date.now() - Number(g_tnMinEdge.fetchedAt) > 24 * 3600e3) && g_tnMinEdge.minEdge && league && g_tnMinEdge.minEdge[league] && g_tnMinEdge.minEdge[league][k];
@@ -427,14 +390,12 @@ function tnMinEdgeFor(league, k) {
   return Number.isFinite(v) && v >= 0.005 - 1e-9 && v <= 0.12 + 1e-9 ? v : TN_V2.minEdge;
 }
 function tnEdgePts(v) { return String(Math.round(v * 1e4) / 100); }
-/* LOCKED NOTE #684: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnEdgeBelow(diff, need) { const n = tnEdgePts(need); for (let d = 1; d <= 6; d++) { const s = (diff * 100).toFixed(d); if (Number(s) !== Number(n) || d === 6) return `edge ${s} pts is below ${n} pts`; } }
 function tnMinEdgeHtml(row, muted) {
   const T = g_tnMinEdge, E = tnV2Esc;
   if (!T) return muted("Not loaded yet. The worker checks every league + market twice a day.");
   const R = T.rules || {}, live = [], prog = [];
   Object.keys(T.counts || {}).forEach((lg) => Object.keys(T.counts[lg] || {}).forEach((mk) => { const c = T.counts[lg][mk]; if (c && typeof c === "object") prog.push({ lg, mk, n: Number(c.n) || 0, st: c.status || "" }); }));
-  /* LOCKED NOTE #1888: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   Object.keys(T.minEdge || {}).forEach((lg) => Object.keys(T.minEdge[lg] || {}).filter((mk) => T.minEdge[lg][mk] && tnMinEdgeFor(lg, mk) === Number(T.minEdge[lg][mk].v) /* only what the engine really uses */).forEach((mk) => live.push(row(E(lg) + " · " + E(TN_V2_LABEL[mk] || mk), tnEdgePts(Number(T.minEdge[lg][mk].v)) + " pts (n " + Number(T.minEdge[lg][mk].n || 0) + ")"))));
   prog.sort((a, b) => b.n - a.n);
   const log = (Array.isArray(T.changelog) ? T.changelog : []).filter((e) => e && typeof e === "object").slice(0, 20).map((e) => row(fmtDT(e.at) + " · " + E(e.league) + " · " + E(TN_V2_LABEL[e.market] || e.market), E(e.action) + " " + tnEdgePts(Number(e.from)) + " → " + tnEdgePts(Number(e.to)) + " pts: " + E(e.reason || ""))).join("");
@@ -512,12 +473,10 @@ const TN_V2_SHORT = { tg: "Total Games", gh: "Game Handicap", sh: "Set Handicap"
 function tnLockHistory() {
   let h = 0;
   const rows = ((typeof g_tracker !== "undefined" && g_tracker && g_tracker.picks) || []).map((r) => {
-    /* LOCKED NOTE #309: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!r || !r.marketKey || r.lean || r.resultStatus === "void" || r.resultStatus === "superseded" || r.lineSrc === "Manual" /* typed by hand: nothing is learnt from it */) return null; /* a NO PLAY can never be the LOCK */
     const match = String(r.leagueKey || r.league || "") + "|" + String(r.eventId || r.signature || "");
     const res = String(r.resultStatus || "pending").toLowerCase();
     const old = typeof r.lockOld === "boolean" && r.lockRule ? r.lockOld : r.lockRule ? null : !!r.isLock;
-    /* LOCKED NOTE #648: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const k = [match, r.marketKey, res, old, r.prob, r.eventDate || r.createdAt, r.grade].join("|"); /* all that is used further on: a corrected chance or start counts anew */
     for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
     return { match: match, at: Number(r.eventDate) || Number(r.createdAt) || NaNv, league: r.leagueKey || r.league, market: r.marketKey, p: Number(r.prob), grade: r.grade, result: res, oldLock: old };
@@ -532,7 +491,6 @@ function tnLockRankChoose(rows, oldLock, lg) {
   try {
     const hist = tnLockHistory(), lgKey = lg && (lg.key || lg.name) || "";
     const cands = elig.map((p) => ({ p: Number(p.pSide), grade: p.grade, market: p.marketKey, league: lgKey }));
-    /* LOCKED NOTE #304: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const res = window.LockRankV1.choose(cands, elig.indexOf(oldLock), hist.rows, { sig: hist.sig, oldChoose: tnLockOldChoose, gameMs: 4 * 3600e3 });
     elig.forEach((p, i) => { p.lockNew = i === res.newIdx; p.lockRule = res.rule; });
     const chosen = res.idx >= 0 ? elig[res.idx] : oldLock;
@@ -545,7 +503,6 @@ function tnV2RenderRows(table, rows, lg, nameA, nameB, model, showOnly) {
   table.innerHTML = "<tr><th>Pick</th><th>Projection</th><th>Edge</th><th>Model Grade</th><th>Prediction</th></tr>";
   const toTrack = [], sA = AppState.nameA || "Player A", sB = AppState.nameB || "Player B";
   let lock = null; rows.forEach((p) => { if (p.pick !== "NO PLAY" && Number.isFinite(p.pSide) && (!lock || p.pSide > lock.pSide)) lock = p; });
-  /* LOCKED NOTE #351: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   lock = showOnly && rows.some((p) => p.isLock === true) ? rows.find((p) => p.isLock === true) : tnLockRankChoose(rows, lock, lg); /* a saved prediction keeps its own LOCK */
   rows.forEach((p) => {
     const e = p.eval, tr = table.insertRow(), isNo = p.pick === "NO PLAY"; p.isLock = p === lock;
@@ -553,7 +510,6 @@ function tnV2RenderRows(table, rows, lg, nameA, nameB, model, showOnly) {
     const name = k === "pa" ? sA + " Games" : k === "pb" ? sB + " Games" : TN_V2_SHORT[k] || p.name;
     const pr = Number(e.projection), ed = Number(p.edge);
     /* tennis has no home side: a handicap names the player it is played on */
-    /* LOCKED NOTE #417: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const proj = !Number.isFinite(pr) ? "NaN" : hcp ? (isNo ? (p.side === "A" || p.side === "B" ? "(" + (p.side === "B" ? sB : sA) + ")" : ed ? "(" + (ed > 0 ? sA : sB) + ")" : "NaN") : p.side === "B" ? sB : sA) : TableView.num(pr);
     const edge = TableView.edge(ed);
     const g = isNo ? "" : String(p.grade || "");
@@ -577,8 +533,6 @@ function tnV2Explain(p, m) {
   const ul = document.createElement("ul"); ul.className = "why-pick-list";
   const isNo = p.pick === "NO PLAY", more = [], q = p.h2hQ, A = AppState.nameA || "Player A", B = AppState.nameB || "Player B";
   const pr = isFiniteVal(p.eval && p.eval.projection) ? Number(p.eval.projection) : NaNv, ed = isFiniteVal(p.edge) ? Number(p.edge) : NaNv, ab = p.marketKey === "gh" || p.marketKey === "sh" || p.marketKey === "fh", ln = isFiniteVal(p.line) ? Number(p.line) : NaNv;
-  /* LOCKED NOTE #161: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #388: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const need = Math.max(isFiniteVal(p.minEdge) ? Number(p.minEdge) : TN_V2.minEdge, Number(p.honestFrom) > 0 ? Number(p.honestFrom) - 0.5 : 0); /* with the honest chance live, the higher of the two is what a pick needs */
   if (!window.TN_SHADOW && AppState.fixture && AppState.fixture.eventId) { let l1 = ""; try { l1 = tnOnePick.boxLine(p, [AppState.fixture.eventId]); } catch (_ln) {} if (l1) more.push(l1); }
   const facts = TableView.why({ lockWhy: p.isLock && !isNo ? p.lockWhy : "", grade: isNo ? "" : p.grade || "NaN", noPlay: p.reason, chance: p.pSide,
@@ -645,7 +599,6 @@ function tnV2BindInputs() {
     el.addEventListener("input", () => {
       AppState.lineMeta = AppState.lineMeta || {};
       const typed = tnV2Num(m.line, TN_V2_AB.has(m.k)), had = AppState.lineMeta[m.k];
-      /* LOCKED NOTE #381: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (had && had.source !== "Manual") el.__own = had; /* the bookmaker's own line, for when it is put back */
       if (!Number.isFinite(typed)) delete AppState.lineMeta[m.k];
       else if (!(AppState.autoLines && AppState.autoLines[m.k] !== undefined && Number(AppState.autoLines[m.k]) === typed)) AppState.lineMeta[m.k] = { source: "Manual", at: Date.now(), verified: true };
@@ -667,9 +620,7 @@ function tnV2Actual(mk, r) {
 }
 function tnV2Grade(p, actual) {
   if (!p || !TN_V2_KEYS.has(p.marketKey)) return null;
-  /* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const num = (x) => (typeof x === "number" ? Number.isFinite(x) : typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x))); if (!num(actual)) return null; /* spaces, a list or a true are no number */
-  /* LOCKED NOTE #672: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const a = Number(actual), ab = TN_V2_AB.has(p.marketKey); if (!Number.isInteger(a) || !num(p.line) || !(ab ? ["A", "B"] : ["OVER", "UNDER"]).includes(p.side)) return null; /* a bet that can not be read is not graded */
   if (p.side === "OVER" || p.side === "UNDER") return Math.abs(a - p.line) < 1e-9 ? "push" : (a > p.line) === (p.side === "OVER") ? "win" : "loss";
   const x = a + Number(p.line); if (Math.abs(x) < 1e-9) return "push"; return (x > 0) === (p.side === "A") ? "win" : "loss";
@@ -679,10 +630,7 @@ const TN_V2_LEDGER_KEY = "TN_V2_LEDGER";
 function tnV2LedgerLoad() { try { return tnV2LedgerKeep(JSON.parse(localStorage.getItem(TN_V2_LEDGER_KEY) || "[]") || []); } catch (_e) { return []; } }
 function tnV2LedgerKeep(L) {
   const keep = (q) => q && typeof q === "object" && TN_V2_KEYS.has(q.k);
-  /* LOCKED NOTE #191: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  /* LOCKED NOTE #718: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const rows = (Array.isArray(L) ? L : []).filter((r) => r && typeof r === "object" && !Array.isArray(r) && typeof r.eventId === "string" && r.eventId && typeof r.start === "number" && r.start > 0 && Number.isFinite(r.start) /* without a start it would wait for ever */ && Array.isArray(r.markets));
-  /* LOCKED NOTE #976: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   rows.forEach((r) => { const s = r.result; if (s !== null && s !== undefined && (typeof s !== "object" || Array.isArray(s) || s.sets !== undefined && !(Array.isArray(s.sets) && s.sets.length && s.sets.every((x) => Array.isArray(x) && x.length === 2 && x.every((g) => Number.isInteger(g) && g >= 0))))) r.result = null; }); /* a result that can not be read is asked for again */
   rows.forEach((r) => { r.markets = r.markets.filter(keep); if (!r.windows || typeof r.windows !== "object" || Array.isArray(r.windows)) delete r.windows; else Object.keys(r.windows).forEach((w) => { if (Array.isArray(r.windows[w])) r.windows[w] = r.windows[w].filter(keep); else delete r.windows[w]; }); });
   return rows;
@@ -694,15 +642,12 @@ function tnV2LedgerSave(a) {
   a.forEach((x) => { if (x && x.fin && x.synced && Number(x.start) < Date.now()) delete x.fin; });
   let rows = a.filter((x) => !(Number(x && x.start) > 0 && Number(x.start) < cut)), txt = JSON.stringify(rows);
   if (txt.length > TN_V2_LEDGER_MAX_BYTES) {
-    /* LOCKED NOTE #651: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     rows = rows.slice().sort((x, y) => (Number(x.start) || 0) - (Number(y.start) || 0)); /* the oldest goes first */ const size = rows.map((x) => JSON.stringify(x).length + 1), drop = new Set(); let total = txt.length;
-    /* LOCKED NOTE #977: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (let i = 0; i < rows.length && total > TN_V2_LEDGER_MAX_BYTES; i++) if (rows[i].result && rows[i].synced) { drop.add(i); total -= size[i]; }
     rows = rows.filter((_x, i) => !drop.has(i)); txt = JSON.stringify(rows);
     if (txt.length > TN_V2_LEDGER_MAX_BYTES) window.__tnV2LedgerSaveErr = "ledger over the device cap: only open or unsynced rows are left";
   }
   try { localStorage.setItem(TN_V2_LEDGER_KEY, txt); if (txt.length <= TN_V2_LEDGER_MAX_BYTES) window.__tnV2LedgerSaveErr = ""; return true; }
-  /* LOCKED NOTE #289: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   catch (_e) { const first = !/^not saved/.test(String(window.__tnV2LedgerSaveErr || "")); window.__tnV2LedgerSaveErr = "not saved: " + String(_e && _e.message || _e); if (first && typeof addIssue === "function") addIssue("Learning list", "This phone could not save the learning list (" + String(_e && _e.message || _e).slice(0, 120) + "). Its storage is full or closed."); }
   return false;
 }
@@ -716,20 +661,16 @@ function tnV2LedgerRecord(lg, A, B, m, rows, inputs, fin) {
   if (typeof window !== "undefined" && window.TN_SHADOW) rec.bg = 1; /* made by the background run, which always has the newest page */
   const recR = tnV2Round(rec);
   const lined = (x) => (x.markets || []).some((k) => k && k.line !== null && k.line !== undefined);
-  /* LOCKED NOTE #457: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (i >= 0 && !lined(recR) && lined(L[i])) return; /* the lines are gone from the board: what was predicted on them stays */
   if (i >= 0 && L[i].result) return; if (i >= 0) L[i] = recR; else L.push(recR); tnV2LedgerSave(L);
 }
 let g_tnV2SettleP = null;
 /* one round at a time: whoever asks meanwhile waits for the round that runs */
-/* LOCKED NOTE #844: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnV2LedgerSettle() { return g_tnV2SettleP || (g_tnV2SettleP = tnV2SettleRound().finally(() => { g_tnV2SettleP = null; })); }
 async function tnV2SettleRound() {
   const L = tnV2LedgerLoad(); let changed = false;
   const now = Date.now();
-  /* LOCKED NOTE #717: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const due = (x) => !x.result && now > x.start + 45 * 60e3 && now < x.start + 3 * 86400e3 && !(x.checkedAt > 0 && x.checkedAt <= now /* a clock that runs ahead holds nothing back */ && now - x.checkedAt < (now - x.start > 6 * 3600e3 ? 30 : 5) * 60e3 - 15e3);
-  /* LOCKED NOTE #389: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const rec of L.filter(due).sort((a, b) => (Number(a.checkedAt) || 0) - (Number(b.checkedAt) || 0)).slice(0, 15)) { /* the one that waited longest goes first */
     rec.checkedAt = now; changed = true;
     try { const f = await srFinal(rec.eventId); if (!f) continue; if (f.kind === "void") rec.result = { void: f.name }; else if (f.kind === "retired") rec.result = { retired: f.name }; else rec.result = { sets: f.r.sets, mtb: !!f.r.mtb, sa: f.r.sa, sb: f.r.sb }; changed = true; } catch (_e) {}
@@ -742,12 +683,10 @@ function tnV2LedgerReport() {
   L.forEach((rec) => {
     const sets = rec.result.sets.map((s, i) => [s[0], s[1], rec.result.mtb && i === rec.result.sets.length - 1 ? "mtb" : ""]);
     Object.entries(rec.windows || {}).forEach(([w, probs]) => probs.forEach((q) => {
-      /* LOCKED NOTE #985: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const mk = rec.markets.find((x) => x.k === q.k); if (!mk || ![q.s1, mk.line].every((v) => typeof v === "number" && Number.isFinite(v))) return;
       const side1 = TN_V2_AB.has(q.k) ? "A" : "OVER";
       const g = TNEngine.gradeMarket(q.k, side1, mk.line, sets); if (g === "push") return;
       const y = g === "win" ? 1 : 0, p = q.s1 / Math.max(1e-9, 1 - (q.push || 0));
-      /* LOCKED NOTE #285: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const key = q.k + "|" + w; const o = out[key] = out[key] || { k: q.k, w, ps: [], ys: [] };
       o.ps.push(p); o.ys.push(y);
     }));
@@ -766,7 +705,6 @@ function tnV2SettledCases() {
   if (raw !== null && g_tnV2Cases.raw === raw) return g_tnV2Cases.out;
   const out = []; g_tnV2Cases = { raw, out };
   /* only what the formula of now has predicted teaches it, like on the server */
-  /* LOCKED NOTE #467: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   tnV2LedgerLoad().filter((rec) => rec.result && rec.result.sets && rec.windows && String(rec.build || "") === TN_V2.build).sort((a, b) => a.start - b.start).forEach((rec) => {
     const sets = rec.result.sets.map((x, i) => [x[0], x[1], rec.result.mtb && i === rec.result.sets.length - 1 ? "mtb" : ""]);
     (rec.markets || []).forEach((mk) => {
@@ -784,11 +722,9 @@ function tnV2BlendWeights() {
   tnV2SettledCases().forEach((c) => {
     const ks = keys.filter((k) => c.probs[k] !== undefined); if (ks.length < 2) return;
     const pk = Object.fromEntries(ks.map((k) => [k, c.y ? c.probs[k] : 1 - c.probs[k]])), mass = ks.reduce((s, k) => s + W[k], 0), mix = ks.reduce((s, k) => s + W[k] * pk[k], 0) / mass;
-    /* LOCKED NOTE #647: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     ks.forEach((k) => { W[k] *= Math.exp(Math.min(50, eta * pk[k] / mix)); /* a jump that has no end is none */ }); const m2 = ks.reduce((s, k) => s + W[k], 0); ks.forEach((k) => { W[k] *= mass / m2; seen[k]++; }); n++;
   });
   /* each model is held back by its own number of matches */
-  /* LOCKED NOTE #468: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const out = {}; keys.forEach((k) => { const lam = seen[k] / (seen[k] + TN_V2.blendShrinkN); out[k] = lam * W[k] + (1 - lam) / keys.length; }); const sum = keys.reduce((s, k) => s + out[k], 0); keys.forEach((k) => { out[k] /= sum; });
   return { w: out, n };
 }
@@ -802,7 +738,6 @@ function tnV2FitPlatt(rows) {
   }
   if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
   const B = Math.min(3, Math.max(0, b)); if (B === b && Math.abs(a) <= 3) return { a, b };
-  /* LOCKED NOTE #943: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a few matches that fall apart by chance would make 51% a certainty: the slope stays between 0 and 3, the shift within 3 */
   a = 0; for (let it = 0; it < 100; it++) { let g = 0, h = 1e-6; rows.forEach(([x, y]) => { const p = TNEngine.util.sigm(a + B * x); g += y - p; h += p * (1 - p); }); const d = Math.max(-1, Math.min(1, g / h)); a = Math.max(-3, Math.min(3, a + d)); if (Math.abs(d) < 1e-9) break; }
   return { a, b: B };
@@ -833,7 +768,6 @@ function tnV2UnderdogLean() {
     let res = null; if (sets) { try { res = TNEngine.gradeMarket(mk.k, "A", mk.line, sets); } catch (_e) { res = null; } }
     if (mk.pick && mk.pick !== "NO PLAY" && (mk.side === "A" || mk.side === "B")) {
       const dog = (mk.side === "A") === (Number(mk.line) > 0); picks.n++; if (dog) picks.dog++;
-      /* LOCKED NOTE #982: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (res) { const g = res === "push" ? "push" : (res === "win") === (mk.side === "A") ? "won" : "lost"; picks[g]++; if (dog && g === "won") picks.dogWon++; if (dog && g === "lost") picks.dogLost++; if (dog && g === "push") picks.dogPush++; }
     }
     if (res && res !== "push" && Number.isFinite(mk.s1)) { const y = res === "win" ? 1 : 0, p = mk.s1 / Math.max(1e-9, 1 - (mk.push || 0)); mdl.push([p, y]); }
@@ -864,7 +798,6 @@ function tnV2Paired(key) {
 const TN_LEARN_SNAP_KEY = "TN_LEARN_SNAP_V1", TN_LEARN_LOG_KEY = "TN_LEARN_LOG_V1";
 function tnLearnState(W) {
   const st = { model: W ? String(W.use) : "", calib: [], blend: "", bend: "" };
-  /* LOCKED NOTE #978: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a sum that fails here stops the note: no change is written that never was */
   { const CB = tnV2Calibration(W ? W.use : undefined); st.calib = Object.keys(CB.use || {}).filter((k) => !CB.use[k].past).sort(); const past = Object.keys(CB.use || {}).filter((k) => CB.use[k].past); st.bend = past.length ? String(Math.round(CB.use[past[0]].t * 100) / 100) : ""; }
   { const BW = tnV2BlendWeights(); st.blend = Object.entries(BW.w || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + Math.round(v * 100) + "%").join(", "); }
@@ -872,14 +805,12 @@ function tnLearnState(W) {
 }
 function tnLearnLogLoad() { try { const v = JSON.parse(localStorage.getItem(TN_LEARN_LOG_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (_e) { return []; } }
 /* a list that is cut says so */
-/* LOCKED NOTE #722: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnMore(n, shown) { return n > shown ? '<div class="row"><span>and ' + (n - shown) + " more (" + n + " in all)</span><span></span></div>" : ""; }
 function tnLearnNote(W) {
   try {
     if (typeof TN_TEST_MODE !== "undefined" && TN_TEST_MODE) return;
     const now = tnLearnState(W); let prev = null; try { prev = JSON.parse(localStorage.getItem(TN_LEARN_SNAP_KEY) || "null"); } catch (_e) { prev = null; }
     /* what is seen now is kept only after the change stands in the list: a change that could not be written is found again next time */
-    /* LOCKED NOTE #719: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const seen = () => localStorage.setItem(TN_LEARN_SNAP_KEY, JSON.stringify(now));
     if (!prev || typeof prev !== "object" || !Array.isArray(prev.calib)) { seen(); return; }
     const ch = [], nm = (k) => k === TN_V2_FIRST ? TN_V2_FIRST_NAME : ((TN_V2_CANDIDATES.find(([p]) => k === p + TN_V2.window) || [])[1] || k);
@@ -888,7 +819,6 @@ function tnLearnNote(W) {
     if (on.length) ch.push("Calibration switched ON for " + on.map((k) => TN_V2_LABEL[k] || k).join(", ") + " (passed its held-out test)");
     if (off.length) ch.push("Calibration switched OFF for " + off.map((k) => TN_V2_LABEL[k] || k).join(", ") + " (no longer passes)");
     if (prev.blend && now.blend && prev.blend.split(", ").sort().join() !== now.blend.split(", ").sort().join()) ch.push("Blend weights: " + prev.blend + " → " + now.blend);
-    /* LOCKED NOTE #704: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (prev.bend !== undefined && prev.bend !== now.bend) ch.push(now.bend ? "The past matches now bend every chance by " + now.bend + (prev.bend ? " (was " + prev.bend + ")" : "") : "The past matches no longer bend the chances");
     if (!ch.length) { seen(); return; }
     const log = tnLearnLogLoad(); ch.forEach((t) => log.unshift({ at: Date.now(), t })); localStorage.setItem(TN_LEARN_LOG_KEY, JSON.stringify(log.slice(0, 60))); seen();
@@ -908,7 +838,6 @@ if (typeof window !== "undefined" && typeof setTimeout === "function" && !(typeo
   setInterval(() => { if (!document.hidden) tnV2LedgerSettle().catch(() => {}); }, 5 * 60000);
 }
 
-/* LOCKED NOTE #173: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const TN_V2_LABEL = Object.assign(Object.create(null), Object.fromEntries(TN_V2_MARKETS.map((m) => [m.k, m.label.replace(/ \(A line\)$/, "")])));
 const tnV2Esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const tnV2Dash = (v, f) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "NaN" : f(Number(v)));
@@ -917,9 +846,7 @@ const tnV2Pc = (v, d = 1) => tnV2Dash(v, (x) => (x * 100).toFixed(d) + "%");
 /* Design: picks are judged by win rate alone, against the lowest win rate worth playing (the learner's own bar) */
 const TN_MIN_WIN = 0.55;
 function tnV2WinRow(list) {
-  /* LOCKED NOTE #373: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let w = 0, l = 0, pu = 0; list.forEach((p) => { if (p.resultStatus === "win") w++; else if (p.resultStatus === "loss") l++; else if (p.resultStatus === "push" && !TableView.isVoid(p)) pu++; }); /* VOID counts nowhere */
-  /* LOCKED NOTE #293: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const ps = list.filter((p) => p.resultStatus === "win" || p.resultStatus === "loss").map((p) => Number(p.prob)).filter((x) => x > 0 && x < 1);
   return { n: w + l + pu, w, l, pu, winRate: w + l ? w / (w + l) : null, said: ps.length ? ps.reduce((s, x) => s + x, 0) / ps.length : null };
 }
@@ -927,7 +854,6 @@ function tnV2WinTable(groups, head) {
   const rows = groups.map(([label, list]) => { const m = tnV2WinRow(list); return m.n ? `<tr><td>${tnV2Esc(label)}</td><td class="num">${m.n}</td><td class="num">${m.w}-${m.l}-${m.pu}</td><td class="num">${tnV2Pc(m.said)}</td><td class="rate">${tnV2Pc(m.winRate)}</td></tr>` : ""; }).join("");
   return _table(`<th>${head}</th><th class="num">Picks</th><th class="num">W-L-P</th><th class="num">Model said</th><th class="rate">Won</th>`, rows, "No settled picks yet.", 5);
 }
-/* LOCKED NOTE #646: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnV2Group(list, keyFn, order) { const g = new Map(); list.forEach((p) => { const k = keyFn(p); if (k == null) return; if (!g.has(k)) g.set(k, []); g.get(k).push(p); }); const out = [...g.entries()]; if (order) { const at = (k) => { const i = order.indexOf(k); return i < 0 ? order.length : i; }; /* one that is not in the list comes last */ out.sort((a, b) => at(a[0]) - at(b[0])); } return out; }
 function tnV2Calib(rows) {
   const b = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, n: 0, p: 0, y: 0 }));
@@ -943,23 +869,18 @@ function tnV2ReportCards(settledAll) {
   const tile = (l, v, s) => `<div class="tracker-kpi-card"><div class="tracker-kpi-label">${l}</div><div class="tracker-kpi-value">${v}</div><div class="tracker-kpi-sub">${s}</div></div>`;
   return `<div class="tracker-kpi-grid">${tile("Win rate", tnV2Pc(m.winRate), m.n + " settled picks · needs " + Math.round(TN_MIN_WIN * 100) + "%")}${tile("Model said", tnV2Pc(m.said), "average win chance of the same picks")}${tile("Last 50 decided", tnV2Pc(l50.winRate), l50.w + " won · " + l50.l + " lost")}</div>
     ${_card("Win rate by market", "Settled picks, pushes left out of the rate", tnV2WinTable(mk, "Market · side"))}
-    /* LOCKED NOTE #983: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     <div class="tracker-analytics-grid two">${_card("Win rate by grade", "Grade A = win chance 65% or more, B = 58% to under 65%, C = below 58%", tnV2WinTable(gr, "Grade"))}</div>
     ${_card("Calibration of tracked picks", "When the model said 60%, did it happen 60% of the time? (pushes left out)", tnV2Calib(cal))}`;
 }
 
-/* LOCKED NOTE #519: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const TN_V2_LEARN_CSS = ".bbom{--ink:#eaf0f8;--muted:#99a8ba;--surface:#101824;--surface2:#151f2e;--stroke:#2a3749;--cyan:#55d6ff;--green:#4bdd9a;--amber:#ffc66d;--red:#ff6d7a;color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:grid;gap:12px;margin:0 0 12px;background:transparent;box-sizing:border-box;min-width:0}.bbom *{box-sizing:border-box;border-radius:0!important}.bbom .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#111a28,#172638 55%,#111723);color:var(--ink);border:1px solid #314256;border-top:2px solid var(--cyan);padding:16px 38px 16px 16px;box-shadow:none;min-width:0}.bbom h2{margin:0;font-size:22px;line-height:1.25;color:#f4f8ff;font-weight:900;letter-spacing:-.4px}.bbom .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;font-weight:900;margin-bottom:5px}.bbom .hero>.muted{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.bbom .hero p.muted{font-size:13px;line-height:1.55;color:#bdc9d8}.bbom .bar{height:8px;background:#080e16;border:1px solid #39485d;overflow:hidden;margin:9px 0}.bbom .bar i{display:block;height:100%;background:var(--cyan)}.bbom button{background:#1b2939;color:var(--ink);border:1px solid #39485d;padding:9px 12px;font:inherit;font-size:11px;font-weight:850;margin:4px 6px 0 0;cursor:pointer;box-shadow:none;touch-action:manipulation}.bbom button:hover{border-color:var(--cyan)}.bbom button:first-of-type:not(.bbom-info-btn),.bbom .hero button:not(.alt):not(.bbom-info-btn){background:var(--cyan);color:#07121e;border-color:var(--cyan)}.bbom button.alt{background:#1b2939;color:var(--ink);border-color:#39485d}.bbom button.alt:hover{border-color:var(--cyan)}.bbom button:focus-visible,.bbom summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.bbom .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bbom .k{position:relative;min-width:0;background:linear-gradient(150deg,var(--surface2),var(--surface));color:var(--ink);border:1px solid var(--stroke);border-top:2px solid #314256;padding:12px;box-shadow:none;overflow-wrap:anywhere}.bbom .k:nth-child(1),.bbom .k:nth-child(3){border-top-color:var(--cyan)}.bbom .k:nth-child(2){border-top-color:var(--green)}.bbom .k:nth-child(4){border-top-color:var(--amber)}.bbom .k .k-label{display:block;padding-right:24px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;line-height:1.4;font-weight:850}.bbom .k b{display:block;margin-top:4px;color:var(--ink);font-size:22px;line-height:1.25;overflow-wrap:anywhere}.bbom .k:nth-child(1) b,.bbom .k:nth-child(3) b{color:var(--cyan)}.bbom .k:nth-child(2) b{color:var(--green)}.bbom .k:nth-child(4) b{color:var(--amber)}.bbom .k .tag{display:inline-block;margin-top:1px}.bbom .sec{position:relative;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--stroke);border-top:2px solid #314256;padding:0;box-shadow:none;overflow:hidden}.bbom details.sec[open]{border-top-color:var(--cyan)}.bbom .sec-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;cursor:pointer;list-style:none;padding:12px 40px 12px 12px;background:#131d2a;color:var(--ink);font-weight:850}.bbom .sec-summary::-webkit-details-marker{display:none}.bbom .sec-summary::marker{content:\"\"}.bbom .sec-summary .sec-title{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.bbom .sec-summary .sec-chevron{flex:0 0 auto;color:var(--cyan);font-size:14px;font-weight:900;line-height:1}.bbom details.sec:not([open]) .sec-chevron{transform:rotate(-90deg)}.bbom .sec-body{padding:5px 12px 12px;min-width:0;background:var(--surface)}.bbom .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #243143;font-size:12px;color:#d9e3ef;overflow-wrap:anywhere;min-width:0}.bbom .row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.bbom .row>span:last-child{text-align:right;max-width:58%;min-width:0;overflow-wrap:anywhere}.bbom .muted{color:var(--muted);font-size:12px}.bbom .watchdog-row>span:first-child{padding-right:4px}.bbom .watchdog-row strong{color:#f0f6ff;font-size:12px}.bbom .watchdog-fix{margin-top:5px;color:#a8e8fb;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.bbom .watchdog-fix b{color:var(--cyan)}.bbom .tag{display:inline-block;background:#192536;color:#d9e3ef;border:1px solid #39485d;padding:2px 6px;font-size:10px;font-weight:900;white-space:nowrap;align-self:flex-start}.bbom .tag.ARMED,.bbom .tag.PROVEN{background:#123e48;color:#8feaff;border-color:#28758a}.bbom .tag.PROMISING{background:#3a3020;color:#ffd38f;border-color:#66502d}.bbom .tag.OFF,.bbom .tag.KEEP,.bbom .tag.GATHERING,.bbom .tag.INFO,.bbom .tag.LOW{background:#192536;color:#b7c6d8;border-color:#39485d}.bbom .tag.HIGH{background:#351c25;color:#ffabb1;border-color:#7a3541}.bbom .tag.MED{background:#3a3020;color:#ffd38f;border-color:#66502d}.bbom .bbom-info-btn{position:absolute;z-index:2;top:6px;right:6px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;padding:0;margin:0;background:#151f2e;color:var(--cyan);border:1px solid #39485d;font-size:10px;line-height:1;box-shadow:none}.bbom .bbom-info-btn:hover{background:#1b2939;border-color:var(--cyan)}.bbom details.bbom-details{position:relative;min-width:0;background:var(--surface);border:1px solid var(--stroke);border-top:2px solid #314256;padding:10px 12px 12px;color:var(--ink);overflow:hidden}.bbom details.bbom-details[open]{border-top-color:var(--cyan)}.bbom details.bbom-details summary{cursor:pointer;color:var(--ink);font-weight:850;padding:6px 28px 6px 0;list-style:none}.bbom details.bbom-details summary::-webkit-details-marker{display:none}.bbom details.bbom-details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#b7f0ff;background:#080e16;border:1px solid #34445a;padding:8px}.bbom .bbom-info-overlay{display:none;position:fixed;inset:0;z-index:20000;align-items:center;justify-content:center;padding:12px;background:rgba(3,8,15,.82);box-sizing:border-box}.bbom .bbom-info-overlay.open{display:flex}.bbom .bbom-info-card{position:relative;width:min(620px,100%);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#101824;color:var(--ink);border:1px solid #314256;border-top:2px solid var(--cyan);box-shadow:0 12px 36px rgba(0,0,0,.42)}.bbom .bbom-info-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 14px 10px;border-bottom:1px solid var(--stroke);flex-shrink:0;background:#131d2a}.bbom .bbom-info-head h3{font-size:17px;line-height:1.3;margin:0;color:#f4f8ff;padding-right:4px}.bbom .bbom-info-close{flex:0 0 auto;margin:0;padding:6px 9px;background:#1b2939;color:var(--ink);border:1px solid #39485d;font-size:12px}.bbom .bbom-info-body{padding:12px 16px 16px;overflow:auto;overscroll-behavior:contain;font-size:13px;line-height:1.55;color:#d9e3ef}.bbom .bbom-info-body p{margin:0 0 10px}.bbom .bbom-info-body ul{padding-left:20px;margin:5px 0 12px}.bbom .bbom-info-body li{margin:0 0 6px}.bbom .bbom-info-body strong{color:#f4f8ff}.bbom .bbom-info-note{padding:9px 10px;margin-top:10px;background:#152635;border-left:3px solid var(--cyan);color:#cfe8f3}@media(max-width:420px){.bbom .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bbom .hero{padding:14px 34px 14px 12px}.bbom h2{font-size:20px}.bbom .k{padding:10px}.bbom .sec-summary{padding:11px 36px 11px 10px}.bbom .sec-summary .sec-title{font-size:14px}.bbom .sec-body{padding:4px 10px 10px}.bbom .row{gap:7px}.bbom .row>span:last-child{max-width:54%}.bbom .bbom-info-overlay{padding:10px}.bbom .bbom-info-card{max-height:86dvh}}#bbLearnGlance{margin:10px 0 12px;padding:14px;border-radius:14px;background:#0f1724;border:1px solid #23324a;color:#e8eef7}#bbLearnGlance .bbg-h{font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#55d6ff;margin-bottom:10px}#bbLearnGlance .bbg-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bbLearnGlance .bbg-t{background:#151f2e;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}#bbLearnGlance .bbg-t span{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#99a8ba}#bbLearnGlance .bbg-t b{font-size:20px;font-weight:900}#bbLearnGlance .bbg-t i{font-style:normal;font-size:11px;color:#99a8ba}#bbLearnGlance .bbg-n{margin-top:10px;font-size:12px;color:#99a8ba;line-height:1.4}#trackerAnalyticsPanel details{border-radius:12px;margin:8px 0}#trackerAnalyticsPanel details>summary{cursor:pointer;padding-top:12px;padding-bottom:12px}";
 /* the names of the models that are tried, from the list itself, so none is left out */
-/* LOCKED NOTE #986: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnV2ModelNames() { return TN_V2_CANDIDATES.map(([, nm]) => tnV2Esc(nm.charAt(0).toLowerCase() + nm.slice(1)).replace("elo", "Elo")).join(", "); }
 const TN_V2_LEARN_INFO = {
   overview: ["Forward test", "<p>Every prematch run on this device saves one row per match with the lines of all 7 markets and the model's probabilities for every strength model: the player ratings from all stored matches (the default), " + tnV2ModelNames() + ".</p><p>Rows are graded from the official final: on this device from 45 minutes after the start (rechecked every 5 minutes, every 30 minutes after 6 hours, for up to 3 days), and 24/7 by the tennis worker every 10 minutes from stored Sportradar finals.</p><div class=\"bbom-info-note\">The strength model, the calibration and the minimum edges change live predictions, each only after its own test. A candidate model is used only once it beats the default on enough settled predictions, by more than 2.77 times its standard error (a strict test, because " + TN_V2_CANDIDATES.length + " candidates are tried).</div>"],
-  /* LOCKED NOTE #991: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   settled: ["Settled matches tested", "<p>Matches in the forward test with an official final score. Void and retired matches are kept apart and never graded.</p>"],
   ahead: ["Markets where the model is ahead", "<p>Markets where the model's log loss is lower than a coin flip at the same line (0.6931), counted only once a market has 30 or more settled predictions.</p>"],
   window: ["Strength model in use", "<p>The default is the player ratings, made from all stored matches. Against it stand the models of each player's last 10 eligible matches, the Elo ratings of all stored matches, and the blend of all. The default stays in use until a candidate has the required number of settled predictions on the same matches and beats it by more than 2.77 times its standard error (a strict test, because " + TN_V2_CANDIDATES.length + " candidates are tried).</p>"],
-  /* LOCKED NOTE #459: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   changes: ["Live learned changes", "<p>How many settings the engine has changed by itself and that play now: the strength model and the learned minimum edges. The per-market calibration also changes predictions when its own held-out test passes; it is not counted here. The confidence threshold stays at its starting value; the minimum edge is learnt per league and market.</p>"]
 };
 function tnV2LearnInfo(key) {
@@ -984,7 +905,6 @@ function tnPastRows() {
 }
 function tnV2LearningHtml() {
   const L = tnV2LedgerLoad(), now = Date.now();
-  /* LOCKED NOTE #427: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const settled = L.filter((x) => x.result && x.result.sets), voided = L.filter((x) => x.result && !x.result.sets), open = L.filter((x) => !x.result && now > x.start + 45 * 60e3), waiting = open.filter((x) => now - x.start <= 7 * 864e5), lost = open.length - waiting.length /* the server asks for seven days, then nobody does */, upcoming = L.filter((x) => !x.result && now <= x.start + 45 * 60e3);
   const W = tnV2PickWindow(), rep = tnV2LedgerReport(), sync = (typeof window !== "undefined" && window.__tnV2LedgerSync) || null;
   tnLearnNote(W); const learnLog = tnLearnLogLoad();
@@ -998,14 +918,12 @@ function tnV2LearningHtml() {
   let ahead = 0, counted = 0; /* counted: the markets with enough settled games to be judged */
   const byMk = TN_V2_MARKETS.map((m) => { const r = rep.find((x) => x.market === m.k && x.window === W.use); if (!r) return row(`<b>${tnV2Esc(TN_V2_LABEL[m.k])}</b>`, "no settled predictions yet"); const judged = r.n >= 30, better = judged && r.logLoss < TN_COIN_LL; if (judged) counted++; if (better) ahead++; return row(`<b>${tnV2Esc(TN_V2_LABEL[m.k])}</b><br>${r.n} settled · Brier ${r.brier.toFixed(4)}`, `model ${r.logLoss.toFixed(4)} · coin flip ${TN_COIN_LL.toFixed(4)}<br><span class="tag ${judged ? (better ? "PROVEN" : "HIGH") : "GATHERING"}">${judged ? (better ? "MODEL AHEAD" : "NO BETTER THAN A COIN FLIP") : "TOO FEW GAMES"}</span>`); }).join("");
   const inUse = ' <span class="tag ARMED">IN USE</span>', f4 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? "NaN" : x.toFixed(4));
-  /* LOCKED NOTE #990: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const byWin = row(`${TN_V2_FIRST_NAME}${changes ? "" : inUse}`, "the default") + TN_V2_CANDIDATES.map(([p, nm]) => { const q = W.paired[p + TN_V2.window] || {}; return row(`${nm}${W.use === p + TN_V2.window ? inUse : ""}`, `${q.n || 0} paired settled · log loss ${f4(q.llC)} vs default ${f4(q.llG)}${q.n ? " · gain " + f4(q.gain) + " ± " + f4(q.se) : ""}`); }).join("");
   const courts = {}; settled.forEach((rec) => { const k = rec.ground || "court not recorded"; courts[k] = (courts[k] || 0) + 1; });
   const courtHtml = Object.entries(courts).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(tnV2Esc(k), n + " settled")).join("");
   const calRows = []; settled.forEach((rec) => { const sets = rec.result.sets.map((s, i) => [s[0], s[1], rec.result.mtb && i === rec.result.sets.length - 1 ? "mtb" : ""]); ((rec.windows || {})[W.use] || []).forEach((q) => { const mk = (rec.markets || []).find((x) => x.k === q.k); if (!mk || ![q.s1, mk.line].every((v) => typeof v === "number" && Number.isFinite(v))) return; let g; try { g = TNEngine.gradeMarket(q.k, TN_V2_AB.has(q.k) ? "A" : "OVER", mk.line, sets); } catch (_e) { return; } if (g === "push") return; calRows.push([q.s1 / Math.max(1e-9, 1 - (q.push || 0)), g === "win" ? 1 : 0]); }); });
   const bins = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, n: 0, p: 0, y: 0 })); calRows.forEach(([p, y]) => { const b = bins[Math.min(9, Math.max(0, Math.floor(p * 10)))]; b.n++; b.p += p; b.y += y; });
   const calHtml = bins.filter((b) => b.n).map((b) => row(`Model said ${Math.round(b.lo * 100)}–${Math.round(b.lo * 100) + 10}%`, `${b.n} cases · average ${tnV2Pc(b.p / b.n)} · happened ${tnV2Pc(b.y / b.n)}`)).join("");
-  /* LOCKED NOTE #972: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const settings = [["Pick needs edge of at least", (TN_V2.minEdge * 100).toFixed(0) + " points over 50% (starting value; each league + market learns its own, see Minimum edge per league + market)"], ["Low confidence below", TN_V2.lowConfMatches + " eligible matches per player"], ["Match-day strength variation", String(tnV2P("tau"))], ["Game-share prior / H2H shrinkage", tnV2P("n0") + " / " + tnV2P("h2hK")], ["Category prior", TN_V2.priorN + " matches"], ["History", "last " + TN_V2.window + " eligible matches per player"], ["A candidate model needs", TN_V2.windowMinN + " paired settled predictions and a gain above 2.77 times its standard error"], ["Serve & return needs", TNFormula.CFG.serveMinMatches + " matches with statistics per player"], ["Surface-weighted", "other surface counts " + TNFormula.CFG.surfaceOther], ["Recency-weighted", "half-life " + TNFormula.CFG.recencyHalfLifeDays + " days"]].map(([a, b]) => row(a, b)).join("");
   const H = tnV2LedgerHealth();
   const meLive = tnLiveEdges().length;
@@ -1027,25 +945,19 @@ function tnV2LearningHtml() {
     <button type="button" onclick="Promise.all([tnV2LedgerSettle(), tnV2LedgerSync()]).then(()=>renderTracker())">Settle + sync now</button><button type="button" class="alt" onclick="tnV2ExportLedger()">Export ledger (.json)</button><button type="button" class="alt" data-tn-learn-copy onclick="copyText(tnV2LearningPageText())">Copy entire Learning page</button><button type="button" class="alt" data-el="page">Download entire page (.txt)</button></section>`;
   const kpis = `<div class="grid">
     <div class="k">${info("settled", "Settled matches tested")}<span class="k-label">Settled matches tested</span><b>${settled.length}</b></div>
-    /* LOCKED NOTE #842: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     <div class="k">${info("ahead", "Markets where the model is ahead")}<span class="k-label">Markets model ahead</span><b>${ahead} / ${counted}</b></div>
     <div class="k">${info("window", "Strength model in use")}<span class="k-label">Strength model</span><b>${modelName}</b></div>
     <div class="k">${info("changes", "Live learned changes")}<span class="k-label">Policy</span><b><span class="tag ${changes ? "ARMED" : "OFF"}">${changes ? modelName.toUpperCase() : "DEFAULTS"}</span></b></div></div>`;
   let brain = []; try { brain = window.engineBrain.rows(); } catch (_e) { /* not loaded */ }
-  /* LOCKED NOTE #45: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const edges = tnLiveEdges().map((x) => row(tnV2Esc(x.l) + " · " + tnV2Esc(TN_V2_LABEL[x.m] || x.m), tnEdgePts(x.v) + " pts")), heldL = Object.keys((g_tnTrust && g_tnTrust.leagues) || {}).filter((l) => g_tnTrust.leagues[l].state === "paused"), all = g_tracker.picks;
   const live = sec("liveNow", "What is live now", row("Rule of the engine", engineRule.hard() ? "Hard: the meetings and the last ten matches must back a pick with 60%" : "Normal: both are only shown") + row("Strength model", modelName) + row("Learned minimum edges", edges.length || "none yet, the starting values play") + edges.slice(0, 20).join("") + tnMore(edges.length, 20) + row("Leagues on hold", heldL.length ? tnV2Esc(heldL.join(", ")) : "none") + muted("Nothing waits for you. A learned value goes live by itself once it has won on older and on unseen matches."))
     + sec("dataSafety", "Data safety (backup &amp; restore)", row("Picks on this device", all.length) + muted("The backup file brings your tracked picks back on any phone. Restoring adds to what is there; it erases nothing.") + '<button type="button" class="alt" data-el="backup">Back up now</button><button type="button" class="alt" data-el="restore">Restore backup</button><button type="button" class="alt" data-el="csv">Picks (CSV)</button>')
     + sec("edgeLab", "Edge Lab (line value, records, calibration, data quality)", row("Settled picks", all.filter((p) => /^(win|loss|push)$/.test(p.resultStatus)).length) + row("With a DQ badge", all.filter((p) => tnDqOf(p)).length) + '<button type="button" class="alt" data-el="open">Open full Edge Lab</button>')
-    /* LOCKED NOTE #223: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     + sec("settleCoverage", "Settlement coverage (waiting matches)", waiting.length ? waiting.slice(0, 40).map((x) => row(tnV2Esc(tnV2Names(x)), fmtDT(x.start))).join("") + tnMore(waiting.length, 40) : muted("Nothing is waiting for settlement."));
-  /* LOCKED NOTE #703: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const sections = live + sec("pastMatches", "What the past matches say", (() => { try { return tnPastRows(); } catch (_e) { return [["Not shown", "The figures of the past matches could not be read."]]; } })().map(([a, b]) => row(tnV2Esc(a), tnV2Esc(b))).join(""))
-    /* LOCKED NOTE #716: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     + sec("brainWatch", "The brain on the server", brain.map(([a, b]) => row(tnV2Esc(a), tnV2Esc(b))).join("") || muted("The brain's state could not be read on this page."))
     + sec("modelVsBook", "Model vs a coin flip, by market", muted("Log loss on settled predictions (lower is better). A line is set to split the action, so a coin flip is what guessing scores.") + (byMk || muted("No settled predictions yet.")))
     + sec("windows", "Strength models: the last ten matches, the Elo ratings and the blend", muted("Each candidate is compared with the default on the same settled matches and markets; it is used only once it has enough and beats the default by more than 2.77 times its standard error (a strict test, because " + TN_V2_CANDIDATES.length + " candidates are tried).") + byWin)
-    /* LOCKED NOTE #984: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     + sec("courts", "Courts of settled matches", muted("From Sportradar (tournament ground). Recorded where Sportradar names the ground, so surface and indoor can be tested on their own.") + (courtHtml || muted("Needs settled predictions.")))
     + sec("upgrades", "Blend, calibration and underdog check", tnV2UpgradesHtml(W, row, muted))
     + sec("calibration", "Calibration, every market", muted("Window in use, side 1 of each market (Over / Player A).") + (calHtml || muted("Needs settled predictions.")))
@@ -1063,7 +975,6 @@ function tnV2UpgradesHtml(W, row, muted) {
   const f4 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? "NaN" : x.toFixed(4)), pc = (a, b) => (b ? Math.round(100 * a / b) + "%" : "NaN");
   const BW = tnV2BlendWeights(), names = Object.fromEntries([[TN_V2_FIRST, TN_V2_FIRST_NAME]].concat(TN_V2_CANDIDATES.map(([p, nm]) => [p + TN_V2.window, nm])));
   const blend = Object.entries(BW.w).sort((a, b) => b[1] - a[1]).map(([k, w]) => row(tnV2Esc(names[k] || k), Math.round(w * 1000) / 10 + "%")).join("");
-  /* LOCKED NOTE #458: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const CB = tnV2Calibration(W.use), cal = TN_V2_MARKETS.map((m) => { const r = CB.report[m.k] || {}; return row(tnV2Esc(TN_V2_LABEL[m.k] || m.k), r.passes ? `IN USE · a ${f4(r.a)}, b ${f4(r.b)} · held-out gain ${f4(r.gain)} ± ${f4(r.se)}` : r.n >= TN_V2.calibMinN ? `not used: held-out gain ${f4(r.gain)} ± ${f4(r.se)} is not above twice its standard error` + (r.bend ? `; chances above 70% are still corrected by the factor ${r.bend}, learnt from the past matches` : "") : `${r.n || 0} of ${TN_V2.calibMinN} settled predictions` + (r.bend ? `; until then chances above 70% are corrected by the factor ${r.bend}, learnt from the past matches` : "")); }).join("");
   const D = tnV2UnderdogLean(), decided = D.won + D.lost;
   const dog = row("Handicap picks on the underdog", `${D.dog} of ${D.n} (${pc(D.dog, D.n)})`) + row("Handicap picks settled", `${D.won} won · ${D.lost} lost · ${D.push} push (hit rate ${pc(D.won, decided)})`)
@@ -1080,7 +991,6 @@ function tnV2LearningPageText() {
   const words = (n) => (n.nodeType === 3 ? n.nodeValue : Array.from(n.childNodes, words).join(/^(b|i|em|strong|small)$/i.test(n.tagName || "") ? "" : " "));
   box.querySelectorAll("style,button,.bbom-info-overlay").forEach((e) => e.remove());
   box.querySelectorAll(".row").forEach((r) => { const sp = r.querySelectorAll(":scope > span"); if (sp.length === 2) r.textContent = sp[0].textContent + ": " + sp[1].textContent; });
-  /* LOCKED NOTE #294: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const out = []; box.querySelectorAll(".bbg-h,.bbg-t,.bbg-n,.eyebrow,h2,.hero p,.hero .muted,.k,.sec-title,.sec-body > .muted,.row").forEach((e) => { const t = words(e).replace(/\s+/g, " ").trim(); if (t) out.push(e.classList.contains("sec-title") ? "\n== " + t + " ==" : t); });
   return "TheBetCeo tennis · Self-Learning Engine · " + TN_V2.build + " · " + new Date().toISOString() + "\n\n" + out.join("\n");
 }
@@ -1089,7 +999,6 @@ function tnV2ExportLedger() {
 }
 function tnV2LedgerHealth() {
   const L = tnV2LedgerLoad(), now = Date.now();
-  /* LOCKED NOTE #520: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { saved: L.length, settled: L.filter((x) => x.result && x.result.sets).length, waiting: L.filter((x) => !x.result && now > x.start + 45 * 60e3 && now - x.start <= 7 * 864e5).length, window: TN_V2.window, model: (() => { const W = tnV2PickWindow(); return W.use === TN_V2_FIRST ? TN_V2_FIRST_NAME.toLowerCase() : ((TN_V2_CANDIDATES.find(([p]) => W.use === p + TN_V2.window) || [])[1] || W.use).toLowerCase(); })() };
 }
 
@@ -1097,7 +1006,6 @@ function tnV2LedgerHealth() {
 
 function tnV2SyncText() {
   const x = window.__tnV2LedgerSync; if (!x) return "Worker sync: not run yet.";
-  /* LOCKED NOTE #992: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return "Worker sync " + fmtDT(x.at) + ": " + `${x.pushed} sent, ${x.results} results and ${x.pulled} new rows received` + (x.err ? "; error (" + tnV2Esc(x.err) + ")" : "") + ".";
 }
 /* what stands under WIN or LOSS; a pick settled before the score was kept shows its number or the margin */
@@ -1106,17 +1014,14 @@ function tnResultText(p) {
   const a = Number(p.actual), k = p.marketKey; if (!isFiniteVal(p.actual)) return "";
   return k !== "sh" && k !== "gh" && k !== "fh" ? String(a) : a === 0 ? "level" : ((a > 0 ? p.homeTeam : p.awayTeam) || "Player") + " by " + Math.abs(a);
 }
-/* LOCKED NOTE #649: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnV2SrcFilterHtml() {
   const src = window.__tnTrkSrc || "all";
-  /* LOCKED NOTE #843: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const b = (k, t) => `<button type="button" data-tn-src="${k}" aria-pressed="${src === k}" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;border:1px solid var(--muted);cursor:pointer;${src === k ? "background:var(--tracker-strong, #333);color:var(--panel, #fff);" : "background:transparent;color:inherit;"}">${t}</button>`;
   return `<div id="bbAutoFilterBar" style="display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap;">${b("all", "All")}${b("my", "My picks")}${b("auto", "Auto")}</div>`;
 }
 if (typeof document !== "undefined") document.addEventListener("click", (e) => { const t = e.target && e.target.closest && e.target.closest("[data-tn-src]"); if (!t) return; window.__tnTrkSrc = t.getAttribute("data-tn-src"); try { renderTracker(); } catch (_e) {} });
 
 let g_tnV2LedgerSyncBusy = false;
-/* LOCKED NOTE #981: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function tnSyncState(kind, v) { const k = "TN_SYNC_AT_" + kind; try { if (v) { localStorage.setItem(k, JSON.stringify(v)); return v; } const o = JSON.parse(localStorage.getItem(k) || "null"); const past = (x) => (Number(x) > 0 && Number(x) <= Date.now() + 6e4 ? Number(x) : 0); /* a time that is still to come, from a clock that was wrong, is none */ return { full: past(o && o.full), day: past(o && o.day), at: past(o && o.at) }; } catch (_e) { return { full: 0, day: 0, at: 0 }; } }
 async function tnV2LedgerSync() {
   if (TN_TEST_MODE || g_tnV2LedgerSyncBusy) return { skipped: true }; g_tnV2LedgerSyncBusy = true;
@@ -1126,11 +1031,9 @@ async function tnV2LedgerSync() {
   try {
     const L = tnV2LedgerLoad(), asked = new Set();
     /* 200 at a time until all are sent; each match is sent once in a turn */
-    /* LOCKED NOTE #720: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     for (let round = 0; round < 20; round++) { const todo = tnV2LedgerLoad().filter((x) => !x.synced && !asked.has(x.eventId)).slice(0, 200); if (!todo.length) break; todo.forEach((x) => asked.add(x.eventId));
       const r = await fetch(TN_V2.cbUrl + "/tn/ledger", { signal: AbortSignal.timeout(15000), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: todo }) });
       const j = await r.json().catch(() => null);
-      /* LOCKED NOTE #980: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (r.ok && j && j.ok) { const sent = new Map(todo.map((x) => [x.eventId, JSON.stringify(x)])); const L2 = tnV2LedgerLoad(); let ok = 0; L2.forEach((x) => { if (!sent.has(x.eventId)) return; if (sent.get(x.eventId) === JSON.stringify(x)) { x.synced = true; ok++; } else if (!x.synced) again = true; /* it changed while it was on its way: sent once more at once */ });
         (Array.isArray(j.newer) ? j.newer : []).forEach((w) => { const mine = w && L2.find((x) => x.eventId === w.eventId); if (mine && Number(w.at) > Number(mine.at) && Array.isArray(w.markets)) { swap(mine, w); ok--; } });
         tnV2LedgerSave(L2); out.pushed += Math.max(0, ok); }
@@ -1139,17 +1042,14 @@ async function tnV2LedgerSync() {
     /* Design: small downloads. A device reads the last 45 days once; after that it asks only for rows stored or settled
        since its last sync (2 h overlap), and once a day it compares the last 8 days with what it holds. */
     const now2 = Date.now(), P = tnSyncState("ledger"), first = !L.length || !(P.full > 0), daily = !first && now2 - P.day > 864e5, whole = first || daily;
-    /* LOCKED NOTE #428: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const since = now2 - (first ? 45 : Math.min(45, 8 + Math.floor(Math.max(0, now2 - P.at) / 864e5))) * 864e5; /* after a pause the days in between are asked too */
     const r2 = await fetch(TN_V2.cbUrl + "/tn/ledger?since=" + since + (whole ? "" : "&after=" + (P.at - 2 * 3600e3)), { signal: AbortSignal.timeout(15000), cache: "no-store" }); const j2 = await r2.json().catch(() => null);
     if (j2 && j2.ok && Array.isArray(j2.rows)) {
       const L3 = tnV2LedgerLoad(); const byId = new Map(L3.map((x) => [x.eventId, x])); let changed = false;
       j2.rows.forEach((w) => { if (!w || !w.eventId) return; const mine = byId.get(w.eventId);
-        /* LOCKED NOTE #701: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         if (!mine) { const row = Object.assign({}, w, { synced: true }); L3.push(row); byId.set(w.eventId, row); /* the same match twice in one answer is one row */ out.pulled++; changed = true; }
         else {
           /* a newer prediction of another device takes the place of the older one, as on the server */
-          /* LOCKED NOTE #286: fixed for good, do not review or change. See LOCKED-NOTES.md. */
           if (Number(w.at) > Number(mine.at) && Array.isArray(w.markets)) { swap(mine, w); changed = true; }
           else if (!mine.result && w.result) { mine.result = w.result; out.results++; changed = true; }
         } });
@@ -1158,7 +1058,6 @@ async function tnV2LedgerSync() {
       L3.forEach((x) => { if (x.synced && Number(x.start) >= since && Number(x.start) < Date.now() + 7 * 864e5 && !got.has(x.eventId)) { x.synced = false; changed = true; } });
       }
       let kept = true; if (changed) { L3.sort((a, b) => a.start - b.start); kept = tnV2LedgerSave(L3); }
-      /* LOCKED NOTE #721: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (kept) /* what could not be saved is asked for again */ tnSyncState("ledger", { full: first ? now2 : P.full, day: whole ? now2 : P.day, at: now2 });
     } else if (!out.err) out.err = "pull: " + (j2 && (j2.error || j2.message) || "HTTP " + r2.status);
   } catch (e) { out.err = String(e && e.message || e); }
@@ -1173,7 +1072,6 @@ if (typeof window !== "undefined" && typeof setTimeout === "function" && !(typeo
   setTimeout(() => { tnPullSaved(true).catch(() => {}); }, 1200);
   let syncedAt = 0; const both = () => { if (document.hidden) return; syncedAt = Date.now(); tnV2LedgerSync().catch(() => {}); tnPullSaved(false).catch(() => {}); };
   setInterval(both, 10 * 60000);
-  /* LOCKED NOTE #993: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   document.addEventListener("visibilitychange", () => { if (Date.now() - syncedAt > 5 * 60000 || syncedAt > Date.now()) both(); }); /* back on the page: what was missed meanwhile is fetched at once, at most every five minutes */
   if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) { try { navigator.serviceWorker.register("sw-app.js?v=20261221b").catch(() => {}); } catch (_e) {} }
 }

@@ -13,13 +13,11 @@ export function expected(c, x, s) { let m = 0, up = 0; for (const [z, w] of [[-1
 /* the ratings, moved on match by match */
 export function follow(cfg = RATING) {
   const P = new Map(), tours = new Map(), bases = new Map(), get = (p, m) => {
-    /* LOCKED NOTE #826: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let x = P.get(p); if (!x) { const T = tours.get(m.gender + m.cat); x = { m: (T && T.n > 20 ? T.m : 0) + cfg.debut, v: cfg.first, at: m.t, n: 0, s: [0, 0, 0, 0], sv: [cfg.surf, cfg.surf, cfg.surf, cfg.surf], sat: [m.t, m.t, m.t, m.t], c: 0, cv: cfg.cFirst, last: 0 }; P.set(p, x); } else if (!x.n) { x.at = m.t; x.sat = [m.t, m.t, m.t, m.t]; } /* until his first match counts he is as new as on the first day */ return x;
   };
   const base = (m) => { const k = m.gender + "|" + m.cat + "|" + kind(m.surface) + (m.surface & 8), g = m.gender + "|" + kind(m.surface); let b = bases.get(k); if (!b) { const up = bases.get(g); b = { c: up ? up.c : m.gender === 2 ? 0.6 : 1.1, n: up ? 5 : 0, own: 0 }; bases.set(k, b); } if (!bases.has(g)) bases.set(g, { c: b.c, n: 0, own: 0 }); return [b, bases.get(g)]; };
   const S = { P, bases }, thirds = new Map();
   /* the shape of the match as the app has it (shared/tn-formula.js): the share of match tiebreaks among the third sets of this kind of tournament, of the matches that were over by then */
-  /* LOCKED NOTE #327: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   S.mix = (m) => { const o = thirds.get(m.gender + m.cat); return F.format(m.cat + " - " + m.name, m.bo, { mtb: o && o[0] >= 20 ? Math.round(50 * o[1] / o[0]) / 50 : 0 }, false).mix; };
   /* the numbers of a match before it began: c level, x gap in games won, v how unsure x is */
   S.before = (m) => { const k = kind(m.surface), A = get(m.h, m), B = get(m.a, m), [b0] = base(m); return Object.assign(F.meet(A, B, b0.c, k, m.t, cfg, m.gender === 2), { A, B, k }); };
@@ -31,14 +29,12 @@ export function follow(cfg = RATING) {
     if (!m.retired) { const c = F.level(r.c), g = expected(c, r.x, Math.sqrt(r.v + r.day)), n = m.sets.length - (m.mtb ? 1 : 0), got = m.sets.slice(0, n).reduce((s, z) => s + z[0] + z[1], 0) / n, luckC = cfg.cLuck * 4.4 / n / (g.up * g.up), allC = luckC + r.cv, eC = (got - g.mean) / g.up, cut = 3 * Math.sqrt(allC), gain = (a.cv + b.cv) / allC + Math.max(cfg.cBase, 1 / (base(m)[0].n + 11)) * 0.5, f = Math.max(Math.min(0, (F.LEVEL[0] - r.c) / gain), Math.min(Math.max(0, (F.LEVEL[1] - r.c) / gain), Math.max(-cut, Math.min(cut, eC)))); A.c += a.cv / allC * f; B.c += b.cv / allC * f; A.cv = a.cv * (1 - a.cv / allC); B.cv = b.cv * (1 - b.cv / allC); for (const z of base(m)) { z.n++; z.own++; z.c += Math.max(cfg.cBase, 1 / (z.n + 10)) * f * 0.5; } } else { A.cv = a.cv; B.cv = b.cv; }
     const kA = a.v / all, kB = b.v / all, jA = a.sv / all, jB = b.sv / all; A.m += kA * e; B.m -= kB * e; A.v = a.v * (1 - kA); B.v = b.v * (1 - kB); A.s[k] += jA * e; B.s[k] -= jB * e; A.sv[k] = a.sv * (1 - jA); B.sv[k] = b.sv * (1 - jB);
     for (const x of [A, B]) { x.at = Math.max(x.at, m.t); x.sat[k] = Math.max(x.sat[k], m.t); x.n++; if (x.n >= 8) { const q = m.gender + m.cat, T = tours.get(q) || { m: 0, n: 0 };
-      /* LOCKED NOTE #2202: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (cfg.perPlayer) { const had = T.of || (T.of = new Map()); T.sum = (T.sum || 0) + x.m - (had.get(x) || 0); had.set(x, x.m); T.n = had.size; T.m = T.sum / T.n; } /* every player counts once, with his newest strength. Judged on the past seasons on 27 December 2026 and not better, so it stays off (not in RATING): loss 16.0977 against 16.0974 before July 2025, 15.9268 against 15.9264 since. To ask again: tools/ratings-look.mjs --other='{"perPlayer":1}' */
       else { T.n++; T.m += (x.m - T.m) / Math.min(T.n, 400); } tours.set(q, T); } }
   };
   return S;
 }
 /* what the app needs: the level of every kind of tournament and ground, and the players of the last 150 days, as short lists */
-/* LOCKED NOTE #827: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function handOut(S, now) { const base = {}, players = {}; for (const [k, b] of S.bases) if (b.own > 0 /* learnt from matches, not only taken over */) base[k] = Math.round(b.c * 1e4) / 1e4; for (const [p, x] of S.P) if (x.n >= F.RATED.minN && x.at > now / 1000 - 150 * DAY) players[p] = F.packPlayer(x); return { base, players }; }
 /* all matches in order, each rated before it began. each(m, rate, S) */
 export function through(all, cfg, each) {

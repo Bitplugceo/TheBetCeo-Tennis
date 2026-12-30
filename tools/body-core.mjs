@@ -6,7 +6,6 @@ export const FACTS = ["games in the last day", "games in the last three days", "
 /* what has been seen of every player so far */
 export function bodies() {
   const by = new Map(); return {
-    /* LOCKED NOTE #572: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     learn(m) { const games = m.gA + m.gB, lost = m.retired && m.sa !== m.sb ? (m.sa > m.sb ? m.a : m.h) : null; /* with the sets level nobody can say who gave up */ for (const p of [m.h, m.a]) { const l = by.get(p) || (by.set(p, []), by.get(p)); l.push([m.t, games, lost === p ? 1 : 0]); if (l.length > 40) l.shift(); } },
     before(p, t) { const l = by.get(p); if (!l) return null; const f = [0, 0, 0, 0, 0]; let last = 0; for (const [at, g, r] of l) { const d = (t - at) / DAY; if (d <= 0) continue; if (d < 1.4) f[0] += g / 20; if (d < 3.4) f[1] += g / 20; if (d < 7.4) f[2] += g / 20; if (r && d < 14) f[3] = 1; last = Math.max(last, at); } if (last && (t - last) / DAY > 30) f[4] = 1; return f; },
   };
@@ -15,7 +14,6 @@ export function bodies() {
 export function fit(X, y) { const n = X[0].length, M = Array.from({ length: n }, (_a, i) => Array.from({ length: n + 1 }, (_b, j) => X.reduce((s, r, k) => s + r[i] * (j < n ? r[j] : y[k]), 0))); for (let i = 0; i < n; i++) M[i][i] = M[i][i] * 1.002 + 1e-6; for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const f = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; } const w = new Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { w[i] = M[i][n]; for (let j = i + 1; j < n; j++) w[i] -= M[i][j] * w[j]; w[i] /= M[i][i]; } return w; }
 const dot = (w, x) => w.reduce((s, v, i) => s + v * x[i], 0), avg = (l) => l.reduce((s, x) => s + x, 0) / Math.max(1, l.length);
 /* a step that reaches every one: it has no divisor with their number */
-/* LOCKED NOTE #573: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export const stepOf = (n) => { const gcd = (a, b) => (b ? gcd(b, a % b) : a); let k = 7919; while (n > 1 && gcd(k, n) !== 1) k++; return k; };
 /* rows: [{ t, a, b (freshness of both), x (our expected margin or total less, real one less ours): e: [margin, total] }] */
 export function judge(rows, cut = CUT) {

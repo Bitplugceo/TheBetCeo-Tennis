@@ -6,7 +6,6 @@ export const AT = { tg: [0, 71], gh: [111, 81, 40], pa: [152, 46], pb: [198, 46]
 const STEP = 0.05, C0 = -1.5, CN = 100, DN = 121, QZ = [-4.512746, -3.205429, -2.076848, -1.023256, 0, 1.023256, 2.076848, 3.205429, 4.512746], QW = [2.23458e-5, 0.00278914, 0.0499164, 0.244098, 0.406349, 0.244098, 0.0499164, 0.00278914, 2.23458e-5];
 const cells = new Map();
 /* a number outside of a part (a last set without a tie-break) counts at its edge and never lands in the next part */
-/* LOCKED NOTE #873: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const spot = (k, v) => { const [z, n, h] = AT[k], a = -(h || 0); return z + Math.max(a, Math.min(a + n - 1, v)); };
 function cell(fmt, i, j) {
   const k = fmt + i + "," + j; let t = cells.get(k); if (t) return t; t = new Float64Array(SIZE); const D = E.gapDistribution(C0 + i * STEP, j * STEP, 0, fmt, null);
@@ -21,7 +20,6 @@ function put(out, fmt, c, d, w) {
 }
 /* the chances for a level c, a gap d and a spread s; mix: [{ fmt, w }] */
 export function table(c, d, s, mix) { const out = new Float64Array(SIZE); for (const x of mix) if (s > 0) for (let i = 0; i < 9; i++) { if (x.w * QW[i] > 1e-6) put(out, x.fmt, c, d + QZ[i] * s, x.w * QW[i]); } else put(out, x.fmt, c, d, x.w); return out; }
-/* LOCKED NOTE #590: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export const chance = (t, k, v) => { const [z, n, h] = AT[k], i = z + v; return Number.isInteger(v) && i >= z - (h || 0) && i < z - (h || 0) + n ? t[i] : 0; };
 export function mean(t, k) { const [z, n, h] = AT[k], a = -(h || 0); let s = 0, w = 0; for (let v = a; v < a + n; v++) { const p = t[z + v]; s += p * v; w += p; } return s / w; }
 export function over(t, k, l) { const [z, n, h] = AT[k], a = -(h || 0); let o = 0, w = 0; for (let v = a; v < a + n; v++) { if (v === l) continue; /* the stake comes back */ const p = t[z + v]; w += p; if (v > l) o += p; } return o / w; }

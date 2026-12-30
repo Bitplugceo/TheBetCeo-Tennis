@@ -9,7 +9,6 @@ export const NUMBER = { tg: "189", gh: "187", pa: "190", pb: "191", sh: "188", f
 /* the lines of one market at one bookmaker: which of the two ends can be read */
 const endsOf = (g, src, id) => { const x = g[src] && g[src].m && g[src].m[id]; return !x || !x.p ? 0 : ["o", "c"].filter((f) => x[f] && x[f][1] && x[f][1].length && x[f][0] < g.t && look(x[f][0], x[f][1])[4] === 0).length; };
 export function linesOf(g) {
-  /* LOCKED NOTE #864: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const out = { first: {}, last: {} }; for (const [k, id] of [...Object.entries(NUMBER), ["win", "186"]]) for (const [w, f] of [["first", "o"], ["last", "c"]]) for (const src of [endsOf(g, "cb", id) > endsOf(g, "sb", id) ? "cb" : "sb"] /* one bookmaker for both ends: the one that has more of them, else SportyBet */) {
     const x = g[src] && g[src].m && g[src].m[id], y = x && x.p && x[f]; if (!y || !y[1] || !y[1].length || !(y[0] < g.t)) continue; const v = look(y[0], y[1]); if (v[4] !== 0) continue; const r = y[1].find((z) => z[0] === v[1] && !(z[2] & 6)) || []; out[w][k] = { at: y[0], line: v[1], q: v[2] === null ? null : v[2] / 1e4, prices: r.length > 4 ? [r[3] / 100, r[4] / 100] : null, book: src };
   } return out;
@@ -28,12 +27,10 @@ export function replayLines(all, games, cfg = RATING) {
     for (const w of WHEN) { const by = new Map(); for (const [k, x] of Object.entries(L[w])) { if (!by.has(x.at)) by.set(x.at, []); by.get(x.at).push([k, x]); } for (const [at, list] of by) todo.push({ at, w, m, list }); } }
   todo.sort((x, y) => x.at - y.at); let n = 0;
   /* newest played first, and as many as the rule reads of each kind of match (tour, length): one kind never pushes out another */
-  /* LOCKED NOTE #347: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const put = (l, x, of, most) => { const m = of(x); let i = 0; while (i < l.length && of(l[i]).t > m.t) i++; l.splice(i, 0, x); let k = 0; for (let j = 0; j < l.length; j++) { const v = of(l[j]); if (v.bo === m.bo && v.cat === m.cat && ++k > most) { l.splice(j, 1); break; } } };
   const learn = (m) => { S.learn(m); if (!m.retired) { const p = pair(m), l = pairs.get(p) || (pairs.set(p, []), pairs.get(p)); put(l, m, (v) => v, RULE.MEETINGS); for (const [id, home] of [[m.h, 1], [m.a, 0]]) { const o = own.get(id) || (own.set(id, []), own.get(id)); put(o, [m, home], (v) => v[0], RULE.FORM); } } }, own = new Map(), judged = new Set(), none = new Set();
   for (const { at, w, m, list } of todo) {
     while (n < late.length && late[n][0] <= at) learn(late[n++][1]); const r = S.rate(m); if (!(r.nA >= 7 && r.nB >= 7)) { none.add(m.id); continue; }
-    /* LOCKED NOTE #752: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const D = table(r.c, r.d, r.s, S.mix(m)), act = actual(m), met = (pairs.get(pair(m)) || []).filter((v) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.MEETINGS).map((v) => (v.h === m.h ? actual(v) : turned(actual(v)))), ten = (id, side) => (own.get(id) || []).filter(([v]) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.FORM).map(([v, home]) => (home === side ? actual(v) : turned(actual(v)))), fA = ten(m.h, 1), fB = ten(m.a, 0); if (!m.app && !judged.has(m.id)) out.small++; judged.add(m.id);
     for (const [k, x] of list) { const base = { match: m.id, w, k, t: m.t, app: m.app, tour: m.cat, at: x.at, line: x.line, q: x.q }; if (k === "win") { out.wins.push(Object.assign(base, { p: D[WIN] / D[ALL], won: m.sa > m.sb ? 1 : 0 })); continue; }
       const p = over(D, k, AB.has(k) ? -x.line : x.line), y = wonAt(k, x.line, act[MARKETS.indexOf(k)]); if (!(p > 0 && p < 1)) continue; const first = p >= 0.5; out.bets.push(Object.assign(base, { p: first ? p : 1 - p, first, won: y === null ? null : (y === 1) === first ? 1 : 0, price: x.prices ? x.prices[first ? 0 : 1] : null, met: meetings(met, k, x.line, first), form: formOf(fA, fB, k, x.line, first) })); } }
@@ -46,8 +43,6 @@ export const WAYS = [["every market, no rule", () => true], ["Normal", plays], [
 /* the share of wins that the prices really taken ask for; without a price that of 1.91 */
 export const asked = (bets) => { const l = bets.filter((b) => b.won !== null && b.price > 1); return Math.max(BREAK_EVEN, l.length ? l.reduce((s, b) => s + 1 / b.price, 0) / l.length : 0); };
 /* a way is proven when it wins clearly more than the price asks, before and since: 300 matches, at least 60 of them in each part, and twice its uncertainty above in both parts */
-/* LOCKED NOTE #398: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-/* LOCKED NOTE #426: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function verdict(bets, cut) { const parts = [bets.filter((b) => b.t < cut), bets.filter((b) => b.t >= cut)].map(tally), all = tally(bets); if (all.matches < FEW) return { state: "too few", all, parts }; return { state: parts.every((t) => t.matches >= FEW / 5 && t.share - 2 * t.se > 0.5) && all.share - 2 * all.se > asked(bets) ? "PROVEN" : all.share + 2 * all.se < 0.5 ? "worse than a coin toss" : "not proven", all, parts }; }
 /* does the line come our way after we chose a side at the first one? In games for the totals and handicaps, from the side we took */
 export function follows(bets) { const last = new Map(bets.filter((b) => b.w === "last").map((b) => [b.match + b.k, b])), l = []; for (const b of bets) { if (b.w !== "first" || !plays(b)) continue; const e = last.get(b.match + b.k); if (!e || !(e.at > b.at)) continue; const by = (AB.has(b.k) ? b.line - e.line : e.line - b.line) * (b.first ? 1 : -1), q = b.q !== null && e.q !== null ? (e.q - b.q) * (b.first ? 1 : -1) : 0; l.push({ match: b.match, d: Math.abs(by) > 1e-9 ? Math.sign(by) : Math.abs(q) >= 0.01 ? Math.sign(q) : 0 }); } const t = tally(l.filter((x) => x.d).map((x) => ({ match: x.match, won: x.d > 0 ? 1 : 0 }))); return { n: l.length, still: l.length - t.n, toward: t }; }
