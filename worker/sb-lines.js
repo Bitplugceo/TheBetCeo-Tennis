@@ -1,6 +1,7 @@
 /* LOCKED INPUT FILE. Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
+import { SOON, FAR_KEEP_MS, soonYoung, soonGone } from "./aim.js";
 
 export const SB_MARKET_IDS = ["186", "187", "188", "189", "190", "191", "202", "203", "204"];
 import { lineSane } from "./cloudbet-map.js";
@@ -131,7 +132,7 @@ export function buildSnapshot(pages, meta) {
   return Object.assign({ ok: true, v: 2, at: Date.now(), n: list.length, skipped, issues: issues.slice(0, 50), events: list }, meta || {});
 }
 
-export const PAGE_KEEP_MS = 4 * 3600e3;
+export const PAGE_KEEP_MS = FAR_KEEP_MS;
 export const START_GRACE_MS = 60 * 60e3; export function rawEventCount(body) {
   const d = body && body.data; const tours = Array.isArray(d) ? d : (d && Array.isArray(d.tournaments) ? d.tournaments : []);
   return tours.reduce((n, t) => n + (t && Array.isArray(t.events) ? t.events.length : 0), 0);
@@ -147,7 +148,7 @@ export function mergeSnapshotPage(prev, body, pageNum, at, size) {
   if (old) Object.keys(old.pageAt).forEach((p) => { if (+p !== pageNum && +p <= nPages && at - old.pageAt[p] <= PAGE_KEEP_MS) { pageAt[p] = old.pageAt[p]; if (old.skippedBy && old.skippedBy[p]) skippedBy[p] = old.skippedBy[p]; } });
   if (inside) { pageAt[pageNum] = at; skippedBy[pageNum] = fresh.skipped; } /* a page behind the last one is no page that was read */
   const byId = new Map();
-  if (old) (old.events || []).forEach((c) => { if (pageAt[c.pg] && c.pg !== pageNum && c.t > at - START_GRACE_MS && !begun.has(String(c.id))) byId.set(c.id, c); });
+  if (old) (old.events || []).forEach((c) => { if ((c.pgAt || pageAt[c.pg]) && c.pg !== pageNum && c.t > at - START_GRACE_MS && soonYoung(c.pgAt || old.pageAt[c.pg], c.t, at) && !begun.has(String(c.id))) byId.set(c.id, c); });
   fresh.events.forEach((c) => { c.pg = pageNum; byId.set(c.id, c); });
   const events = [...byId.values()].sort((x, y) => x.t - y.t || (x.id < y.id ? -1 : 1));
   const keep = new Set(events.map((c) => c.id));
@@ -155,8 +156,17 @@ export function mergeSnapshotPage(prev, body, pageNum, at, size) {
   const skipped = {}; Object.values(skippedBy).forEach((o) => Object.entries(o || {}).forEach(([k, v]) => { skipped[k] = (skipped[k] || 0) + v; }));
   const times = Object.values(pageAt), have = Object.keys(pageAt).length; if (!times.length) times.push(at);
   return { ok: true, v: 2, at: Math.min(...times), newestAt: Math.max(...times), n: events.length, skipped, skippedBy, issues, events,
-    pages: have, nPages, pageSize, totalNum, pageAt, partial: have < nPages, partialReason: have < nPages ? "pages " + have + " of " + nPages + " read so far (one page per read slot: at least 10 min apart, longer while SportyBet slows the gate)" : null,
+    pages: have, nPages, pageSize, totalNum, pageAt, soonAt: old && old.soonAt || null, partial: have < nPages, partialReason: have < nPages ? "pages " + have + " of " + nPages + " read so far (one page per read slot: at least 10 min apart, longer while SportyBet slows the gate)" : null,
     next: pageNum >= nPages ? 1 : pageNum + 1 };
+}
+/* Design: the matches of the next hours take the place of their older copies and carry their own time (pgAt); every other match stays as it was read, and so do the times of the pages */
+export function mergeSnapshotSoon(prev, body, answer, at) {
+  const fresh = buildSnapshot([body], {}), begun = begunIds([body]), byId = new Map();
+  (prev.events || []).forEach((c) => { if (c.t > at - START_GRACE_MS && soonYoung(c.pgAt || prev.pageAt[c.pg], c.t, at) && !begun.has(String(c.id)) && !soonGone(answer, c.t, at)) byId.set(c.id, c); });
+  fresh.events.forEach((c) => { c.pg = SOON; c.pgAt = at; byId.set(c.id, c); });
+  const events = [...byId.values()].sort((x, y) => x.t - y.t || (x.id < y.id ? -1 : 1)), keep = new Set(events.map((c) => c.id)), read = new Set(fresh.events.map((c) => c.id));
+  const issues = fresh.issues.concat((prev.issues || []).filter((x) => { const id = String(x).split(": ")[0]; return keep.has(id) && !read.has(id) && !fresh.issues.includes(x); })).slice(0, 50);
+  return Object.assign({}, prev, { newestAt: at, soonAt: at, n: events.length, issues, events });
 }
 
 export function sportyShape(ev) {

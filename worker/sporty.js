@@ -3,7 +3,8 @@
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 import { sbJson, sbGate } from "./gate.js";
-import { SB_MARKET_IDS, mergeSnapshotPage, rawEventCount } from "./sb-lines.js";
+import { SB_MARKET_IDS, mergeSnapshotPage, mergeSnapshotSoon, rawEventCount } from "./sb-lines.js";
+import { SOON, SOON_PIECE, soonPath, soonNext, soonAnswer } from "./aim.js";
 import { putJson, getJson, hasStore, PREFIX } from "./store.js";
 
 export const SPORT = "sr:sport:5";
@@ -19,16 +20,19 @@ export async function refreshSnapshot(env, meta, stored, onPage) {
   const same = prev && (prev.pageSize || 100) === size, nPrev = Math.min(50, Math.max(1, same && Math.floor(Number(prev.nPages)) || 1));
   /* Design: The next page is the one whose last try is the longest ago. A page SportyBet refuses goes to the back and never keeps the others waiting; a read the gate did not send is no try. */
   const tried = m.tried || (m.tried = {}), last = (p) => Math.max(tried[p] || 0, (same && prev.pageAt && prev.pageAt[p]) || 0); let page = 1; for (let p = 2; p <= nPrev; p++) if (last(p) < last(page)) page = p;
-  const r = await sbJson(env, "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent(SPORT) + "&marketId=" + SB_MARKET_IDS.join(",") + "&pageSize=" + size + "&pageNum=" + page, { kind: "snapshot", reuseMs: 0, maxWaitMs: 120e3 });
-  if (!/^gate_(busy|paused|cap)$/.test(String(r.error || ""))) tried[page] = Date.now(); Object.keys(tried).forEach((p) => { if (+p > nPrev) delete tried[p]; });
+  const soon = !!(same && prev.pageAt && !prev.partial) && soonNext(nPrev, m, last(page), Date.now()); if (soon) page = SOON;
+  const path = (p) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent(SPORT) + "&marketId=" + SB_MARKET_IDS.join(",") + "&pageSize=" + size + "&pageNum=" + p, r = await sbJson(env, soon ? soonPath(path, m) : path(page), { kind: "snapshot", reuseMs: 0, maxWaitMs: 120e3 });
+  if (!/^gate_(busy|paused|cap)$/.test(String(r.error || ""))) { if (!soon) tried[page] = Date.now(); m.soonLast = soon; } Object.keys(tried).forEach((p) => { if (+p > nPrev) delete tried[p]; });
   if (!r.body) {
     if (size > 50 && /^sportybet_bizcode_19000/.test(String(r.error || ""))) m.snapSize = 50;
     return { ok: false, page, pageSize: size, error: r.error, reason: r.reason, retryAt: r.retryAt };
   }
-  const snap = mergeSnapshotPage(prev, r.body, page, r.at || Date.now(), size);
+  const at = r.at || Date.now(), known = soon ? (prev.events || []).filter((c) => c.t > at && c.t < at + (m.soon && m.soon.h || 6) * 3600e3).length : 0, answer = soon ? soonAnswer(m, r.text || JSON.stringify(r.body), r.body.data && r.body.data.totalNum, size, known, at) : null;
+  if (answer && answer.kind === "page") { page = 1; tried[1] = Date.now(); } /* what came is the first page: it is kept as that */
+  const snap = answer && answer.kind === "none" ? Object.assign({}, prev, { soonAt: at }) /* nothing came: nothing is taken off */ : page === SOON ? mergeSnapshotSoon(prev, r.body, answer, at) : mergeSnapshotPage(prev, r.body, page, at, size);
   /* the page counts also when the storage does not take it: it goes into the quick memory and to the recorder first, and is asked for again */
   await edgePutText("snapshot", JSON.stringify(snap), 300);
-  if (onPage && !r.reused) { try { await onPage({ text: r.text, page, at: r.at || Date.now() }); } catch (_e) { /* the page counts all the same */ } }
+  if (onPage && !r.reused) { try { await onPage({ text: r.text, page: page === SOON ? SOON_PIECE : page, at: r.at || Date.now() }); } catch (_e) { /* the page counts all the same */ } }
   let storeError = null; if (hasStore(env)) { try { await putJson(env, SNAPSHOT_KEY, snap); } catch (e) { storeError = "not_stored: " + String(e && e.message || e).slice(0, 120); delete tried[page]; } }
   return { ok: !storeError, ...(storeError ? { error: storeError } : null), page, pageSize: snap.pageSize, rows: rawEventCount(r.body), n: snap.n, pages: snap.pages, nPages: snap.nPages, totalNum: snap.totalNum, next: snap.next, skipped: snap.skipped, issues: snap.issues.length, partial: snap.partial };
 }

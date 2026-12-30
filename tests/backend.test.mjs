@@ -284,7 +284,8 @@ ok("30 min later: the snapshot only, one 100-row request", c4.log.job === "snaps
   const one = { pageAt: { 1: T }, nPages: 1, partial: false }, two = { pageAt: { 1: T, 2: T + 10 * M }, nPages: 2, partial: false };
   ok("schedule: no snapshot / partial snapshot -> snapshot", B.pickJob({}, null, T) === "snapshot" && B.pickJob({}, { pageAt: { 1: T }, nPages: 2, partial: true }, T + M) === "snapshot");
   ok("schedule: 1 page -> refreshed every 30 min", B.pickJob({}, one, T + 25 * M, 10 * M) === null && B.pickJob({}, one, T + 30 * M, 10 * M) === "snapshot");
-  ok("schedule: 2 pages -> each page refreshed every 30 min", B.pickJob({}, two, T + 25 * M, 10 * M) === null && B.pickJob({}, two, T + 30 * M, 10 * M) === "snapshot");
+  const plain = { soon: { unknown: true, at: T } }; ok("schedule: 2 pages -> each page refreshed every 30 min", B.pickJob(plain, two, T + 25 * M, 10 * M) === null && B.pickJob(plain, two, T + 30 * M, 10 * M) === "snapshot");
+  ok("schedule: 2 pages with aimed reads -> as many reads, one every 15 min, counted from the last one", B.pickJob({}, two, T + 20 * M, 10 * M) === null && B.pickJob({}, two, T + 25 * M, 10 * M) === "snapshot" && B.pickJob({}, Object.assign({ soonAt: T + 25 * M }, two), T + 35 * M, 10 * M) === null && B.pickJob({}, Object.assign({ soonAt: T + 25 * M }, two), T + 40 * M, 10 * M) === "snapshot");
   ok("slot: 5 min, or the gate's spacing rounded up to whole runs", B.slotOf(10e3) === 5 * M && B.slotOf(6 * M) === 10 * M && B.slotOf(15 * M) === 15 * M);
   const watch = {}; const snapX = { events: [{ id: "sr:match:1", t: T - 2 * 3600e3, cat: "Challenger", tn: "X", h: "A, A", a: "B, B" }, { id: "sr:match:2", t: T + 3600e3, cat: "WTA", tn: "Y", h: "C, C", a: "D, D" }] };
   ok("watch: snapshot matches added once", B.watchAdd(watch, snapX, T) === 2 && B.watchAdd(watch, snapX, T) === 0);

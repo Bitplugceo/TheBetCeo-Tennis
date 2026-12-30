@@ -43,6 +43,7 @@ jobs:
           node tests/next-page.test.mjs
           node tests/books.test.mjs
           node tests/shadow-price.test.mjs
+          node tests/aim.test.mjs
           node tests/lines.test.mjs
           node tests/cb-fallback.test.mjs
           node tests/league-trust.test.mjs

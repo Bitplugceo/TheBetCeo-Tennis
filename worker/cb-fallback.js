@@ -127,7 +127,7 @@ function withMissing(c, e, at) {
 export function servedSnapshot(snap, sup, now) {
   if (!snap && !sup) return null;
   const cb = new Map((sup && sup.events || []).filter((e) => e.t > now).map((e) => [e.id, e])), name = Object.create(null), events = [];
-  const readAt = (e) => { const x = Number(snap.pageAt && snap.pageAt[e.pg]) || Number(snap.at) || 0; return x > now + SKEW_MS ? 0 : x; };
+  const readAt = (e) => { const x = Number(e.pgAt) || Number(snap.pageAt && snap.pageAt[e.pg]) || Number(snap.at) || 0; return x > now + SKEW_MS ? 0 : x; };
   /* one name for each tournament number, whoever lists the match: its record is not split in two */
   cb.forEach((e) => { if (e.tid && e.tn && !name[e.tid]) name[e.tid] = { cat: e.cat, tn: e.tn }; });
   (snap && snap.events || []).forEach((e) => {
@@ -139,7 +139,7 @@ export function servedSnapshot(snap, sup, now) {
   const n = cb.size; cb.forEach((e) => events.push(Object.assign({}, e, { la: e.la || sup.at }, name[e.tid])));
   events.sort((x, y) => x.t - y.t);
   /* what is told about SportyBet's pages stands apart: it says nothing about this list */
-  const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of ["pages", "nPages", "pageSize", "totalNum", "pageAt", "partial", "partialReason", "next", "newestAt", "skippedBy"]) { if (k in rest) sporty[k] = rest[k]; delete rest[k]; }
+  const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of ["pages", "nPages", "pageSize", "totalNum", "pageAt", "partial", "partialReason", "next", "newestAt", "soonAt", "skippedBy"]) { if (k in rest) sporty[k] = rest[k]; delete rest[k]; }
   /* the number of this very list: it is another one whenever a match, a line or a time in it is */
   const at = Math.max(Number(snap && snap.at) || 0, Number(sup && sup.at) || 0), text = JSON.stringify(events); let ver = 2166136261; for (let i = 0; i < text.length; i++) ver = Math.imul(ver ^ text.charCodeAt(i), 16777619); ver = (ver >>> 0) || 1;
   return Object.assign(rest, { ver, at, sporty, sportyAt: snap && snap.at || null, events, n: events.length, cloudbet: { at: sup && sup.at || null, n }, provider: sup ? "cloudbet+sportybet-snapshot" : "sportybet-snapshot" });

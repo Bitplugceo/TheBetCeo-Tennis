@@ -1,5 +1,6 @@
 /* Design: How the line history finds tennis matches: the server's own name rule (worker/cb-fallback.js, worker/cloudbet-map.js), so app, server and history
    always agree. A match is often moved within its day, so a start further away still counts when both names are the same and only one match fits. */
+import { soonTell } from "../worker/aim.js";
 import { srPair } from "../worker/cb-fallback.js"; import { nameScore } from "../worker/cloudbet-map.js"; import { PREFIX } from "../worker/store.js";
 const FAR = 14 * 3600e3;
 export function findGame(pool, g, sure) {
@@ -13,5 +14,5 @@ export async function known(store) { const f = await store.json(PREFIX + "sb/cb-
 /* when SportyBet last answered the Worker: times and counts only */
 export async function sportyHealth(store, now) {
   const m = (await store.json(PREFIX + "meta.json")) || {}, p = (await store.json(PREFIX + "sb/snapshot.json")) || {}, r = (m.lastLog && m.lastLog.snapshot) || {}, ago = (t) => (Number(t) > 0 ? Math.round((now - t) / 60e3) + " min ago" : "never");
-  return "SportyBet list: last answer " + ago(m.lastSnapshot) + ", " + (p.n || 0) + " matches on " + (p.nPages || 0) + " pages; last error " + (m.lastSnapshotErr || r.error || "none") + "; pages asked " + Object.entries(m.tried || {}).map(([k, t]) => k + ": " + ago(t)).join(", ") + ".";
+  return "SportyBet list: last answer " + ago(m.lastSnapshot) + ", " + (p.n || 0) + " matches on " + (p.nPages || 0) + " pages; last error " + (m.lastSnapshotErr || r.error || "none") + "; pages asked " + Object.entries(m.tried || {}).map(([k, t]) => k + ": " + ago(t)).join(", ") + ".\n" + soonTell(m, now);
 }

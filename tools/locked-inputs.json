@@ -30,10 +30,10 @@
   "whole file": "28869c10a334b5623f3c"
  },
  "worker/sb-lines.js": {
-  "whole file": "e4eae2b7076b1b9c11e4"
+  "whole file": "9d7d6cd99048748edfff"
  },
  "worker/cb-fallback.js": {
-  "whole file": "87f87b7022389709e5f7"
+  "whole file": "4f7709662a37902ef907"
  },
  "worker/cloudbet-map.js": {
   "whole file": "da457299cf50ff4af5d0"
@@ -45,12 +45,15 @@
   "whole file": "bfaca5d44018ab740579"
  },
  "worker/sporty.js": {
-  "refreshSnapshot": "ac1b8cf852c7544004a6",
+  "refreshSnapshot": "4def9d70e101bbec8cdf",
   "loadSnapshotText": "0b9473f047d424d1f36f",
   "loadSnapshot": "c715ea9db0e432009ba5",
   "edgeGetText": "d96bb80da4322c777f09",
   "edgePutText": "628d4290bc56cfcecbd7",
   "edgeGet": "71e3578d8f3aecfb55ce",
   "edgePut": "4ab4849d8c121e67c037"
+ },
+ "worker/aim.js": {
+  "whole file": "f1a2d8b939cd1b77abc4"
  }
 }

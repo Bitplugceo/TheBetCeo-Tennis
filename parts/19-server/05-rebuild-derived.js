@@ -63,13 +63,14 @@ export async function rebuildDerived(env) {
 }
 
 const SETTLE_EVERY = 10 * 60e3, RUN_MS = 5 * 60e3, HARVEST_PER_PASS = 15, HARVEST_RECHECK = 15 * 60e3, WATCH_KEEP = 2 * DAY, WATCH_AHEAD = 30 * DAY /* a start a year away is a slip of the source */;
-export function snapshotDue(snap, now, slot) {
+export function snapshotDue(snap, now, slot, meta) {
   if (!snap || !snap.pageAt || snap.partial) return true;
   const read = Object.values(snap.pageAt).map(Number).filter((t) => t > 0 && t < now + 864e5); if (!read.length) return true; /* no time that can be read: it is read anew */
-  return now - Math.min(...read) >= Math.max(slot ? 30 * 60e3 : 0, (Number(snap.nPages) > 0 ? Number(snap.nPages) : 1) * (slot || RUN_MS)) - 30e3; /* no page more often than every 30 minutes */
+  const n = Number(snap.nPages) > 0 ? Number(snap.nPages) : 1, round = Math.max(slot ? 30 * 60e3 : 0, n * (slot || RUN_MS)); /* no page more often than every 30 minutes */
+  return soonMay(n, meta, now) ? now - Math.max(...read, Number(snap.soonAt) || 0) >= round / n - 30e3 /* as many reads as when every page is read once in a round */ : now - Math.min(...read) >= round - 30e3;
 }
 export function slotOf(gapMs) { return Math.max(RUN_MS, Math.ceil((Number(gapMs) || 0) / RUN_MS) * RUN_MS); }
-export function pickJob(meta, snap, now, slot) { return snapshotDue(snap, now, slot) ? "snapshot" : null; }
+export function pickJob(meta, snap, now, slot) { return snapshotDue(snap, now, slot, meta) ? "snapshot" : null; }
 
 export function watchAdd(watch, snap, now) {
   let added = 0; (snap && snap.events || []).forEach((c) => { if (!c || !c.id || !(c.t > now - WATCH_KEEP) || c.t > now + WATCH_AHEAD) return; if (watch[c.id]) { const w = watch[c.id]; w.t = c.t; /* the match was moved: the new start counts */ if (c.h && c.a) Object.assign(w, { h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }); ["cat", "tn", "tid"].forEach((k) => { if (c[k]) w[k] = c[k]; }); /* names that were put right count too */ return; } watch[c.id] = { t: c.t, cat: c.cat, tn: c.tn, tid: c.tid, h: c.h, a: c.a, hid: c.hid || null, aid: c.aid || null }; added++; });
