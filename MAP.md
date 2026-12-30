@@ -172,9 +172,9 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 82 | `parts/ORDER-worker-backend.js` | 7 |  | 89, 99 | open |
-| 83 | `parts/19-server/01-sporty-route.js` | 108 | writeAllowed, snapEvents, groupTournaments, rowToSporty, sportyRoute, gismoRoute, GISMO, DAY and 6 more | 32, 54, 60, 84, 85, 86, 87, 88, 89, 90 | open |
+| 83 | `parts/19-server/01-sporty-route.js` | 109 | writeAllowed, snapEvents, groupTournaments, rowToSporty, sportyRoute, gismoRoute, GISMO, DAY and 6 more | 32, 54, 60, 84, 85, 86, 87, 88, 89, 90 | open |
 | 84 | `parts/19-server/02-picks-route.js` | 94 | stripLedgerRow, purgeRemovedMarkets, migrateStores, dedupeSameBet, picksRoute, sameBet, PK, LG and 11 more | 56, 83, 85, 86, 88, 89, 94, 96, 102 | open |
-| 85 | `parts/19-server/03-store-rows.js` | 106 | fastValid, fastPrune, fastRoute, ledgerRoute, predictionsRoute, storeRows, loadDays, FAST_MAX_AGE and 3 more | 60, 83, 84, 86, 87, 89, 96, 102, 106 | open |
+| 85 | `parts/19-server/03-store-rows.js` | 114 | fastValid, fastPrune, fastRoute, ledgerRoute, predictionsRoute, storeRows, loadDays, FAST_MAX_AGE and 6 more | 60, 83, 84, 86, 87, 89, 96, 102, 106 | open |
 | 86 | `parts/19-server/04-settle-stored.js` | 90 | settleTurn, settleStored, prunePlayers, oldFinalsKeys, finalFromResult, playedLine, trustRowsOfLedger, labRows and 10 more | 32, 83, 84, 85, 87, 88, 89, 98, 99, 102 | open |
 | 87 | `parts/19-server/05-rebuild-derived.js` | 113 | sameFormula, edgeRowsOfLedger, edgeLearnPass, edgeLearnGet, leagueTrustGet, rebuildDerived, snapshotDue, slotOf and 10 more | 32, 60, 83, 85, 86, 88, 89, 90, 98, 102 | open |
 | 88 | `parts/19-server/06-pool-route.js` | 102 | cbFallbackStep, cronPass, onePass, poolRoute, POOL_MAX_BYTES | 83, 84, 86, 87, 89, 99, 107 | open |
@@ -209,7 +209,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 109 | `worker/books-sport.js` | 9 | OU, PREFIX, MARKETS, FULL, SUPER | 110 | open |
-| 110 | `worker/books.js` | 146 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 17 more | 109, 129, 148 | open |
+| 110 | `worker/books.js` | 177 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 22 more | 109, 129, 148, 154 | open |
 | 111 | `worker/cb-fallback.js` 🔒 | 146 | snapshotAgeMs, srCompactDay, srPair, sbLinesFromCloudbet, buildSupplement, keepMissing, withMissing, servedSnapshot and 8 more | 112, 123, 149 | open |
 | 112 | `worker/cloudbet-map.js` 🔒 | 163 | lineSane, parseKv, periodOf, classify, sideOf, mapEvent, orient, pickMain and 8 more | 111, 123, 129, 149 | open |
 | 113 | `worker/config-lab.js` | 14 | configLab, LAB, range, ruleName |  | open |
@@ -263,7 +263,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 151 | `tools/locked-notes.mjs` | 62 | check, markdown, ROOT, at, load, bare, bareOf |  | open |
 | 152 | `tools/money-core.mjs` | 44 | priceAt, moneyOf, priceRule, readDays, MONEY_DAYS, dayOf, paidFor, chanceOf and 2 more | 154 | open |
 | 153 | `tools/own-core.mjs` | 26 | finalFor, firstWon, betsOf, tally, AB, numberOf, onLine, free and 1 more | 122, 154, 162, 163, 169, 175 | open |
-| 154 | `tools/own-job.mjs` | 32 | honestBets, runOwn, F, MARKET, group | 108, 118, 145, 152, 153, 156, 157, 169, 175, 176 | open |
+| 154 | `tools/own-job.mjs` | 32 | honestBets, runOwn, F, MARKET, group | 108, 110, 118, 145, 152, 153, 156, 157, 169, 175 | open |
 | 155 | `tools/pool-fit.mjs` | 79 | poolRowOf, mergePool, fitPool, surfaceOf, gamesOf, loadOf, fitFatigue, POOL_KEEP_DAYS and 4 more | 90, 122, 123 | open |
 | 156 | `tools/r2-store.mjs` | 26 | openStore | 135, 137, 138, 146, 148, 154, 158, 159, 160, 161 | open |
 | 157 | `tools/ratings-core.mjs` | 44 | expected, follow, handOut, through, RATING, kind, prepare | 108, 134, 135, 137, 154, 158, 159, 160, 161, 162 | open |
@@ -294,10 +294,10 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 177 | `.github/workflows/brain.yml` | 38 |  | 138, 139 | open |
 | 178 | `.github/workflows/cf-usage.yml` | 24 |  | 140 | open |
 | 179 | `.github/workflows/clock.yml` | 77 |  | 138, 139, 142, 148 | open |
-| 180 | `.github/workflows/deploy-tennis-worker.yml` | 158 |  | 139 | open |
+| 180 | `.github/workflows/deploy-tennis-worker.yml` | 159 |  | 139 | open |
 | 181 | `.github/workflows/locked-inputs.yml` | 19 |  | 139 | open |
 | 182 | `.github/workflows/shadow-run.yml` | 95 |  | 139, 140, 142, 144, 173, 174 | open |
-| 183 | `.github/workflows/tests.yml` | 138 |  | 139 | open |
+| 183 | `.github/workflows/tests.yml` | 139 |  | 139 | open |
 
 ## The paths between the files
 
