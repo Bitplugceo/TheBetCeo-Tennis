@@ -40,7 +40,7 @@
   }
 
 /* LOCKED NOTE #23: chosen by the owner, see LOCKED-NOTES.md. */
-  function freshCfg() { return { legs: 8, day: 0, leagues: [], minGrade: "B", rankBy: "WIN" }; }
+  function freshCfg() { return { legs: 8, day: 0, leagues: [], minGrade: "B", rankBy: "WIN", ev: "OFF" }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { s = null; }
@@ -55,6 +55,7 @@
        ranked by calibrated win chance. */
     delete s.cfg.ttlH; delete s.cfg.diversify; delete s.cfg.skipNegEv; delete s.cfg.onlyPriced; delete s.odds;
     s.cfg.rankBy = [ "WIN", "TIME" ].indexOf(String(s.cfg.rankBy || "WIN").toUpperCase()) >= 0 ? String(s.cfg.rankBy || "WIN").toUpperCase() : "WIN";
+    s.cfg.ev = SlipMix.level(s.cfg.ev);
     if (s.finalEligibilityVersion !== 2) {
       Object.keys(s.games || {}).forEach(function (k) { var g = s.games[k]; if (g && (g.status === "play" || g.status === "noplay")) { g.status = "pending"; g.best = null; g.alts = []; g.err = "Re-run once: final 7/10 + H2H verification has been upgraded."; } });
       s.finalEligibilityVersion = 2;
@@ -131,7 +132,7 @@
       line: isFinite(ln) && (/^(gh|sh|fh)$/.test(String(p.marketKey)) ? ln !== 0 : ln > 0) ? ln : null,
       side: String(p.side || ""), projection: fin(p.proj) ? Number(p.proj) : null,
       grade: String(p.confidenceDisplay && !/^(nan%?|—|–|-)$/i.test(String(p.confidenceDisplay).trim()) ? p.confidenceDisplay : (/^(nan%?|—|–|-)$/i.test(String(p.confidence || "").trim()) ? "" : (p.confidence || ""))),
-      win: s, edge: fin(p.edge) ? Number(p.edge) : null, lock: !!p.isLock, reach: engineRule.hard() ? p.reach || null : undefined, dq: DataQuality.pack(p), lineNote: String(p.lineNote || ""), lineNoteLong: String(p.lineNoteLong || ""),
+      win: s, paid: PriceRule.price(p.paid) || undefined, pPush: fin(p.pushProbability) ? Number(p.pushProbability) : 0, edge: fin(p.edge) ? Number(p.edge) : null, lock: !!p.isLock, reach: engineRule.hard() ? p.reach || null : undefined, dq: DataQuality.pack(p), lineNote: String(p.lineNote || ""), lineNoteLong: String(p.lineNoteLong || ""),
       book: p.sportyBook && p.sportyBook.eventId && p.sportyBook.marketId && p.sportyBook.outcomeId ? { eventId: p.sportyBook.eventId, marketId: p.sportyBook.marketId, specifier: p.sportyBook.specifier, outcomeId: p.sportyBook.outcomeId } : null
     };
   }
