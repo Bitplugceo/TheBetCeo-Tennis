@@ -68,7 +68,7 @@
     try {
       await Promise.race([Promise.all([tnPullSaved(false).catch(function () {}), tnSbSnapshot().catch(function () {})]), sleep(8000)]);
       Object.keys(S.games).forEach(function (k) { had[k] = 1; });
-      for (var i = 0; i < S.cfg.leagues.length && !stop(); i++) { try { await discover(S.cfg.leagues[i], dk); } catch (_d) { var _say = "Games of " + leagueLabel(S.cfg.leagues[i]) + " could not be loaded, tap Build my slip again"; if (String(ctx.lastErr).indexOf(_say) < 0) ctx.lastErr = (ctx.lastErr ? ctx.lastErr + "; " : "") + _say; } }
+      for (var i = 0; i < S.cfg.leagues.length && !stop(); i++) { try { await discover(S.cfg.leagues[i], dk); } catch (_d) { var _say = "Games of " + leagueLabel(S.cfg.leagues[i]) + " could not be loaded, tap Predict again"; if (String(ctx.lastErr).indexOf(_say) < 0) ctx.lastErr = (ctx.lastErr ? ctx.lastErr + "; " : "") + _say; } }
       var list = stop() ? [] : scopeGames(dk);
       for (var j = 0; j < list.length && !stop(); j++) {
         var g = list[j]; if (hasStarted(g)) { if (!had[g.key]) delete S.games[g.key]; continue; }

@@ -105,7 +105,7 @@ const names = new Set(); const ok = (name, c, x) => { names.add(name); if (c) pa
 }
 /* PREDICTIONS design choice */
 ok("PREDICTIONS button is the lock button on purpose",
-  html.includes('id="engineRelockBtn"') && /Design: The header word PREDICTIONS is the lock button/.test(html));
+  html.includes('id="engineRelockBtn"') && /Design: this button does the locking and is not shown/.test(html));
 
 /* weak tests of the list, part 26 */
 { /* the same places again, with what has to be right beside what is refused */

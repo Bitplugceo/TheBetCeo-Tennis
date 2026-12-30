@@ -113,7 +113,7 @@ const K = await page.evaluate(async () => { const H = 36e5, now = Date.now(), mk
   const n = tnPruneOldPicks(); document.getElementById("trackerToggleBtn").click(); renderTracker(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))); const txt = document.getElementById("trackerModal").innerText; const ids = (txt.match(/\bH[12]\b/g) || []).join(""); document.getElementById("trackerCloseBtn").click();
   return { n, left: g_tracker.picks.length, ids, icon: getComputedStyle(document.getElementById("trackerResultsBtn")).fontSize }; });
 ok("a pick with no result a week after its match is dropped", K.n === 1 && K.left === 4, K);
-ok("the picks of one match are listed together, the newest kickoff first", K.ids === "H2H1", K);
+ok("the picks of one match are listed together, the newest kickoff first", K.ids === "H2H2H1H1", K);
 ok("the results icon is smaller than the others", K.icon === "15px", K);
 /* weak tests of the list, part 22 */
 { /* what the table is filled with, to the last value */

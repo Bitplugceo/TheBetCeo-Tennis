@@ -150,19 +150,19 @@
     if (!hOk) {
       var st = $("fetchStatus"); g.status = "nodata"; g.err = (st && st.textContent ? st.textContent.trim() : "No recent stats found").slice(0, 160); g.at = Date.now(); return;
     }
-    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Build my slip to retry."); return; }
+    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Predict to retry."); return; }
     var linesOk = true;
     try { linesOk = await withTimeout(ensureMarketLines(g, root.__tnMatchGen || 0, 2), 20000); } catch (eL) { linesOk = false; }
     if (linesOk === "__timeout__") linesOk = false;
     if (!ctx.want) { return; }
-    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Build my slip to retry."); return; }
+    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Predict to retry."); return; }
     if (!linesOk) {
       var mst = $("marketAutoStatus"), why = (mst && mst.textContent ? mst.textContent.replace(/^\s*Market lines:\s*NaN\s*[—-]\s*/, "").replace(/\s+/g, " ").trim() : "").slice(0, 100);
-      g.status = "nodata"; g.err = ("Market lines did not load" + (why ? " (" + why + ")" : "") + " - tap Build my slip to retry").slice(0, 160); g.at = Date.now(); return;
+      g.status = "nodata"; g.err = ("Market lines did not load" + (why ? " (" + why + ")" : "") + " - tap Predict to retry").slice(0, 160); g.at = Date.now(); return;
     }
     var rr = await withTimeout(runEngine(), 70000);
     if (rr === "__timeout__") { setErr(g, "Run timed out"); return; }
-    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Build my slip to retry."); return; }
+    if (!sameSelection(g)) { setErr(g, "Interrupted: the main screen was changed during the run. Tap Predict to retry."); return; }
     var picks = root.__lastRunFinalPicks, meta = root.__lastRunFixtureMeta || {};
     if (!Array.isArray(picks) || !picks.length) {
       var rt = $("results"), txt = rt && rt.textContent ? rt.textContent.replace(/\s+/g, " ").trim().slice(0, 160) : "";
