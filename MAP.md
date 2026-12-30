@@ -245,7 +245,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 133 | `tools/body-core.mjs` | 27 | bodies, fit, judge, through, FACTS, dot, stepOf | 131, 134 | open |
 | 134 | `tools/body-job.mjs` | 11 | run, KEY, numbers | 133, 153, 154, 166, 173 | open |
 | 135 | `tools/brain-open.mjs` | 44 | ROOT, odd, store, me, key, ssh, there, closed and 1 more | 153, 174, 176 | open |
-| 136 | `tools/build.mjs` | 37 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 130 | open |
+| 136 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 130, 173, 174, 176, 177, 178, 179, 180 | open |
 | 137 | `tools/cf-usage.py` | 99 |  | 175, 179 | open |
 | 138 | `tools/clock-jobs.mjs` | 4 | HOUR, JOBS | 139 | open |
 | 139 | `tools/clock.mjs` | 23 | late, main | 138, 176, 179 | open |
@@ -287,14 +287,14 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 173 | `.github/workflows/backtest.yml` | 110 |  | 132, 134, 143, 145, 151, 155, 156, 157, 158, 160 | open |
-| 174 | `.github/workflows/brain.yml` | 36 |  | 135 | open |
+| 173 | `.github/workflows/backtest.yml` | 112 |  | 132, 134, 136, 143, 145, 151, 155, 156, 157, 158 | open |
+| 174 | `.github/workflows/brain.yml` | 38 |  | 135, 136 | open |
 | 175 | `.github/workflows/cf-usage.yml` | 24 |  | 137 | open |
-| 176 | `.github/workflows/clock.yml` | 74 |  | 135, 139, 145 | open |
-| 177 | `.github/workflows/deploy-tennis-worker.yml` | 155 |  |  | open |
-| 178 | `.github/workflows/locked-inputs.yml` | 17 |  |  | open |
-| 179 | `.github/workflows/shadow-run.yml` | 93 |  | 137, 139, 141, 170, 171 | open |
-| 180 | `.github/workflows/tests.yml` | 134 |  |  | open |
+| 176 | `.github/workflows/clock.yml` | 77 |  | 135, 136, 139, 145 | open |
+| 177 | `.github/workflows/deploy-tennis-worker.yml` | 157 |  | 136 | open |
+| 178 | `.github/workflows/locked-inputs.yml` | 19 |  | 136 | open |
+| 179 | `.github/workflows/shadow-run.yml` | 95 |  | 136, 137, 139, 141, 170, 171 | open |
+| 180 | `.github/workflows/tests.yml` | 136 |  | 136 | open |
 
 ## The paths between the files
 
