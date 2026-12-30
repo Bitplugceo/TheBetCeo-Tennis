@@ -1,0 +1,103 @@
+/* PART of index.html. */
+/* Design: lines only. The side with the higher win chance (pushes left out) is judged against an even 50%: it needs the
+   minimum edge, enough history and a verified line. A market with no line is NO PLAY. */
+function tnV2Evaluate(M, inputs, conf, calib) {
+  const honestLive = ((typeof tnForm !== "undefined" && tnForm.honest && tnForm.honest()) || {}).state === "LIVE";
+  return TN_V2_MARKETS.map((m) => {
+    const inp = inputs[m.k];
+    const badLine = Number.isNaN(inp.line) || (inp.line !== null && Math.abs(inp.line * 2 - Math.round(inp.line * 2)) > 1e-9);
+    const r = TNEngine.evaluateMarket(m.k, M, badLine ? null : inp.line);
+    if (calib && calib[m.k] && !honestLive) tnV2ApplyCalib(r, calib[m.k]); /* the honest chance learnt from the raw chance: the same difference is never pulled down twice */
+    const label = m.k === "pa" ? (AppState.nameA || "Player A") + " games" : m.k === "pb" ? (AppState.nameB || "Player B") + " games" : m.label;
+    const row = { marketKey: m.k, name: label, line: badLine ? NaNv : inp.line, proj: r.projection, fairLine: r.fairLine, eval: r, meta: inp.meta, conf: conf.level, pick: "NO PLAY", grade: "", side: "", reason: "", minEdge: tnMinEdgeFor(g_tnEvalLeague, m.k) };
+    if (badLine) { row.reason = "The line is not a whole or half number (quarter lines are not supported)."; return row; }
+    if (inp.line === null) { row.reason = "No bookmaker line: projection only."; return row; }
+    if (!r.edge) { row.reason = "The line can only push: nothing to predict."; return row; }
+    const best = r.edge.best, sideIdx = best === r.edge.s1 ? 0 : 1, side = m.s[sideIdx], pm = best.pModel, ab = TN_V2_AB.has(m.k);
+    Object.assign(row, { side, pSide: pm, diff: best.diff, push: r.model.push, pRaw: pm });
+    row.edge = ab ? (sideIdx === 0 ? 1 : -1) * ((m.k === "sh" ? TNEngine.meanOf(M.SM) : m.k === "fh" ? TNEngine.meanOf(M.FM) : TNEngine.meanOf(M.M)) + inp.line) : r.projection - inp.line;
+    /* a line further from the prediction than any real result can reach is a data error, not a confident play. Totals too, by the owner's choice of 27 Dec 2026 */
+    /* LOCKED NOTE #10: chosen by the owner, see LOCKED-NOTES.md. */
+    const hcpBound = { gh: 20, sh: 4, fh: 7, tg: 20, pa: 12, pb: 12, ft: 8 }[m.k];
+    if (hcpBound && Math.abs(row.edge) > hcpBound + (inp.half ? 0.5 : 0)) { /* the .5 line beside a good main line stands half a game further away */ row.pick = "NO PLAY"; row.grade = ""; row.reason = (ab ? "Handicap " : "Line ") + inp.line + " is more than " + hcpBound + " away from the " + (ab ? "predicted margin" : "projection") + ": the line is taken for a data error."; return row; }
+    const verdict = [], need = row.minEdge;
+    if (best.diff < need) verdict.push(tnEdgeBelow(best.diff, need));
+    if (conf.level === "Very low" || conf.level === "Low") verdict.push(`${conf.level.toLowerCase()} confidence`);
+    if (inp.meta && inp.meta.verified === false) verdict.push("line not yet verified");
+    row.xb = verdict.some((v) => !/^edge /.test(v)) ? 1 : 0;
+    const sideText = side === "A" ? (AppState.nameA || "Player A") : side === "B" ? (AppState.nameB || "Player B") : side;
+    const lineText = tnV2LineText(m.k, side, inp.line);
+    const desc = `${sideText}${lineText}: win chance ${(pm * 100).toFixed(1)}%, needs ${((0.5 + need) * 100).toFixed(1)}%` + (r.calibrated ? ` (calibrated on ${r.calibrated.n} ${r.calibrated.past ? "past matches" : "settled predictions"}; raw ${((sideIdx === 0 ? r.calibrated.from : 1 - r.calibrated.from) * 100).toFixed(1)}%)` : "") + (inp.meta && inp.meta.suspended ? " (line suspended at the moment)" : "");
+    if (verdict.length) { row.reason = desc + ". No pick: " + verdict.join("; ") + "."; return row; }
+    row.pick = (ab ? sideText : side) + lineText;
+    row.grade = tnGradeOf(pm);
+    row.reason = desc + ".";
+    return row;
+  });
+}
+function tnV2LineText(k, side, line) { return " " + (TN_V2_AB.has(k) ? ((side === "B" ? line <= 0 : line >= 0) ? "+" : "-") + Math.abs(line) : line); }
+
+/* Design: every pick stands on the bookmaker's main line (the owner's order of 22 Dec 2026: no buffer, no forced picks). The engine never plays a whole-number line: the side is decided
+   on the bookmaker's line, then the pick gets the half point in its own favour: UNDER 22 -> UNDER 22.5, OVER 22 -> OVER 21.5, Player A -4 -> -3.5, Player B +4 -> +4.5 (a handicap line
+   is Player A's). A typed line follows the same rule. midLine / midPick / midDiff keep the whole number for learning. */
+function tnHalfLine(line, side) { const n = Number(line); return Number.isInteger(n) ? n + (side === "OVER" || side === "B" ? -0.5 : 0.5) : n; }
+const tnHalfSpec = (spec, line) => String(spec || "").replace(/(total=|hcp=)[+-]?[\d.]+/, "$1" + line);
+function tnMainLadder(k) {
+  const raw = window.__bbSportyRaw, f = AppState.fixture, meta = (AppState.lineMeta || {})[k], sb = meta && meta.sb;
+  if (!raw || !f || !sb || String(raw.eventId) !== String(f.eventId) || String(sb.eventId) !== String(f.eventId)) return null;
+  const seen = new Set(), out = [];
+  (raw.sbAll || []).forEach((L) => {
+    if (!L || L.tnKey !== k || String(L.marketId) !== String(sb.marketId) || L.suspended) return;
+    const ln = Number(L.line); if (!Number.isFinite(ln) || seen.has(ln)) return;
+    if (!L.s1 || !L.s2 || !L.s1.outcomeId || !L.s2.outcomeId || !L.s1.open || !L.s2.open) return;
+    seen.add(ln); out.push({ line: ln, specifier: String(L.specifier || ""), oid1: String(L.s1.outcomeId), oid2: String(L.s2.outcomeId) });
+  });
+  out.sort((a, b) => a.line - b.line);
+  return { sb, ladder: out };
+}
+/* Design: While the honest chance is being tested, a pick keeps the model's chance. Once it is live, every row shows the honest one, the grade follows it, and
+   a pick that is hardly better than a coin toss is not played. */
+function tnHonestRows(rows, cat) {
+  const H = tnForm.honest(); if (!H || H.state !== "LIVE") return rows;
+  (rows || []).forEach((row) => { if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1)) return;
+    const first = row.side === "OVER" || row.side === "A", of = (p) => (first ? p : 1 - p), main = row.midDiff !== undefined && Number.isFinite(Number(row.midDiff)) ? 0.5 + Number(row.midDiff) : row.pSide, h1 = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(row.pSide)); if (h1 === null || !Number.isFinite(h1)) return; const h = first ? h1 : 1 - h1;
+    row.pModel = row.pSide; row.pSide = h; row.honestFrom = TNFormula.HONEST_FROM; if (row.pick === "NO PLAY") { row.reason = String(row.reason || "") + ` Honest chance ${(h * 100).toFixed(1)}%.`; return; } row.grade = tnGradeOf(h); row.reason += ` Honest chance ${(h * 100).toFixed(1)}%.`;
+    if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
+  return rows;
+}
+/* the price of each pick at its own line, when the bookmaker shows one; a pick it can not pay is NO PLAY (shared/price-rule.js) */
+function tnPriceRows(rows) {
+  const raw = window.__bbSportyRaw, f = AppState.fixture; if (!raw || !f || String(raw.eventId) !== String(f.eventId)) return rows;
+  (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
+    const L = (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
+    row.paid = s ? s.paid || null : null;
+    if (row.pick !== "NO PLAY" && !PriceRule.keeps(row.pSide, row.paid)) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + PriceRule.WHY; } });
+  return rows;
+}
+function tnV2HalfRows(rows, M, inputs, conf, calib) {
+  const at = (key, line) => tnV2Evaluate(M, Object.assign({}, inputs, { [key]: Object.assign({}, inputs[key], { line, half: true }) }), conf, calib).find((x) => x.marketKey === key);
+  (rows || []).forEach((row, idx) => {
+    if (!row || row.pick === "NO PLAY" || !row.side || !Number.isInteger(Number(row.line))) return;
+    const found = tnMainLadder(row.marketKey), L = found && Number(found.sb.line) === Number(row.line) ? found : null, line = tnHalfLine(row.line, row.side), r2 = at(row.marketKey, line); if (!r2) return;
+    const listed = L && L.ladder.find((x) => Number(x.line) === line), own = L && (L.ladder.find((x) => Number(x.line) === Number(row.line)) || (L.sb.o1 && L.sb.o2 ? { specifier: String(L.sb.specifier || ""), oid1: String(L.sb.o1), oid2: String(L.sb.o2) } : null)) /* a main line that is suspended is not in the ladder; its own numbers are known */, c = Object.assign({}, listed || own, { line }, L && !listed ? { specifier: tnHalfSpec((own || L.sb).specifier, line) } : {});
+    rows[idx] = Object.assign(r2, { midLine: row.line, midPick: row.pick, midDiff: row.diff, bufferSteps: 0, bufferVersion: "TN-BUFFER-LINE-V1" }, L ? { bufferSb: { marketId: String(L.sb.marketId), specifier: c.specifier, line, o1: c.oid1, o2: c.oid2 } } : {});
+  });
+  return rows;
+}
+
+/* Design: every match is predicted once. The final decision of each market, NO PLAY included, is kept on this device and
+   (with the ledger row) on the worker, where the whole-slate run puts them too. It is shown again without predicting
+   while nothing it was made from has changed: same main lines, mode, model build, minimum edge and league-pause state,
+   under TN_SAVED_MAX_AGE_MS old, and the match has not started. */
+const TN_SAVED_KEY = "TN_SAVED_PRED_V1", TN_SAVED_MAX_AGE_MS = 6 * 3600e3, TN_SAVED_PULL_MS = 10 * 60e3;
+let g_tnSaved = null, g_tnSavedPullAt = 0;
+function tnSavedMap() { if (!g_tnSaved) { try { const v = JSON.parse(localStorage.getItem(TN_SAVED_KEY) || "{}"); g_tnSaved = v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (_e) { g_tnSaved = {}; } } return g_tnSaved; }
+function tnSavedPut(list) {
+  const m = tnSavedMap(), now = Date.now(); let n = 0;
+  (list || []).forEach((x) => { if (!x || !x.id || !Array.isArray(x.r) || !(Number(x.t) > now) || !(Number(x.at) > 0 && Number(x.at) <= now + 3600e3)) return; x.r = x.r.filter((y) => y && typeof y === "object" && y.k); if (!m[x.id] || Number(x.at) > Number(m[x.id].at)) { m[x.id] = x; n++; } });
+  Object.keys(m).forEach((k) => { const x = m[k]; if (!x || !Array.isArray(x.r) || !(Number(x.t) > now) || !(now - Number(x.at) <= TN_SAVED_MAX_AGE_MS) || Number(x.at) > now + 3600e3) { delete m[k]; n++; } });
+  if (n && !TN_TEST_MODE) { try { localStorage.setItem(TN_SAVED_KEY, JSON.stringify(m)); } catch (_e) {} }
+  return n;
+}
+/* an answer within 15 seconds, or a fault: a request that hangs never holds the others up */
+function tnSoon(p) { return typeof setTimeout === "function" ? Promise.race([p, new Promise((_r, no) => setTimeout(() => no(new Error("no answer in time")), 15000))]) : p; }

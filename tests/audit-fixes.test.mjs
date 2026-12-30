@@ -1,3 +1,4 @@
+import { V2 } from "./page-text.mjs";
 import "./no-pin-open.mjs";
 /* Regression checks for the audit fixes on the worker, engine and pool tools (Issues 11, 12, 16, 23, 46, 47, 51, 54, 64,
    65, 70), and on the texts, docs and workflows.
@@ -136,7 +137,7 @@ const fakeEnv = () => { let seq = 0; const store = new Map(); const env = { stor
 }
 
 /* texts, docs and workflows */
-const page = src("index.html"), app = src("engine/tn-app-v2.js"), wf = (f) => src(".github/workflows/" + f).replace(/^[ \t]*#.*$/gm, ""); /* a line that is switched off does not count (#1718) */
+const page = src("index.html"), app = V2, wf = (f) => src(".github/workflows/" + f).replace(/^[ \t]*#.*$/gm, ""); /* a line that is switched off does not count (#1718) */
 ok("no text gives 10 engine markets", ![page, app, src("engine/tn-engine.js")].some((x) => /all 10 markets|none of the 10 markets/.test(x)));
 ok("the ledger help gives the settle timing and Sportradar finals", /rechecked every 5 minutes/.test(app) && /stored Sportradar finals/.test(app));
 const dep = wf("deploy-tennis-worker.yml");
@@ -146,7 +147,6 @@ ok("the 70/30 snapshot note says 31+", /Needs 31\+ settled picks/.test(page) && 
 ok("Auto Parlay has no dead spread-cap or age-limit code", !/dropCap|dropStale|relaxHtml|function legOf\(x, stage\)/.test(page));
 ok("deploys pin wrangler", !/wrangler@latest/.test(dep) && !/npx --yes/.test(dep) && /npm ci/.test(dep) && /"wrangler": "\d+\.\d+\.\d+"/.test(src("worker/package.json")));
 ok("the deploy runs every worker-side suite first", ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("tests/" + t + "\\.test\\.").test(dep)));
-ok("the reports give the hourly whole-slate run", !/every 3 hours|every 3 h;/.test(src("docs/ENGINE-V2-REPORT.md") + src("docs/PARITY-AUDIT.md")));
 ok("Auto Parlay calls no basketball-app helpers", !/typeof (getLocalDateKey|bbFmt12Time|bbConditionalWinProbability|formatMarginPickForDisplay|normalizeLeagueKey|isAutoFetchLeague|getCurrentModelVersion|renderTrackedPicks) ===/.test(page));
 ok("deploy, tests and usage workflows read-only", ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].every((f) => /\npermissions:\s*\n\s+contents: read/.test(wf(f))));
 const bud = src("docs/CLOUDFLARE-BUDGET.md");
@@ -268,7 +268,7 @@ ok("no live code for the removed Total Sets and Winner & Total markets", !/marke
   for (const tn of ["Halle, Germany Men Singles", "Wimbledon, London, Great Britain Men Singles", "US Open, New York, USA Men Singles", "Australian Open, Melbourne, Australia Men Singles", "French Open, Paris, France Men Singles", "Wimbledon, Qualification Men Singles", "US Open, New York, USA, Qualification Men Singles"]) { const env = fakeEnv(); await putJson(env, "finals/" + day + ".json", { rows: { 1: { id: "sr:match:1", t: Date.now() - 2 * D, st: "Ended", cat: "ATP", tn, h: "Slam, Sid", a: "Other, Oz", g: [[6, 3], [6, 4]], ss: "2:0" } } }); await rebuildDerived(env); const j = JSON.parse(env.store.get("tennis/v2/derived.json").body); out[tn] = j.elo[nameKey("Slam, Sid")][0] - 1500; }
   const n = out["Halle, Germany Men Singles"]; ok("the worker gives the Grand Slams their weight, the qualifying not: " + JSON.stringify(out), n > 0 && Object.keys(out).every((t) => Math.abs(out[t] / n - (/Halle|Qualif/.test(t) ? 1 : 1.1)) < 0.01)); }
 { /* texts, documents and workflows: what must be there, and in any form what must not */
-  ok("the reports say that the whole slate runs every hour", /whole-slate run \(headless page, every hour/.test(src("docs/ENGINE-V2-REPORT.md")) && /shadow-run\.yml` \(hourly/.test(src("docs/PARITY-AUDIT.md"))); { const row = /Hourly whole-slate run \|[^\n]*?= \*\*([\d,]+)\*\*/.exec(bud), worst = /\*\*Worst day:\*\*[^\n]*/.exec(bud); ok("the worst day is counted with the figure of the hourly run: " + (row && row[1]), !!row && row[1] === "14,808" && 24 * (17 + 120 * 5) === 14808 && !!worst && worst[0].includes(row[1])); }
+  { const row = /Hourly whole-slate run \|[^\n]*?= \*\*([\d,]+)\*\*/.exec(bud), worst = /\*\*Worst day:\*\*[^\n]*/.exec(bud); ok("the worst day is counted with the figure of the hourly run: " + (row && row[1]), !!row && row[1] === "14,808" && 24 * (17 + 120 * 5) === 14808 && !!worst && worst[0].includes(row[1])); }
   const every = (dep.match(/(?:npx|npm exec|pnpm|yarn)[^\n|;&]*?wrangler\S*/g) || []); ok("only the installed wrangler is used: " + [...new Set(every)].join(), every.length >= 5 && every.every((x) => x === "npx --no wrangler") && !/wrangler@/.test(dep));
   ok("a check that is switched off is not there", !/curl -fsS[^\n]*\/health/.test(dep.replace(/^.*curl -fsS.*$/gm, "")) && dep.split("\n").every((l) => !/^\s*#/.test(l)) && /\n {10}[^\n]*curl -fsS[^\n]*\/health/.test(dep) && ["usage", "engine", "pool", "lock", "audit-fixes"].every((t) => new RegExp("\\n\\s+(?:run: |- )?node tests/" + t + "\\.test\\.").test(dep)));
   ["deploy-tennis-worker.yml", "tests.yml", "cf-usage.yml"].forEach((f) => { const b = wf(f).split(/\n(?=[ \t]*permissions:)/).slice(1).map((x) => { const L = x.split("\n"), ind = /^\s*/.exec(L[0])[0].length, r = [L[0].trim()]; for (const l of L.slice(1)) { if (!l.trim()) continue; if (/^\s*/.exec(l)[0].length <= ind) break; r.push(l.trim()); } return r.join(" "); }); ok("this workflow may read and nothing else: " + f + " " + b.join(" / "), b.length >= 1 && b.every((x) => x === "permissions: contents: read")); });

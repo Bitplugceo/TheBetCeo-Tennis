@@ -1,5 +1,6 @@
 /* checked in tennis: the ones tennis had too (57, 90, 92, 98).
    Made-up data only, no network. Run: node tests/cross-engine-51-100.test.mjs */
+import { V2 } from "./page-text.mjs";
 import fs from "node:fs"; import vm from "node:vm"; import { createRequire } from "node:module";
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " — " + JSON.stringify(x).slice(0, 400))); } };
 const HERE = new URL("../", import.meta.url), text = (f) => fs.readFileSync(new URL(f, HERE), "utf8");
@@ -43,7 +44,7 @@ const HERE = new URL("../", import.meta.url), text = (f) => fs.readFileSync(new 
 
 /* the why box invents no 0.0 projection or 0.0 edge from empty fields, and a NO PLAY row shows no grade */
 {
-  const src = text("engine/tn-app-v2.js");
+  const src = V2;
   const seg = src.slice(src.indexOf("function tnV2Explain"), src.indexOf("\n}\n", src.indexOf("function tnV2Explain")) + 3);
   const el = () => ({ children: [], style: {}, className: "", textContent: "", appendChild(c) { this.children.push(c); } });
   const ctx = { console, NaNv: Number.NaN, window: {}, AppState: { nameA: "A", nameB: "B", fixture: null }, TN_V2: { minEdge: 0.03 },
@@ -94,7 +95,7 @@ const HERE = new URL("../", import.meta.url), text = (f) => fs.readFileSync(new 
   ok("a match of five sets keeps all five", JSON.stringify(srSets({ periods: P(five) })) === JSON.stringify(five) && r && r.st === "Ended" && r.ss === "3:2" && JSON.stringify(r.g) === JSON.stringify(five) && r.t === 1000 && r.h === "A" && r.a === "B", r);
   const two = [[6, 4], [6, 3]]; ok("sets that are whole but do not say what the result says are no final: the count, or the winner", !!row(two, { home: 2, away: 0, winner: "home" }) && !!row(two, { home: 2, away: 0 }) && row(two, { home: 2, away: 0, winner: "away" }) === null && row(two, { home: 2, away: 1, winner: "home" }) === null && row(two, { home: 1, away: 0, winner: "home" }) === null && row(two, { home: 0, away: 2, winner: "away" }) === null);
   ok("the first set missing, or any other in the middle, gives no sets", [[null, [6, 4], [6, 3]], [[6, 4], [3, 6], null, [6, 2]], [null, [6, 4]]].every((l) => srSets({ periods: P(l) }).length === 0)); }
-{ const src = text("engine/tn-app-v2.js"), from = src.indexOf("function tnV2Explain"), seg = src.slice(from, src.indexOf("\n}\n", from) + 3), el = () => ({ children: [], style: {}, className: "", textContent: "", appendChild(c) { this.children.push(c); } }), ctx = vm.createContext({ console, NaNv: Number.NaN, window: {}, AppState: { nameA: "Ana", nameB: "Bo", fixture: null }, TN_V2: { minEdge: 0.03 }, isFiniteVal: (v) => typeof v === "number" ? Number.isFinite(v) : typeof v === "string" ? v.trim() !== "" && Number.isFinite(Number(v)) : false, document: { createElement: el }, TableView: createRequire(import.meta.url)("../shared/table-view.js") }); vm.runInContext(seg + ";globalThis.__x = tnV2Explain;", ctx);
+{ const src = V2, from = src.indexOf("function tnV2Explain"), seg = src.slice(from, src.indexOf("\n}\n", from) + 3), el = () => ({ children: [], style: {}, className: "", textContent: "", appendChild(c) { this.children.push(c); } }), ctx = vm.createContext({ console, NaNv: Number.NaN, window: {}, AppState: { nameA: "Ana", nameB: "Bo", fixture: null }, TN_V2: { minEdge: 0.03 }, isFiniteVal: (v) => typeof v === "number" ? Number.isFinite(v) : typeof v === "string" ? v.trim() !== "" && Number.isFinite(Number(v)) : false, document: { createElement: el }, TableView: createRequire(import.meta.url)("../shared/table-view.js") }); vm.runInContext(seg + ";globalThis.__x = tnV2Explain;", ctx);
   const facts = (p) => ctx.__x(p).children[1].children[0].children.map((li) => li.textContent), of = (o) => facts(Object.assign({ pick: "OVER 21.5", grade: "B", reason: "", marketKey: "tg", eval: { projection: 23.4 }, edge: 1.9, line: 21.5, minEdge: 0.03, pSide: 0.6 }, o)).join(" | ");
   const empty = [of({ pick: "NO PLAY", grade: "C", eval: { projection: "" }, edge: "", line: "", minEdge: "", pSide: "" }), of({ pick: "NO PLAY", eval: null, edge: null, line: null, minEdge: null, pSide: null }), of({ pick: "NO PLAY", eval: {}, edge: NaN, line: undefined, minEdge: NaN, pSide: NaN })]; ok("nothing is made up out of what is not there", empty.every((x) => !/NaN|undefined|null|Infinity|Projection|this pick|Win chance/i.test(x.replace("Required: win chance", ""))), empty);
   const no = of({ pick: "NO PLAY", grade: "A", reason: "Edge too small." }); ok("a NO PLAY with real numbers has no grade either, and keeps its numbers", !/Grade: A/.test(no) && /Grade: NO PLAY/.test(no) && /Projection 23\.4 vs line 21\.5/.test(no), no);

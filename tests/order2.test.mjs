@@ -1,5 +1,6 @@
 /* Holds the owner's choices: LOCKED #16, LOCKED #17, LOCKED #18, LOCKED #19, LOCKED #20, LOCKED #21, LOCKED #22, LOCKED #23. */
 /* The checks for the owner's order of 29 December 2026. Each one runs the engine's own code on made-up data; nothing is fetched. */
+import { V2 } from "./page-text.mjs";
 import fs from "node:fs";
 const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), page = file("index.html");
 const worker = file("worker/tennis-worker.js"), finite = (v) => typeof v === "number" && Number.isFinite(v);
@@ -44,7 +45,7 @@ await group("the price on the page, tennis", async () => { const W = await impor
   const src = page.slice(page.indexOf("function tnPriceRows("), page.indexOf("function tnV2HalfRows(")), run = new Function("window", "AppState", "PriceRule", "isFiniteVal", src + ";return tnPriceRows;")(window, AppState, PriceRule, (v) => v !== null && Number.isFinite(Number(v)));
   const r = (x) => Object.assign({ marketKey: "tg", line: 22.5, side: "OVER", pSide: 0.6, pick: "OVER 22.5", grade: "B", reason: "a." }, x), a = run([r(), r({ side: "UNDER", pick: "UNDER 22.5" }), r({ line: 23.5 }), r({ pSide: 0.7 })]);
   same("a price that does not pay: NO PLAY; one that pays, or none: a pick", a.map((x) => [x.pick, x.paid]), [["NO PLAY", 1.5], ["UNDER 22.5", 2.5], ["OVER 22.5", null], ["OVER 22.5", 1.5]]); });
-await group("LOCKED #22 a wide range is a line", async () => { let v = ""; const F = new Function("tnV2El", cut("tnV2Num", file("engine/tn-app-v2.js")) + ";return tnV2Num;")(() => ({ value: v })), go = (x, s) => { v = x; const n = F("id", s); return Number.isNaN(n) ? "none" : n; };
+await group("LOCKED #22 a wide range is a line", async () => { let v = ""; const F = new Function("tnV2El", cut("tnV2Num", V2) + ";return tnV2Num;")(() => ({ value: v })), go = (x, s) => { v = x; const n = F("id", s); return Number.isNaN(n) ? "none" : n; };
   same("the middle is the line", ["18.5-26.5", "26.5 \u2013 18.5", "21.5-22", "21.5", "abc", "0-5"].map((x) => go(x)), [22.5, 22.5, 22, 21.5, "none", "none"]); same("a handicap is a plain number", [go("-3.5", true), go("1-2", true)], [-3.5, "none"]); });
 same("LOCKED #23 stands as the owner chose it", file("index.html").split("freshCfg() { return { legs: 8,").length > 1, true);
 /* CHECKS */

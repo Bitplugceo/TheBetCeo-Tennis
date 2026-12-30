@@ -1,6 +1,6 @@
 /* === TN-FORMULA BEGIN === */
 /* Design: The one formula of the tennis engine. The app, its learner and the backtest on past matches all work with this file, so a setting that was proven
-   is the setting that plays. The app carries a copy in index.html (node tools/build.js). Everything it needs comes in as an argument: X holds what is known
+   is the setting that plays. The app carries a copy in index.html (node tools/build.mjs). Everything it needs comes in as an argument: X holds what is known
    about one match (hist and histFull: the last matches of A and B, h2h, ratings, elo, eloS, fatigue, serve, params, fixture, now). */
 (function (root, factory) {
   const Eng = typeof module === "object" && module && module.exports ? require("../engine/tn-engine.js") : root.TNEngine, api = factory(Eng);

@@ -4106,7 +4106,7 @@ body.dark-mode .tracker-analytics-section-head {
 <script>
 "use strict";
 function isFiniteVal(v) { if (typeof v === "number") return Number.isFinite(v); if (typeof v === "string") return v.trim() !== "" && Number.isFinite(Number(v)); return false; }
-/* the version of the formula, set when it is loaded (engine/tn-app-v2.js) */
+/* the version of the formula, set when it is loaded */
 let TN_BUILD = "";
 const TN_WORKER_URL = "https://thebetceo-tennis.dianatiaseca6.workers.dev";
 /* Design: Today's Cloudflare count is a tiny "N/100k" at the top right of the debug page. */
@@ -5887,7 +5887,7 @@ function boot() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 </script>
-<!-- TN-V2-BEGIN: built by tools/build.js from engine/*.js -->
+<!-- TN-V2-BEGIN -->
 <script>
 (function (root) {
   "use strict";
@@ -6257,7 +6257,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script>
 /* === TN-FORMULA BEGIN === */
 /* Design: The one formula of the tennis engine. The app, its learner and the backtest on past matches all work with this file, so a setting that was proven
-   is the setting that plays. The app carries a copy in index.html (node tools/build.js). Everything it needs comes in as an argument: X holds what is known
+   is the setting that plays. The app carries a copy in index.html (node tools/build.mjs). Everything it needs comes in as an argument: X holds what is known
    about one match (hist and histFull: the last matches of A and B, h2h, ratings, elo, eloS, fatigue, serve, params, fixture, now). */
 (function (root, factory) {
   const Eng = typeof module === "object" && module && module.exports ? require("../engine/tn-engine.js") : root.TNEngine, api = factory(Eng);

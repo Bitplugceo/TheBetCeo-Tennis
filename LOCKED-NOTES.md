@@ -59,7 +59,7 @@ Behaviour test: `tests/list-fixes.test.mjs`
 **#10 A total that can not be right is no pick**  
 Before: A total that can not be right still got a pick with grade A; only handicaps had a guard.  
 Now: A total further from our number than any real result can go is taken for a data error: no play, and the reason says so. The owner's choice of 27 December 2026. Basketball, American football and baseball had such a guard already (a range for each line). Football has no line of goals to play.  
-Where: `engine/tn-app-v2.js`  
+Where: `index.html`  
 Behaviour test: `tests/locked-lines-page.test.mjs`
 
 **#11 Small buttons, a bigger area for the finger**  
@@ -131,7 +131,7 @@ Behaviour test: `tests/order2.test.mjs`
 **#22 Wide line ranges: no block any more**  
 Before: A line typed as a range, such as 5.5-11.5, was thrown away without a word. There was never a wide-range block here.  
 Now: Owner's order of 29 December 2026: a range, however wide, is no reason for NO PLAY. The middle of it is the line, and the projection and the needed edge decide. The bookmakers' own lines come in as one number, so this is about typed lines only.  
-Where: `engine/tn-app-v2.js`  
+Where: `index.html`  
 Behaviour test: `tests/order2.test.mjs`
 
 **#23 Decided by the owner: a slip starts with eight legs and shows no price**  

@@ -21,12 +21,10 @@
   "fetchStats": "045bfb63a9f9ff2a72e5",
   "tnServeFetch": "bb3b207c052cf0ed3656",
   "fetchLines": "459fe1f7f4c51466445a",
+  "tnV2FetchLines": "11a7d5de28a57a36c2d7",
   "ensureFixtures": "9a8a44ae3c9d7bc81119",
   "fetchEvent": "537c008a793ed03bff47",
   "ensureMarketLines": "68e4b2f8d392e443ddbf"
- },
- "engine/tn-app-v2.js": {
-  "tnV2FetchLines": "11a7d5de28a57a36c2d7"
  },
  "worker/sr.js": {
   "whole file": "28869c10a334b5623f3c"
