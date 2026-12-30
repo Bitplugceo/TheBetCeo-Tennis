@@ -14,7 +14,7 @@
 import { mapEvent, orient, pickMain, matchFixture, withoutPrices } from "./cloudbet-map.js";
 import { backendRoute, cronPass, TN_PUSH_CFG } from "./backend.js";
 import { linesRound, linesPage } from "./lines.js";
-import { pushRoute } from "./push.js";
+import { pushRoute, pushRenew, pushRetry } from "./push.js";
 import { usageRoute, backgroundAllowed } from "./usage.js";
 import { TN_LOCK } from "./lock-instance.js";
 export { SbGate } from "./gate.js";
@@ -150,6 +150,7 @@ const engine = {
     if (request.method !== "GET" && request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
     try {
       const lr = await TN_LOCK.route(request, env, url); if (lr) return lr;
+      const rn = await pushRenew(request, url, env); if (rn) return rn; /* a phone with a new address: tells it with the app closed, proves itself with its old one */
       const g = await TN_LOCK.gate(request, env, url); if (g.response) return g.response; request = g.request; url = g.url;
       { const pr = await pushRoute(request, url, env, TN_PUSH_CFG); if (pr) return pr; }
       const b = await backendRoute(request, url, env, ctx, json); if (b) return b;
@@ -170,6 +171,7 @@ const engine = {
     if (!bg.ok) { console.log("background paused: account used " + bg.used + " of the " + bg.cap + " background share today"); return; }
     /* Design: The line recorder works on its own: it puts away the page SportyBet has just answered with, and reads Cloudbet's list once. */
     ctx.waitUntil(linesRound(env, env.BRAIN_BUCKET).then((r) => { if (r.task) console.log("lines", JSON.stringify(r)); }).catch((e) => console.log("lines failed", String(e && e.message || e))));
+    ctx.waitUntil(pushRetry(env, TN_PUSH_CFG).then((r) => { if (r) console.log("push again", JSON.stringify(r)); }));
     ctx.waitUntil(cronPass(env, ctx, { onPage: (page) => linesPage(env.BRAIN_BUCKET, page), keyed: !!String(env && env.CLOUDBET_API_KEY || "").trim(), fixtures: (dates) => fixturesFor(env, dates) }).catch((e) => console.log("tennis cron failed", String(e && e.message || e)))); },
 };
 
