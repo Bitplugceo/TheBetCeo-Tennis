@@ -1,15 +1,17 @@
-/* Design: The backtest at real lines. The line recorder keeps what both bookmakers showed for every match, from the first line to the last. Here each of these matches is
+/* Design: The backtest at real lines. The line recorder keeps what the bookmakers showed for every match, from the first line to the last. Here each of these matches is
    worked out again, twice: as it stood at the moment of the first line and at the moment of the last one, only from matches that were over by then. So the backtest does not wait
    for the engine's own predictions, and every rule of the engine is judged on the same matches: its two modes, the meetings, the last ten matches, each market, early and late.
-   SportyBet's line counts, Cloudbet's where SportyBet had none. A stake that comes back (a whole number hit exactly) counts for nothing. */
+   SportyBet's line counts, another bookmaker's where SportyBet had none. A stake that comes back (a whole number hit exactly) counts for nothing. */
 import { createRequire } from "module"; import { look } from "./lines-core.mjs"; import { RATING, follow } from "./ratings-core.mjs"; import { knownAt, actual, MARKETS } from "./backtest-core.mjs"; import { table, over, WIN, ALL } from "./tn-fast.mjs"; import { AB, tally } from "./own-core.mjs";
 const need = createRequire(import.meta.url), F = need("../shared/tn-formula.js"); need("../shared/one-rule.js"); const RULE = globalThis.engineRule;
 export const NUMBER = { tg: "189", gh: "187", pa: "190", pb: "191", sh: "188", ft: "204.1", fh: "203.1" }, WHEN = ["first", "last"], EDGE = F.CFG.minEdge, FEW = 300, BREAK_EVEN = 0.524;
 /* one match of the recorder: { first: { market: { at, line, q, prices, book } }, last: {...} }; q: the bookmaker's own chance for the first side */
 /* the lines of one market at one bookmaker: which of the two ends can be read */
 const endsOf = (g, src, id) => { const x = g[src] && g[src].m && g[src].m[id]; return !x || !x.p ? 0 : ["o", "c"].filter((f) => x[f] && x[f][1] && x[f][1].length && x[f][0] < g.t && look(x[f][0], x[f][1])[4] === 0).length; };
+/* one bookmaker for both ends: the one that has more of them, else SportyBet, Bangbet, Superbet; cb: the one that was read until 30 December 2026 */
+export const BOOKS = ["sb", "bb", "sp", "cb"]; const bookOf = (g, id) => BOOKS.reduce((a, b) => (endsOf(g, b, id) > endsOf(g, a, id) ? b : a));
 export function linesOf(g) {
-  const out = { first: {}, last: {} }; for (const [k, id] of [...Object.entries(NUMBER), ["win", "186"]]) for (const [w, f] of [["first", "o"], ["last", "c"]]) for (const src of [endsOf(g, "cb", id) > endsOf(g, "sb", id) ? "cb" : "sb"] /* one bookmaker for both ends: the one that has more of them, else SportyBet */) {
+  const out = { first: {}, last: {} }; for (const [k, id] of [...Object.entries(NUMBER), ["win", "186"]]) for (const [w, f] of [["first", "o"], ["last", "c"]]) for (const src of [bookOf(g, id)]) {
     const x = g[src] && g[src].m && g[src].m[id], y = x && x.p && x[f]; if (!y || !y[1] || !y[1].length || !(y[0] < g.t)) continue; const v = look(y[0], y[1]); if (v[4] !== 0) continue; const r = y[1].find((z) => z[0] === v[1] && !(z[2] & 6)) || []; out[w][k] = { at: y[0], line: v[1], q: v[2] === null ? null : v[2] / 1e4, prices: r.length > 4 ? [r[3] / 100, r[4] / 100] : null, book: src };
   } return out;
 }

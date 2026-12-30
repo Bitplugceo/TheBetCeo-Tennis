@@ -2,13 +2,13 @@
  "index.html": {
   "fetchJson": "8f1074e29d294d2873ac",
   "sportyTN": "37e17b673839cf36e64a",
-  "tnSbSnapshot": "d7b50d200e9e04497b66",
+  "tnSbSnapshot": "ac25f032d0abef239b34",
   "tnLinesRenewed": "f25a001c49b294ccc795",
-  "tnSbUnpackLine": "5d10a1a6a203db6fd2f7",
+  "tnSbUnpackLine": "25e7dc2eea21010e62c1",
   "tnSbEvent": "c20208449d3714ebd90d",
   "tnSbLines": "bce73ee8f64671e1d801",
   "tnSbLeagueName": "7254355689bf95487893",
-  "tnSbPlayable": "ed051e63486da2effd66",
+  "tnSbPlayable": "93e071852a53be419d91",
   "tnSbDay": "5eb5957724d6631f5ebf",
   "tnSbDayLeagues": "0c2ab704168cc03e68c5",
   "tnSbAgeMin": "06c4f287260964b5d0e2",
@@ -21,7 +21,9 @@
   "fetchStats": "53a92aedd081c2af3e54",
   "tnServeFetch": "bb3b207c052cf0ed3656",
   "fetchLines": "459fe1f7f4c51466445a",
-  "tnV2FetchLines": "11a7d5de28a57a36c2d7",
+  "tnLinesNow": "aa5342c08095be7802ea",
+  "tnV2FetchLines": "7e349f1880ee2e3e96f9",
+  "tnShowLines": "00660bafc6342957e230",
   "ensureFixtures": "9a8a44ae3c9d7bc81119",
   "fetchEvent": "537c008a793ed03bff47",
   "ensureMarketLines": "68e4b2f8d392e443ddbf"
@@ -30,19 +32,13 @@
   "whole file": "28869c10a334b5623f3c"
  },
  "worker/sb-lines.js": {
-  "whole file": "9d7d6cd99048748edfff"
- },
- "worker/cb-fallback.js": {
-  "whole file": "4f7709662a37902ef907"
- },
- "worker/cloudbet-map.js": {
-  "whole file": "da457299cf50ff4af5d0"
+  "whole file": "e9d2d216c7d82e997e10"
  },
  "worker/serve.js": {
   "whole file": "2d70faeca7d13b9da6b7"
  },
  "worker/gate.js": {
-  "whole file": "bfaca5d44018ab740579"
+  "whole file": "3ec0f886526b4c3281a8"
  },
  "worker/sporty.js": {
   "refreshSnapshot": "3314a4ff4b64790634ec",

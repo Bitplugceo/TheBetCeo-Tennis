@@ -2,7 +2,7 @@
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 
-/* one line page every 10 minutes (owner's order of 29 Dec 2026), so that every page of lines is new within 30 minutes to an hour. The lines still come from Cloudbet first. Booking has its own lane and does not wait for it */
+/* one line page every 10 minutes (owner's order of 29 Dec 2026), so that every page of lines is new within 30 minutes to an hour. Booking has its own lane and does not wait for it */
 export const GAP_MS = 10 * 60e3;
 export const BOOK_GAP_MS = 10000;
 export const DAILY_CAP = 400;

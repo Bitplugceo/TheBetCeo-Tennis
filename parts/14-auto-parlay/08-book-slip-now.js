@@ -64,7 +64,7 @@ async function bookSlipNow(sel, btn, out, expectedKey) {
     if (btn) { btn.disabled = false; btn.textContent = old; }
     return;
   }
-  out.innerHTML = '<div class="apMuted">Checking each leg against the SportyBet line snapshot…</div>';
+  out.innerHTML = '<div class="apMuted">Checking each leg against the line list…</div>';
   try {
     var accepted = await validateLegs(pf.candidates, skipped);
     if (slipSnapshotKey(makeSlipSnapshot(slipSel())) !== snapshotKey) {

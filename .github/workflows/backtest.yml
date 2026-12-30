@@ -104,6 +104,11 @@ jobs:
       - name: What the line recorder has waiting (only reads)
         if: ${{ env.WHAT == 'seen' }}
         run: node tools/lines-job.mjs
+      - name: Do the lines come to the app (only our own server is asked)
+        if: ${{ !cancelled() && env.WHAT == 'seen' }}
+        env:
+          PIN: ${{ secrets.TN_ENGINE_PIN || secrets.ENGINE_PIN || secrets.BB_ENGINE_PIN || secrets.PIN || secrets.ENGINE_LOCK_PIN || secrets.LOCK_PIN || secrets.APP_PIN }}
+        run: node tools/lines-check.mjs 48
       - name: Which kinds of events have lines (only reads)
         if: ${{ env.WHAT == 'kinds' }}
         run: node tools/kinds-job.mjs

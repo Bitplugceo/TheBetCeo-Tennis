@@ -91,7 +91,7 @@ function tnShowPredicted(f) {
   g_tnShown = f; tnRequestRun().catch((e) => reportSoftFailure("show-predicted", e));
 }
 /* the Run button: it answers at once, and the lines of now are read beside it; when one moved, the match is predicted again (tnLinesRenewed) */
-function tnRunPressed() { g_tnShown = null; if (g_sbSnap && Date.now() - g_sbSnapAt > 60000) tnSbSnapshot(true).catch((e) => reportSoftFailure("lines-on-run", e)); return tnRequestRun(); }
+function tnRunPressed() { g_tnShown = null; const f = AppState.fixture; if (f && tnSbEvent(g_sbSnap, f.eventId)) tnLinesNow(f.eventId); if (g_sbSnap && Date.now() - g_sbSnapAt > 60000) tnSbSnapshot(true).catch((e) => reportSoftFailure("lines-on-run", e)); return tnRequestRun(); }
 function tnRequestRun() {
   const f = AppState.fixture, id = ++g_tnRunQueued, lg = curLeague(), gen = window.__tnMatchGen || 0;
   if (f && !g_tnLoad && !AppState.lastFetch && !tnStartedNow(f)) tnTrackLoad(f, withErrorBoundary(fetchStats, "fetchStats_runRetry")());

@@ -75,31 +75,33 @@ function tnFindBook(g, data) {
   var L = all.filter(function (x) { return Math.abs(Number(x.line) - Number(b.line)) < 1e-9; })[0] || Object.assign({}, m, { specifier: tnHalfSpec(m.specifier, b.line) });
   return Object.assign({}, g, { best: Object.assign({}, b, { book: { eventId: String(data.eventId), marketId: String(L.marketId), specifier: String(L.specifier), outcomeId: String((first ? L.s1 : L.s2).outcomeId) } }) });
 }
+/* SportyBet's own list shows this very line too */
+function tnSportyShows(data, k) { return !!(data && k && data.sbAll || []).some(function (L) { return L && L.sporty === true && String(L.marketId) === String(k.marketId) && String(L.specifier) === String(k.specifier); }); }
 function tnOtherLines(g, data) {
   var b = g.best, key = String(b.marketKey || ""), hcp = /^(gh|sh|fh)$/.test(key), main = data && data.sbMain && data.sbMain[key];
   var rows = (data && data.sbAll || []).filter(function (L) { return L && L.tnKey === key; }).map(function (L) { return { id: L.marketId, specifier: L.specifier, status: 0, favourite: main && main.specifier === L.specifier ? 1 : 0, outcomes: [L.s1, L.s2].map(function (s) { return { id: s.outcomeId, open: s.open }; }) }; });
   var own = b.projection == null ? NaN : Number(b.projection), leg = function (x) {
     var y = Object.assign({}, x, { best: Object.assign({}, x.best, { marketKey: key }) }), k = y.best.book, a = b.side === "A" ? 1 : b.side === "B" ? -1 : 0;
     if (hcp && a && isFinite(own) && a * (own + y.best.line) <= 0) return null;
-    return { ok: true, game: y, sure: !!data && data.own === true, others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } };
+    return { ok: true, game: y, sure: tnSportyShows(data, k), others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } };
   };
   function others() { return root.SlipBook.others(Object.assign({}, g, { best: Object.assign({}, b, hcp ? { marketKey: "handicap" } : null) }), rows, leg); }
   return others;
 }
 async function validateLegs(candidates, skipped) {
-  var list = null; try { list = await tnSbSnapshot(); } catch (e) { candidates.forEach(function (g) { skipped.push(legName(g) + " (line snapshot unavailable: " + String(e && e.message || e) + ")"); }); return []; }
+  try { await tnSbSnapshot(); } catch (e) { candidates.forEach(function (g) { skipped.push(legName(g) + " (line snapshot unavailable: " + String(e && e.message || e) + ")"); }); return []; }
   var accepted = [];
   for (var i = 0; i < candidates.length; i++) {
     try {
     var g = candidates[i], k = g.best.book, name = legName(g), none = !k || !k.eventId || !k.marketId || !k.outcomeId;
     var response = await fetchEvent(none ? g.value : k.eventId, false, g); if (none) { g = tnFindBook(g, response && response.data); k = g.best.book || {}; }
-    var data = response && response.data; if (data) data.own = (tnSbEvent(list, data.eventId) || { src: "cloudbet" }).src !== "cloudbet"; /* read from SportyBet itself */
+    var data = response && response.data;
     var check = tnValidateLiveSelection(g, data), others = tnOtherLines(g, data);
     /* Design (owner's order of 23 Dec 2026): a line that has moved is no reason to leave the game out. The leg goes to the bookmaker's line of now, and is named under the code. */
     var moved = !check.ok && !hasStarted(g) && others()[0]; if (moved) { moved.warn = tnNameWarn(g, data); accepted.push(moved); continue; }
     if (!check.ok) { skipped.push(name + " (" + check.reason + ")"); continue; }
     if (hasStarted(g)) { skipped.push(name + " (started)"); continue; }
-    accepted.push({ ok: true, game: g, sure: !!data && data.own === true, warn: check.warn || [], others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
+    accepted.push({ ok: true, game: g, sure: tnSportyShows(data, k), warn: check.warn || [], others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
     } catch (e) { skipped.push(legName(candidates[i]) + " (its lines could not be read: " + String(e && e.message || e).slice(0, 80) + ")"); } /* one broken match does not stop the others */
   }
   return accepted;

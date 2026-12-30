@@ -2,7 +2,7 @@ import "./no-pin-open.mjs";
 /* LOCKED #1: when SportyBet's list fills two pages or more, reads are aimed at the games of the next hours, so that their lines are young; no read is added, the later games are read too, and nothing is
    taken off by an odd answer. Made-up games and made-up refusals: the ages below show that the plan works, they are no measurement of SportyBet.
    Run: node tests/aim.test.mjs */
-import * as K from "../worker/aim.js"; import { snapshotDue } from "../worker/backend.js"; import { servedSnapshot } from "../worker/cb-fallback.js";
+import * as K from "../worker/aim.js"; import { snapshotDue } from "../worker/backend.js"; import { servedList } from "../worker/match-list.js"; const NOBODY = { get: async () => null };
 let pass = 0, fail = 0; const ok = (n, c, d) => { if (c) pass++; else { fail++; console.log("FAIL " + n + (d !== undefined ? " | " + JSON.stringify(d).slice(0, 600) : "")); } };
 { /* the plan by itself */
   const N = 1e12, H = 36e5, text = (...h) => h.map((x) => '{"estimateStartTime":' + (N + x * H) + "}").join(), A = (soon, t, total, known = 0) => { const m = { soon }; const a = K.soonAnswer(m, t, total, 100, known, N); return [a.kind, a.whole, m.soon]; };
@@ -26,7 +26,7 @@ async function day(o) { const m = new Map(), asked = {}, ages = [], meta = {}; l
   globalThis.fetch = async (u) => { const t = answer(String(u)); return { ok: true, status: 200, headers: new Headers(), text: async () => t }; }; let snap = null, last = 0, why = "";
   /* the pauses of the gate, by hand: 10 minutes between two reads, after a refusal 10, 20, 30 */
   for (NOW = T0; NOW < T0 + o.hours * 36e5; NOW += 5 * M) { if (NOW >= stop && NOW >= last + 10 * M && snapshotDue(snap, NOW, 10 * M, meta)) { last = NOW; for (const k of [...m.keys()]) if (/gate/.test(k)) m.delete(k); _resetLocalGate(); const r = await refreshSnapshot(env, meta, snap); why = r.error || ""; if (r.ok) { snap = JSON.parse([...m].find(([k]) => k.endsWith("sb/snapshot.json"))[1].b); pause = 0; } else { pause = Math.min(30, pause * 2 || 10); stop = NOW + pause * M; } }
-    if (NOW > T0 + 240 * M && snap) { const g = list.find((x) => x.t > NOW + 20 * M), e = servedSnapshot(snap, null, NOW).events.find((x) => x.id === "sr:match:" + (100 + g.i) || x.id === String(100 + g.i)); ages.push(e ? (NOW - e.la) / M : 999); } }
+    if (NOW > T0 + 240 * M && snap) { const g = list.find((x) => x.t > NOW + 20 * M), e = (await servedList(NOBODY, snap, NOW)).events.find((x) => x.id === "sr:match:" + (100 + g.i) || x.id === String(100 + g.i)); ages.push(e ? (NOW - e.la) / M : 999); } }
   if (!snap) throw new Error("no list: " + why); return { asked, sent, ages, snap, left: snap.events.filter((e) => e.t > NOW).length, all: world(NOW).length }; }
 { /* a day with this engine's own reader */
   const run = async (o) => { const r = await day(Object.assign({ knows: true, half: false, keep: 70, hours: 26 }, o)); r.ages.sort((x, y) => x - y); return Object.assign(r, { mid: r.ages[r.ages.length >> 1], most: r.ages[Math.floor(r.ages.length * 0.9)] }); };

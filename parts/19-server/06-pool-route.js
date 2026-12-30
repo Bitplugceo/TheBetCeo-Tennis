@@ -1,31 +1,11 @@
 /* PART of worker/backend.js. */
-export async function cbFallbackStep(env, meta, snap, cb, now) {
-  const age = snapshotAgeMs(snap, now), out = { snapshotAgeMin: Number.isFinite(age) ? Math.round(age / 60e3) : null, keyed: !!(cb && cb.keyed) };
-  if (!cb) return Object.assign(out, { served: meta.served ? "unchanged (no Cloudbet access in this pass)" : "snapshot" });
-  if (!cb.keyed) {
-    if (meta.served) { let gone = false; try { await env.BRAIN_BUCKET.delete(PREFIX + SERVED_KEY); gone = true; } catch (_d) {} if (gone) meta.served = null; /* else the next pass tries again: the old list may not stay */ await edgePutText("snapshot", "", 1).catch(() => null); }
-    return Object.assign(out, { served: "snapshot" });
-  }
-  let sup = (await getJson(env, SUPPLEMENT_KEY, null)).value;
-  if (!sup || now - Number(sup.at || 0) >= REBUILD_MS) {
-    const prev = sup; let fault = null;
-    try { sup = await buildSupplement({ cbFixtures: cb.fixtures, srDay: (d) => srDayCompact(env, d) }, now); } catch (e) { fault = String((e && e.message) || e); }
-    if (fault) { sup = prev ? keepMissing({ ok: true, v: 1, at: prev.at, n: 0, events: [], skipped: {}, errors: [fault] }, prev, now) : null; out.built = { error: fault }; } /* the list of before goes on (what is younger than three hours of it), and it is built again in the next pass */
-    else {
-      if (prev && (sup.errors.length || !sup.n && prev.n > 0 /* no match at all is no list: the one of before goes on for a while */)) sup = keepMissing(sup, prev, now);
-      await putJson(env, SUPPLEMENT_KEY, sup);
-      out.built = { n: sup.n, skipped: sup.skipped, errors: sup.errors };
-    }
-  }
-  if (!sup) { /* nothing of Cloudbet yet: SportyBet's own list is served */
-    if (meta.served) { try { await env.BRAIN_BUCKET.delete(PREFIX + SERVED_KEY); meta.served = null; } catch (_d) {} }
-    return Object.assign(out, { served: "snapshot" });
-  }
-  const served = servedSnapshot(snap, sup, now), text = JSON.stringify(served);
-  await env.BRAIN_BUCKET.put(PREFIX + SERVED_KEY, text, { httpMetadata: { contentType: "application/json" } });
-  await edgePutText("snapshot", text, 300);
-  meta.served = { at: now, cloudbet: served.cloudbet.n };
-  return Object.assign(out, { served: "snapshot+cloudbet", cloudbet: served.cloudbet.n, _snap: served });
+/* the list the app reads is written anew in every pass (match-list.js), whatever SportyBet does. memo: what was read of the bookmakers' kept copies in this pass */
+export async function serveStep(env, meta, snap, now, memo) {
+  const age = snapshotAgeMs(snap, now), out = { snapshotAgeMin: Number.isFinite(age) ? Math.round(age / 60e3) : null }, served = await servedList(env.BRAIN_BUCKET, snap, now, memo);
+  if (!served) return Object.assign(out, { served: "nothing yet" });
+  const text = JSON.stringify(served); await env.BRAIN_BUCKET.put(PREFIX + SERVED_KEY, text, { httpMetadata: { contentType: "application/json" } }); await edgePutText("snapshot", text, 300);
+  meta.served = { at: now, n: served.n, withLines: served.withLines };
+  return Object.assign(out, { served: served.n, withLines: served.withLines, _snap: served });
 }
 
 /* one pass at a time: a second one that starts meanwhile leaves again. A pass that broke off holds the place for eight minutes at most */
@@ -43,15 +23,15 @@ async function onePass(env, ctx, cb) {
   const job = waitUntil > now + 110e3 ? null : pickJob(meta, snap, now, slotOf(gs && gs.gapMs)); log.job = job;
   if (waitUntil > now + 110e3) log.wait = { until: waitUntil, gapMs: gs.gapMs, paused: (Number(gs.pausedUntil) || 0) > now };
   let snapNow = snap;
-  /* Design: Cloudbet's lines go out first, whatever SportyBet does; its page, when one is due, is merged in afterwards */
-  const serve = async () => { try { log.cbFallback = Object.assign({}, log.cbFallback, await cbFallbackStep(env, meta, snapNow, cb, now)); } catch (e) { log.cbFallback = { error: String(e && e.message || e) }; } };
+  /* Design: the list goes out first, whatever SportyBet does; its page, when one is due, is merged in afterwards */
+  const memo = new Map(), serve = async () => { try { log.list = Object.assign({}, log.list, await serveStep(env, meta, snapNow, now, memo)); } catch (e) { log.list = { error: String(e && e.message || e) }; } };
   await serve();
   if (job === "snapshot") {
     try { const r = await refreshSnapshot(env, meta, snap, cb && cb.onPage); log.snapshot = r; if (r.ok) { meta.lastSnapshot = now; snapNow = (await getJson(env, SNAPSHOT_KEY, null)).value || snap; } meta.lastSnapshotErr = r.ok ? (r.partial ? "partial" : null) : (r.error || "failed"); }
     catch (e) { log.snapshot = { error: String(e && e.message || e) }; meta.lastSnapshotErr = log.snapshot.error; }
   }
   if (snapNow !== snap) await serve();
-  if (log.cbFallback && log.cbFallback._snap) { snapNow = log.cbFallback._snap; delete log.cbFallback._snap; }
+  if (log.list && log.list._snap) { snapNow = log.list._snap; delete log.list._snap; }
   try { log.harvest = await harvest(env, snapNow, now); if (log.harvest.finals) meta.lastCollect = now; meta.lastCollectErr = null; } catch (e) { log.harvest = { error: String(e && e.message || e) }; meta.lastCollectErr = log.harvest.error; }
   if (!meta.sharded) { try { log.migrate = await migrateStores(env); meta.sharded = now; } catch (e) { log.migrate = { error: String(e && e.message || e) }; } }
   if (meta.purged !== PURGE_VERSION) { try { log.purge = await purgeRemovedMarkets(env); meta.purged = PURGE_VERSION; } catch (e) { log.purge = { error: String(e && e.message || e) }; } }

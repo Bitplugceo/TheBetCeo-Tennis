@@ -100,15 +100,3 @@ async function harvest(env, snap, now) {
   await putJson(env, "watch.json", { at: now, m: watch });
   return Object.assign({ watching: Object.keys(watch).length, added, asked, finals: done }, st);
 }
-
-async function srDayCompact(env, date) {
-  const k = "srid/day-5-" + date + ".json", now = Date.now();
-  const got = (await getJson(env, k, null)).value;
-  if (got && Array.isArray(got.games) && now - Number(got.at || 0) < 3 * 3600e3) return got.games;
-  try {
-    const r = await fetch(GISMO + "sport_matches/5/" + date + "/1", { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0", Referer: "https://www.sportybet.com/" } });
-    /* an empty day counts only when the list itself came: a broken answer is empty too */
-    if (r.ok) { const j = await r.json(), games = srCompactDay(j); if (games.length || Array.isArray(j && j.doc && j.doc[0] && j.doc[0].data && j.doc[0].data.sport && j.doc[0].data.sport.realcategories)) { await putJson(env, k, { at: now, games }); return games; } }
-  } catch (_e) {}
-  return got && Array.isArray(got.games) && now - Number(got.at || 0) < 24 * 3600e3 ? got.games : [];
-}

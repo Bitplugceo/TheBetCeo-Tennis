@@ -1,6 +1,5 @@
 /* Audit 3 fixes (20 Dec 2026). node tests/audit3.test.js — offline, synthetic data only.
-   Issue 9: every line is predicted on the line alone, against an even 50%; no price is read, kept or shown.
-   Issue 5: a cron pass without Cloudbet access keeps the served Cloudbet copy. */
+   Issue 9: every line is predicted on the line alone, against an even 50%; no price is read, kept or shown. */
 "use strict";
 const { chromium } = require("playwright");
 const path = require("path");
@@ -52,14 +51,6 @@ const ok = (name, c, extra) => { if (c) pass++; else { fail++; console.log("  FA
     const bad = []; const walk = (o, at) => { if (o && typeof o === "object") Object.entries(o).forEach(([k, v]) => { if (/odds|price|payout|stake|money|profit|kelly|vig|fair(?!Line)|(^|[a-z])E[Vv]([A-Z]|$)|^ev([A-Z]|$)/.test(k)) bad.push(at + k); walk(v, at + k + "."); }); else if (typeof o === "string" && /\b(odds|price|EV|stake|payout|money)\b/i.test(o)) bad.push(at + o); }; [X.a, X.b, ...X.rows].forEach((r) => walk(r, "")); ok("no price, stake or expected value anywhere on a prediction, also not inside a part of it or in its words", !bad.length, bad.join()); }
   await browser.close();
 
-  /* worker side, a stale snapshot and no Cloudbet access in this pass */
-  const B = await import("../worker/backend.js");
-  let deleted = 0; const env = { BRAIN_BUCKET: { delete: async () => { deleted++; }, get: async () => null, put: async () => {} } };
-  const meta = { served: { at: 1, cloudbet: 4 } }, now = Date.now(), snap = { at: now - 3 * 3600e3 };
-  const out = await B.cbFallbackStep(env, meta, snap, undefined, now);
-  ok("cron pass without Cloudbet access keeps the served copy", deleted === 0 && meta.served && meta.served.cloudbet === 4 && /unchanged/.test(out.served), JSON.stringify(out));
-/* weak tests of the list, part 28 */
-  { const put = []; let gone = 0; const kept = { at: 1, cloudbet: 4 }, m2 = { served: Object.assign({}, kept) }, e2 = { BRAIN_BUCKET: { delete: async () => { gone++; }, get: async () => null, put: async (k) => { put.push(k); return {}; } } }, o = await B.cbFallbackStep(e2, m2, snap, undefined, now), o2 = await B.cbFallbackStep(e2, { served: null }, snap, undefined, now); ok("without access to Cloudbet nothing is written and nothing is deleted", !put.length && gone === 0 && JSON.stringify(m2) === JSON.stringify({ served: kept }) && /unchanged/.test(o.served) && o2.served === "snapshot" && o.keyed === false, JSON.stringify([put, gone, m2, o, o2])); }
   console.log(`audit3 tests: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

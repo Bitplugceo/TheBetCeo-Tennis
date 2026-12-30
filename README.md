@@ -11,7 +11,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 01 | **Start of the page: first safety, addresses, storage, buttons** | [`parts/01-start`](parts/01-start) | 4 |
 | 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 1 |
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 4 |
-| 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 2 |
+| 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
 | 06 | **Last matches (form) and head to head** | [`parts/06-form-and-meetings`](parts/06-form-and-meetings) | 3 |
 | 08 | **The engine: the numbers behind a prediction** | [`parts/08-engine`](parts/08-engine) | 7 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 6 |
@@ -27,7 +27,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 19 |
 | 21 | **Server: its other files** | [`worker`](worker) | 23 |
 | 22 | **App: service worker and small pages** | front folder | 2 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 43 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 44 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 8 |
 
 ### Every file
@@ -60,10 +60,11 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>05. Games of the day and betting lines</b> (2)</summary>
+<summary><b>05. Games of the day and betting lines</b> (3)</summary>
 
 - [parts/05-games-and-lines/01-load-fixtures.js](parts/05-games-and-lines/01-load-fixtures.js)
 - [parts/05-games-and-lines/02-v2-fetch-lines.js](parts/05-games-and-lines/02-v2-fetch-lines.js)
+- [parts/05-games-and-lines/03-lines-now.js](parts/05-games-and-lines/03-lines-now.js)
 
 </details>
 
@@ -246,10 +247,9 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 <summary><b>21. Server: its other files</b> (23)</summary>
 
 - [worker/aim.js](worker/aim.js)
+- [worker/book-lines.js](worker/book-lines.js)
 - [worker/books-sport.js](worker/books-sport.js)
 - [worker/books.js](worker/books.js)
-- [worker/cb-fallback.js](worker/cb-fallback.js)
-- [worker/cloudbet-map.js](worker/cloudbet-map.js)
 - [worker/config-lab.js](worker/config-lab.js)
 - [worker/edge-learn.js](worker/edge-learn.js)
 - [worker/engine-lock.js](worker/engine-lock.js)
@@ -258,6 +258,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [worker/lines-sport.js](worker/lines-sport.js)
 - [worker/lines.js](worker/lines.js)
 - [worker/lock-instance.js](worker/lock-instance.js)
+- [worker/match-list.js](worker/match-list.js)
 - [worker/push.js](worker/push.js)
 - [worker/results.js](worker/results.js)
 - [worker/sb-lines.js](worker/sb-lines.js)
@@ -280,7 +281,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (43)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (44)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -296,6 +297,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/every-ten.mjs](tools/every-ten.mjs)
 - [tools/honest-core.mjs](tools/honest-core.mjs)
 - [tools/kinds-job.mjs](tools/kinds-job.mjs)
+- [tools/lines-check.mjs](tools/lines-check.mjs)
 - [tools/lines-core.mjs](tools/lines-core.mjs)
 - [tools/lines-job.mjs](tools/lines-job.mjs)
 - [tools/lines-names.mjs](tools/lines-names.mjs)

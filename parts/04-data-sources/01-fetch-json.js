@@ -8,7 +8,7 @@ function renderLeagueOptions() {
   sel.innerHTML = '<option value="">- Select League -</option>' + note + Object.keys(groups).sort().map((L) => `<optgroup label="── ${escapeHtml(L)} ──────────────────">` + groups[L].map((l) => `<option value="${l.key}">${escapeHtml(l.name)}</option>`).join("") + "</optgroup>").join("");
   if (keep && TN_LEAGUES[keep]) sel.value = keep;
 }
-async function refreshLeagues() { try { const snap = await tnSbSnapshot(); g_leagueDay = tnSbDayLeagues(snap, g_fixtureDay, TN_START_GRACE); window.__tnLeagueNote = ""; renderLeagueOptions(); engineDebug("League list refreshed from the SportyBet line snapshot", { leagues: g_leagueDay.size, day: g_fixtureDay }); } catch (e) { reportSoftFailure("league-list", e); window.__tnLeagueNote = "No leagues yet: SportyBet line snapshot not available (" + String(e && e.message || e).slice(0, 90) + ")"; renderLeagueOptions(); } }
+async function refreshLeagues() { try { const snap = await tnSbSnapshot(); g_leagueDay = tnSbDayLeagues(snap, g_fixtureDay, TN_START_GRACE); window.__tnLeagueNote = ""; renderLeagueOptions(); engineDebug("League list refreshed from the line list", { leagues: g_leagueDay.size, day: g_fixtureDay }); } catch (e) { reportSoftFailure("league-list", e); window.__tnLeagueNote = "No leagues yet: the line list is not available (" + String(e && e.message || e).slice(0, 90) + ")"; renderLeagueOptions(); } }
 
 const _cache = new Map();
 /* LOCKED INPUT fetchJson: owner order, do not change. */
@@ -58,9 +58,9 @@ function tnSbSnapshot(force) {
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000); /* a question that hangs ends after 20 seconds */
       try {
         const r = await fetch(TN_WORKER_URL + "/sporty/snapshot" + (was && was.at ? "?have=" + Number(was.ver || was.at) : ""), { cache: "no-store", signal: ctl.signal }); let j = null; try { j = await r.json(); } catch (_e) {}
-        if (r.ok && j && j.same === true && was) { g_sbSnapAt = Date.now(); return was; }
+        if (r.ok && j && j.same === true && was) { g_sbSnapAt = Date.now(); return g_sbSnap; }
         if (!r.ok || !j || !Array.isArray(j.events)) throw new Error("Line list unavailable (" + ((j && (j.message || j.error)) || "HTTP " + r.status) + ")");
-        g_sbSnap = j; g_sbSnapAt = Date.now(); window.__tnSbSnap = j; return j;
+        g_sbSnap = tnWithLive(j); g_sbSnapAt = Date.now(); window.__tnSbSnap = g_sbSnap; return g_sbSnap;
       } catch (e) { if (g_sbSnap) { reportSoftFailure("line-snapshot", e); return g_sbSnap; } throw e; } finally { clearTimeout(to); }
     })();
     g_sbSnapP.then((j) => { g_sbSnapP = null; if (was && j !== was) tnLinesRenewed(was, j); }, () => { g_sbSnapP = null; });

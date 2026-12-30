@@ -84,5 +84,5 @@ async function tnLoadCats(tries) {
     const n = Number(x.n); TN_DATA.cats[k] = Object.assign({}, x, { n, tier: n < 100 ? "X" : (x.tier === "A" || x.tier === "B" ? x.tier : "B") }); });
 }
 setTimeout(() => tnLoadCats(0), 0);
-/* Design: a men's Grand Slam match is best of five, however its name ends (Cloudbet's list has no "Men Singles"); qualifying is best of three */
+/* Design: a men's Grand Slam match is best of five, however its name ends (not every list says "Men Singles"); qualifying is best of three */
 function defaultBo(lg) { const n = String((lg && lg.name) || ""); return /^ATP - (Australian Open|French Open|Roland Garros|US Open|Wimbledon)\b/i.test(n) && !/qualif|doubles|women|junior|boys|legends|wheelchair/i.test(n) ? 5 : 3; }

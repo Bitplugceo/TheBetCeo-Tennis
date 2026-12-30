@@ -91,7 +91,7 @@ function bindMulti() {
     var token = ++_probeToken;
     var off = keyToOffset(dk); if (!isFinite(off) || off < 0) return;
     var list = $("apLeagueList"), countEl = $("apLeagueCount");
-    if (list && opts.showProgress !== false && !root.__tnSbSnap) list.innerHTML = '<div class="apMuted" style="padding:16px 8px">Loading the SportyBet line snapshot…</div>';
+    if (list && opts.showProgress !== false && !root.__tnSbSnap) list.innerHTML = '<div class="apMuted" style="padding:16px 8px">Loading the line list…</div>';
     var snap = null; try { snap = await tnSbSnapshot(!!opts.force); } catch (e) { if (token !== _probeToken) return; if (countEl) countEl.textContent = "Line snapshot unavailable"; if (list) list.innerHTML = '<div class="apMuted" style="padding:16px 8px">' + esc(String(e && e.message || e)) + "</div>"; return; }
     if (token !== _probeToken) return;
     var counts = tnSbDayLeagues(snap, off), map = availableMap(dk);
