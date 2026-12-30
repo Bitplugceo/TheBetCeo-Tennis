@@ -1,3 +1,4 @@
+/* LOCKED #38: A chosen match that is predicted already shows its table at once */
 import { serverSaysUnlocked } from "./page-unlocked.mjs";
 /* Browser regression: nothing on the page waits for anything it does not need. Lines show while the stats are still
    loading, Run pressed early starts by itself once, a saved prediction (NO PLAY included) fills Auto Parlay without a
@@ -146,6 +147,18 @@ ok("the results icon is smaller than the others", K.icon === "15px", K);
   const old = await page.evaluate(() => { const D = 864e5, now = Date.now(), mk = (id, days, st) => ({ signature: id, eventId: id, marketKey: "tg", side: "OVER", line: 20.5, pick: "OVER 20.5", eventDate: now - days * D, createdAt: now - days * D, resultStatus: st }); g_tracker.picks = [mk("w8", 8, "won"), mk("l100", 100, "lost"), mk("v119", 119, "void"), mk("p6", 6.9, "pending"), mk("p8", 7.1, "pending"), mk("w121", 121, "won")]; const n = tnPruneOldPicks(); return n + ":" + g_tracker.picks.map((p) => p.signature).join(); }); ok("a settled pick stays 120 days; only one without a result goes after a week", old === "2:w8,l100,v119,p6", old);
   const size = await page.evaluate(() => [...document.querySelectorAll("#trackerModal .tracker-insights-btn, #trackerCloseBtn")].map((b) => [b.id, parseFloat(getComputedStyle(b).fontSize)])), mine = size.find((x) => x[0] === "trackerResultsBtn"); ok("the results icon is smaller than every other one beside it", size.length > 4 && size.every((x) => x === mine || x[1] > mine[1]), size);
   const W = await page.evaluate(() => TN_WORKER_URL), stray = [...new Set(asked)].filter((x) => !x.startsWith(W + "/") && !/^https:\/\/(fonts\.googleapis\.com|stats\.fn\.sportradar\.com)\//.test(x)); ok("everything is asked of the engine's own server", asked.filter((x) => x.startsWith(W + "/")).length > 10 && stray.length === 0, stray); }
+/* found on 30 Dec 2026 (owner: "choosing a match that is predicted already must show its table at once, as if Run was pressed; Run reads only the new lines"): the table came only after Run */
+const V = await page.evaluate(async () => {
+  const wait = async (f) => { for (let i = 0; i < 300 && !f(); i++) await new Promise((r) => setTimeout(r, 20)); return !!f(); }, t = document.getElementById("results"), s = document.getElementById("fixtureSelect"); window.__slow = 50; await loadFixtures(0); const id = AppState.fixtures[0].eventId;
+  let tracked = 0, ledger = 0, forced = 0; const T0 = trackPicks, L0 = tnV2LedgerRecord, S0 = tnSbSnapshot; trackPicks = function () { tracked++; }; tnV2LedgerRecord = function () { ledger++; }; tnSbSnapshot = function (f) { if (f) forced++; return S0.apply(this, arguments); };
+  const choose = async () => { s.value = ""; await onFixtureSelect(); t.style.display = "none"; t.innerHTML = ""; s.value = id; await onFixtureSelect(); await new Promise((r) => setTimeout(r, 500)); return t.style.display === "table" && t.rows.length > 2; };
+  delete tnSavedMap()[id]; const none = await choose(); document.getElementById("runBtn").click(); await wait(() => tracked); await new Promise((r) => setTimeout(r, 200)); const ran = [tracked, ledger], has = !!tnSavedMap()[id]; tracked = ledger = 0;
+  const shown = await choose(), quiet = [tracked, ledger], status = document.getElementById("fetchStatus").textContent; g_sbSnapAt = Date.now() - 9e4; forced = 0; document.getElementById("runBtn").click(); await wait(() => tracked); const again = [tracked, forced];
+  trackPicks = T0; tnV2LedgerRecord = L0; tnSbSnapshot = S0; return { none, ran, has, shown, quiet, again, status };
+});
+ok("a match without a prediction waits for Run, and Run saves", V.none === false && V.ran[0] === 1 && V.ran[1] === 1 && V.has, V);
+ok("a chosen match that is predicted already shows its table by itself; nothing is saved and nothing learnt from it", V.shown && V.quiet.join() === "0,0" && !/Using the stats|Refresh stats/.test(V.status), V);
+ok("Run asks for the lines of now and saves", V.again[0] >= 1 && V.again[1] === 1, V);
 ok("no page errors", errors.length === 0, errors.slice(0, 3));
 await browser.close();
 console.log((fail ? "FAIL" : "PASS") + " tennis instant page: " + pass + " passed, " + fail + " failed");

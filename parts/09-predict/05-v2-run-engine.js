@@ -48,7 +48,7 @@ function tnV2RunEngine() {
   /* Design: A market SportyBet does not offer for the match is not predicted or shown. */
   const offered = rows.filter((r) => !(r.line === null && /No bookmaker line/.test(String(r.reason || ""))));
   /* Design: a line typed by hand is a test of the user; nothing is saved from it, and the learners never see it */
-  const typed = tnTypedLine();
+  const typed = tnTypedLine() || tnOnlyShown(); /* nor does a match that is only shown (tnShowPredicted) write a second record */
   if (!offered.length) { if (!typed) tnV2LedgerRecord(lg, nameA, nameB, model, rowsMain, inputs); return stop("No lines are listed for this match yet, so nothing is predicted."); }
   tnV2RenderRows(table, offered, lg, nameA, nameB, model);
   const f0 = AppState.fixture, fin = f0 && !typed ? tnSavedOf(offered, lg) : null;
@@ -114,7 +114,7 @@ function tnV2RenderRows(table, rows, lg, nameA, nameB, model, showOnly) {
   });
   if (showOnly) return;
   tnPublishPicks(rows.map((r) => Object.assign({}, r, { edge: Number.isFinite(r.edge) ? r.edge : NaNv, prob: Number.isFinite(r.pSide) ? r.pSide * (1 - (r.push || 0)) : null })), AppState.fixture, nameA, nameB);
-  if (lg && (toTrack.length || AppState.fixture)) trackPicks(toTrack, lg, nameA, nameB);
+  if (lg && (toTrack.length || AppState.fixture) && !tnOnlyShown()) trackPicks(toTrack, lg, nameA, nameB);
 }
 function tnV2Explain(p, m) {
   /* Design: "Why this pick" shows only the grade, the H2H check, projection vs edge, and Required. */

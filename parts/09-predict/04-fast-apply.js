@@ -27,7 +27,7 @@ async function tnFastRows(id) {
 }
 function tnFastUsable(s, f, lg, now) { return !!(s && f && lg && String(s.id) === String(f.eventId) && s.lg === lg.key && normName(s.A) === normName(f.home) && normName(s.B) === normName(f.away) && Number(f.start) > now && now - Number(s.at) <= TN_FAST_MAX_AGE && now >= Number(s.at) - 60e3 && !tnPlayedSince(s.nx, s.at, f.start) && s.inputs && tnFastIds().every((id) => typeof s.inputs[id] === "string")) /* a saved row that is not whole is fetched anew */; }
 async function tnFastApply(f) {
-  if (window.TN_SHADOW || window.__tnFastForceFull) { window.__tnFastForceFull = false; return false; }
+  if (window.TN_SHADOW) return false;
   const lg = curLeague(); const gen = window.__tnMatchGen || 0; let rows = null;
   try { rows = await tnFastRows(f.eventId); } catch (_e) { return false; }
   if (gen !== (window.__tnMatchGen || 0) || AppState.fixture !== f) return false;
@@ -41,8 +41,7 @@ async function tnFastApply(f) {
   AppState.fetchNotes = s.notes || []; tnShowGames(s.gu);
   const mins = Math.max(1, Math.round((now - s.at) / 60000)); const age = mins < 90 ? mins + " min" : Math.round(mins / 60) + " h";
   try { AFDB.log("SUCCESS", "FETCH", "Fast predict: stats saved by the automatic run " + age + " ago (" + f.home + " v " + f.away + ")"); } catch (_e) {}
-  setStatusHTML('<div style="font-weight:bold;">⚡ Using the stats saved by the automatic prediction ' + age + " ago (no stats fetch): " + escapeHtml(f.home) + " " + (Number(s.nA) || 0) + "/" + TN_CONFIG.lastN + " • " + escapeHtml(f.away) + " " + (Number(s.nB) || 0) + "/" + TN_CONFIG.lastN + '. <button type="button" id="tnFastRefreshBtn" style="margin-left:6px;padding:2px 8px;font-size:12px;">Refresh stats</button></div>', "ok");
-  setTimeout(() => { const b = document.getElementById("tnFastRefreshBtn"); if (b) b.onclick = () => { window.__tnFastForceFull = true; withErrorBoundary(fetchStats, "fetchStats_fastRefresh")(); }; }, 0);
+  setStatusHTML(""); /* the numbers stand there at once: nothing has to be said about it */
   tnSyncFetchBtn();
   return true;
 }

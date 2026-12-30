@@ -26,7 +26,7 @@ function boot() {
     if (AppState.fixture || AppState.lastFetch || AppState.hist) { ["a", "b"].forEach((s) => PLAYER_FIELDS.forEach((f) => setVal(s + f, ""))); const t = document.getElementById("results"); if (t) { t.style.display = "none"; t.innerHTML = "<tr><th>Pick</th><th>Projection</th><th>Edge</th><th>Model Grade</th><th>Prediction</th></tr>"; } } /* nothing of the old match stays under the new name */
     AppState.fixture = null; AppState.hist = null; AppState.histFull = null; AppState.serve = null; AppState.h2h = null; AppState.ratings = null; AppState.eloS = null; AppState.lastFetch = null; AppState.historyContext = null; AppState.fetchNotes = []; AppState.sportyEvent = null; AppState.autoLines = {}; if (typeof tnRenderFetchNotes === "function") tnRenderFetchNotes([], "ok"); tnSyncFetchBtn(); }));
   document.getElementById("fetchBtn").addEventListener("click", fetchStats);
-  document.getElementById("runBtn").addEventListener("click", async () => { try { const _f = AppState.fixture; if (tnStartedNow(_f)) await tnConfirmStart(_f); if (AppState.fixture !== _f) return; await tnRequestRun(); } catch (e) { addIssue("runEngine crashed: " + e.message); engineDebug("runEngine crash", { e: e.stack }); } });
+  document.getElementById("runBtn").addEventListener("click", async () => { try { const _f = AppState.fixture; if (tnStartedNow(_f)) await tnConfirmStart(_f); if (AppState.fixture !== _f) return; await tnRunPressed(); } catch (e) { addIssue("runEngine crashed: " + e.message); engineDebug("runEngine crash", { e: e.stack }); } });
   document.getElementById("clearBtn").addEventListener("click", () => { ls.value = ""; ls.dispatchEvent(new Event("change")); tnFreshRestore(); setEngineAlert(false); g_issues.length = 0; accordionOpen("leagueSection"); });
   document.getElementById("inputsCopyBtn").addEventListener("click", () => { const o = {}; document.querySelectorAll(".wrapper input").forEach((el) => { if (el.id) o[el.id] = el.type === "checkbox" ? el.checked : el.value; }); o.league = ls.value; o.bestOf = AppState.bo; copyText(JSON.stringify(o)).then((ok) => copySaid("inputsCopyBtn", ok)); });
   tnFreshCapture();
@@ -70,7 +70,7 @@ function boot() {
   document.getElementById("trackerDeleteCancelBtn").addEventListener("click", closeConf);
   document.getElementById("trackerDeleteOkBtn").addEventListener("click", () => { const sig = delSig; closeConf(); if (sig) tnDeletePick(sig); });
   renderTracker();
-  setInterval(() => document.hidden ? null : pullWorkerPicks().then(() => autoSettle()).then(() => syncPicksToWorker()), 5 * 60000); pullWorkerPicks().then(() => syncPicksToWorker());
+  setInterval(() => document.hidden ? null : pullWorkerPicks().then(() => autoSettle()).then(() => syncPicksToWorker()), 5 * 60000); TableView.asking(() => { renderTracker(); if (window.__rvRepaint) window.__rvRepaint(); }); pullWorkerPicks().then(() => { if (g_tnPersist.pull && g_tnPersist.pull.ok === false) TableView.answered(false); else TableView.answeredAfter(true, autoSettle()); return syncPicksToWorker(); });
   scheduleLiveClockPoll(0);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && g_tracker.picks.some((p) => p.resultStatus === "pending")) scheduleLiveClockPoll(0); });
   const tnResync = () => { try { trackerLoad(); renderTracker(); } catch (_e) {} };

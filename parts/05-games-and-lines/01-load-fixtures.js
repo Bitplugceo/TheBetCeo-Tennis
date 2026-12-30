@@ -74,7 +74,7 @@ async function onFixtureSelect() {
     if (Number(f.start) <= Date.now()) { await tnConfirmStart(f); if (gen !== window.__tnMatchGen) return; }
     if (await tnFastApply(f)) return; if (gen === window.__tnMatchGen) await withErrorBoundary(fetchStats, "fetchStats_pickFixture")();
   })()]);
-  window.__bbFixtureFetchP = load; tnTrackLoad(f, load);
+  window.__bbFixtureFetchP = load; tnTrackLoad(f, load); tnShowPredicted(f);
   return load;
 }
 /* END LOCKED INPUT */
@@ -83,6 +83,15 @@ async function onFixtureSelect() {
 let g_tnLoad = null, g_tnRunQueued = 0;
 const TN_RUN_NOTE_MS = 12000;
 function tnTrackLoad(f, first) { const load = Promise.all([first, tnForm.ready()]); g_tnLoad = { f, load }; const done = () => { if (g_tnLoad && g_tnLoad.load === load) g_tnLoad = null; }; load.then(done, done); }
+/* Owner's order of 30 Dec 2026: a chosen match that is predicted already shows its table by itself, as if Run was pressed. Until Run is pressed it is only shown: no pick is saved and the learner writes nothing. */
+let g_tnShown = null;
+function tnOnlyShown() { return !!g_tnShown && g_tnShown === AppState.fixture; }
+function tnShowPredicted(f) {
+  if (window.TN_SHADOW || AppState.fixture !== f || !tnSavedMap()[f.eventId]) return;
+  g_tnShown = f; tnRequestRun().catch((e) => reportSoftFailure("show-predicted", e));
+}
+/* the Run button: it answers at once, and the lines of now are read beside it; when one moved, the match is predicted again (tnLinesRenewed) */
+function tnRunPressed() { g_tnShown = null; if (g_sbSnap && Date.now() - g_sbSnapAt > 60000) tnSbSnapshot(true).catch((e) => reportSoftFailure("lines-on-run", e)); return tnRequestRun(); }
 function tnRequestRun() {
   const f = AppState.fixture, id = ++g_tnRunQueued, lg = curLeague(), gen = window.__tnMatchGen || 0;
   if (f && !g_tnLoad && !AppState.lastFetch && !tnStartedNow(f)) tnTrackLoad(f, withErrorBoundary(fetchStats, "fetchStats_runRetry")());

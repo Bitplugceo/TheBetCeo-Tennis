@@ -53,7 +53,7 @@ async function fetchStats() {
     if (errs.length) notes.push("Provider partial errors: " + [...new Set(errs.map((x) => x.replace(/\(not JSON.*$/, "(blocked)")))].join("; "));
     tnRenderFetchNotes(notes, short ? "warning" : "ok");
     AppState.serve = await tnServeFetch(f, AppState.histFull); if (stale()) return;
-    window.__tnFastForceFull = false; tnFastCapture(f, lg, pa.length, pb.length, notes);
+    tnFastCapture(f, lg, pa.length, pb.length, notes);
     fetchDone(short ? "⚠️ Not enough history: " + A + " " + pa.length + "/" + TN_CONFIG.lastN + ", " + B + " " + pb.length + "/" + TN_CONFIG.lastN + " (needs " + TN_CONFIG.minGames + " each) → NO PLAY" : "Historical matches loaded for both players ✅ (" + pa.length + "/" + TN_CONFIG.lastN + " · " + pb.length + "/" + TN_CONFIG.lastN + " · H2H " + h2.length + ")", short);
   } catch (e) {
     const message = "Fetch failed: " + String(e && e.message || e);
