@@ -34,6 +34,7 @@ jobs:
           node tests/locked-lines.test.mjs || bad="$bad locked-lines.test.mjs"
           node tests/time-limits.test.mjs || bad="$bad time-limits.test.mjs"
           node tests/next-page.test.mjs || bad="$bad next-page.test.mjs"
+          node tests/books.test.mjs || bad="$bad books.test.mjs"
           node tests/lines.test.mjs || bad="$bad lines.test.mjs"
           node tests/cb-fallback.test.mjs || bad="$bad cb-fallback.test.mjs"
           node tests/pool.test.mjs || bad="$bad pool.test.mjs"
