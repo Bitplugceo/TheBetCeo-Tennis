@@ -22,7 +22,7 @@ export async function refreshSnapshot(env, meta, stored, onPage) {
   const tried = m.tried || (m.tried = {}), last = (p) => Math.max(tried[p] || 0, (same && prev.pageAt && prev.pageAt[p]) || 0); let page = 1; for (let p = 2; p <= nPrev; p++) if (last(p) < last(page)) page = p;
   const soon = !!(same && prev.pageAt && !prev.partial) && soonNext(nPrev, m, last(page), Date.now()); if (soon) page = SOON;
   const path = (p) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent(SPORT) + "&marketId=" + SB_MARKET_IDS.join(",") + "&pageSize=" + size + "&pageNum=" + p, r = await sbJson(env, soon ? soonPath(path, m) : path(page), { kind: "snapshot", reuseMs: 0, maxWaitMs: 120e3 });
-  if (!/^gate_(busy|paused|cap)$/.test(String(r.error || ""))) { if (!soon) tried[page] = Date.now(); m.soonLast = soon; } Object.keys(tried).forEach((p) => { if (+p > nPrev) delete tried[p]; });
+  if (!/^gate_(busy|paused|cap)$/.test(String(r.error || ""))) { if (soon) m.soonAsked = Date.now(); else tried[page] = Date.now(); m.soonLast = soon; } Object.keys(tried).forEach((p) => { if (+p > nPrev) delete tried[p]; });
   if (!r.body) {
     if (size > 50 && /^sportybet_bizcode_19000/.test(String(r.error || ""))) m.snapSize = 50;
     return { ok: false, page, pageSize: size, error: r.error, reason: r.reason, retryAt: r.retryAt };

@@ -45,7 +45,7 @@
   "whole file": "bfaca5d44018ab740579"
  },
  "worker/sporty.js": {
-  "refreshSnapshot": "4def9d70e101bbec8cdf",
+  "refreshSnapshot": "3314a4ff4b64790634ec",
   "loadSnapshotText": "0b9473f047d424d1f36f",
   "loadSnapshot": "c715ea9db0e432009ba5",
   "edgeGetText": "d96bb80da4322c777f09",
@@ -54,6 +54,6 @@
   "edgePut": "4ab4849d8c121e67c037"
  },
  "worker/aim.js": {
-  "whole file": "f1a2d8b939cd1b77abc4"
+  "whole file": "03240d854c98a7d70338"
  }
 }
