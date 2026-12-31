@@ -39,7 +39,7 @@ function tnLiveFlags() {
     if (raw) tnLiveFlagsCache = JSON.parse(raw); } catch (_e) {}
   if (!tnLiveFlagsAsked && typeof fetch === "function" && typeof TN_WORKER_URL !== "undefined") {
     tnLiveFlagsAsked = true;
-    fetch(TN_WORKER_URL + "/tn/evidence", { credentials: "omit" }).then((r) => r.ok ? r.json() : null)
+    fetch(TN_WORKER_URL + "/tn/evidence", { credentials: "omit", signal: AbortSignal.timeout(15000) }).then((r) => r.ok ? r.json() : null)
       .then((j) => { const f = j && j.report && j.report.shadow && j.report.shadow.flags;
         if (f) { tnLiveFlagsCache = f; try { localStorage.setItem("tnLiveFlags", JSON.stringify(f)); } catch (_e) {} } })
       .catch(() => {});
@@ -67,7 +67,7 @@ function tnWeatherFor(venue, indoor) {
   if (hit && Date.now() - hit.at < 3600e3) return hit.weather;
   if (typeof fetch === "function" && typeof TN_WORKER_URL !== "undefined" && (!hit || Date.now() - hit.at > 600e3)) {
     tnWeatherCache[key] = { at: Date.now(), weather: hit ? hit.weather : null };
-    fetch(TN_WORKER_URL + "/tn/weather?lat=" + venue.lat + "&lon=" + venue.lon, { credentials: "omit" })
+    fetch(TN_WORKER_URL + "/tn/weather?lat=" + venue.lat + "&lon=" + venue.lon, { credentials: "omit", signal: AbortSignal.timeout(15000) })
       .then((r) => r.ok ? r.json() : null)
       .then((j) => { if (j && j.weather) tnWeatherCache[key] = { at: Date.now(), weather: j.weather }; }).catch(() => {});
   }

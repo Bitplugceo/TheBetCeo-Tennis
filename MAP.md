@@ -314,7 +314,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 197 | `.github/workflows/deploy-tennis-worker.yml` | 159 |  | 154 | open |
 | 198 | `.github/workflows/locked-inputs.yml` | 19 |  | 154 | open |
 | 199 | `.github/workflows/shadow-run.yml` | 95 |  | 154, 155, 157, 160, 190, 191 | open |
-| 200 | `.github/workflows/tests.yml` | 150 |  | 154 | open |
+| 200 | `.github/workflows/tests.yml` | 162 |  | 154 | open |
 
 ## The paths between the files
 

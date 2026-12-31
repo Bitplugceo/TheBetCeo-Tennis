@@ -181,7 +181,7 @@ function tnCourtSpeedFor(league) {
     tnCourtSpeedAsked = true;
     try { const raw = typeof localStorage !== "undefined" && localStorage.getItem("tnCourtSpeed");
       if (raw) tnCourtSpeedCache = JSON.parse(raw); } catch (_e) {}
-    fetch(TN_WORKER_URL + "/tn/evidence", { credentials: "omit" }).then((r) => r.ok ? r.json() : null)
+    fetch(TN_WORKER_URL + "/tn/evidence", { credentials: "omit", signal: AbortSignal.timeout(15000) }).then((r) => r.ok ? r.json() : null)
       .then((j) => { const cs = j && j.report && j.report.liveLearn && j.report.liveLearn.courtSpeed;
         if (cs) { tnCourtSpeedCache = cs; try { localStorage.setItem("tnCourtSpeed", JSON.stringify(cs)); } catch (_e) {} } })
       .catch(() => {});

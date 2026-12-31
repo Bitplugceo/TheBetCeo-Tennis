@@ -4,7 +4,7 @@
    (M15/W11), league monitor, parlay joint model (W20/M15), drift/rollback
    (M23), court-speed feed-back and profile inventory (Batch 5 gaps).
    Tennis-only. Prices are read for de-vig/EV/CLV maths and never output:
-   every report here is counts/means only. No staking anywhere (locked #47).
+   every report here is counts/means only. No bet amounts anywhere (locked #47).
    Placeholder constants are labelled simulated until live results fit them. */
 const num = (v) => (v === null || v === undefined || v === "" || typeof v === "boolean" || !Number.isFinite(Number(v)) ? null : Number(v));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
