@@ -24,7 +24,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 5 | `parts/03-leagues-and-teams/01-league-picker.js` | 67 | init, opts, letterOf, label, render, measure, jump, open and 4 more | 6, 10, 98, 100, 101 | open |
+| 5 | `parts/03-leagues-and-teams/01-league-picker.js` | 67 | init, opts, letterOf, label, render, measure, jump, open and 4 more | 6, 10, 98, 100, 101, 109 | open |
 
 ## 04. Where games, results and statistics come from
 
@@ -116,7 +116,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 49 | `parts/14-auto-parlay/04-tracked-picks-for.js` 🔒 | 137 | finishGame, savedResultFor, trackedPicksFor, savedAtOf, apMoved, fillReady, fillSoon, pendingFor and 6 more | 7, 18, 30, 32, 47, 48, 50, 51, 55, 56 | open |
 | 50 | `parts/14-auto-parlay/05-render.js` | 134 | sigOfEvent, sigChanged, recheckSaved, runLoop, pauseRun, counts, render, markSeg and 1 more | 6, 7, 18, 47, 48, 49, 51, 56, 98, 100 | open |
 | 51 | `parts/14-auto-parlay/06-render-all-games.js` | 165 | renderAllGames, _moved, candidates, addCandidate, apHasBook, liveStatusRows, isLocked, row and 4 more | 47, 48, 49, 50, 52, 53, 54, 56, 93, 111 | open |
-| 52 | `parts/14-auto-parlay/07-validate-legs.js` | 118 | slipStats, parlayText, tnBookName, tnValidateLiveSelection, tnNameWarn, bookBaseUrl, legName, usedAlready and 13 more | 6, 8, 17, 47, 48, 49, 53, 54, 55, 56 | open |
+| 52 | `parts/14-auto-parlay/07-validate-legs.js` | 120 | slipStats, parlayText, tnBookName, tnValidateLiveSelection, tnNameWarn, bookBaseUrl, legName, usedAlready and 14 more | 6, 8, 17, 47, 48, 53, 54, 55, 56, 109 | open |
 | 53 | `parts/14-auto-parlay/08-book-slip-now.js` | 139 | postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow, bkClean and 11 more | 47, 48, 49, 51, 52, 54, 55, 56, 98, 109 | open |
 | 54 | `parts/14-auto-parlay/09-run-split.js` | 116 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 12 more | 47, 51, 52, 53, 55, 56, 98, 109, 111 | open |
 | 55 | `parts/14-auto-parlay/10-run-random.js` | 159 | runRandom, bindMulti, copyText, fallback, availableMap, leagueGameCount, probeAvailableLeagues, setLeague and 5 more | 6, 7, 18, 47, 48, 49, 52, 53, 54, 56 | open |
@@ -157,13 +157,13 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 |---|---|---|---|---|---|
 | 71 | `parts/18-look/01-engine-1-ffffff-dark-mode.css` | 315 |  | 111 | open |
 | 72 | `parts/18-look/02-engine-2-dark-mode-section-toggle.css` | 310 |  | 101, 111 | open |
-| 73 | `parts/18-look/03-engine-3-edge-lab-tracked-picks-table.css` | 315 |  | 101, 111, 148 | open |
-| 74 | `parts/18-look/04-engine-4-engine-alert-manual-settle-card.css` | 310 |  | 101, 111, 148 | open |
-| 75 | `parts/18-look/05-engine-5-tracker-analytics-table-tracker-gods-eye.css` | 310 |  | 111 | open |
-| 76 | `parts/18-look/06-engine-6-tracked-picks-table-tracker-panel.css` | 295 |  | 111 | open |
+| 73 | `parts/18-look/03-engine-3-edge-lab-tracked-picks-table.css` | 315 |  | 101, 109, 111, 148 | open |
+| 74 | `parts/18-look/04-engine-4-engine-alert-manual-settle-card.css` | 310 |  | 101, 109, 111, 148 | open |
+| 75 | `parts/18-look/05-engine-5-tracker-analytics-table-tracker-gods-eye.css` | 310 |  | 109, 111 | open |
+| 76 | `parts/18-look/06-engine-6-tracked-picks-table-tracker-panel.css` | 295 |  | 109, 111 | open |
 | 77 | `parts/18-look/07-theme.js` | 10 |  | 100, 111 | open |
-| 78 | `parts/18-look/08-league-picker.css` | 18 |  |  | open |
-| 79 | `parts/18-look/09-auto-parlay.css` | 258 |  | 111 | open |
+| 78 | `parts/18-look/08-league-picker.css` | 18 |  | 109 | open |
+| 79 | `parts/18-look/09-auto-parlay.css` | 258 |  | 109, 111 | open |
 | 80 | `parts/18-look/10-copy-confirm.js` | 12 |  |  | open |
 | 81 | `parts/18-look/11-tracker-fullscreen.css` | 30 |  | 111 | open |
 | 82 | `parts/18-look/12-touch-area.css` | 27 |  | 100 | open |
@@ -192,19 +192,19 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 95 | `shared/edge-lab.js` | 150 | num, miss, pct, sgn, time, played, tally, clv and 30 more | 1, 6, 22, 30, 31, 32, 43, 44, 98, 100 | open |
 | 96 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 8, 9, 16, 26, 48, 57, 58, 64, 93, 112 | open |
 | 97 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 44, 92, 111, 112 | open |
-| 98 | `shared/line-watch.js` | 209 | hard, half, noWhole, judge, open, stand, text, firstOf and 31 more | 2, 16, 27, 32, 36, 49, 84, 86, 95, 104 | open |
-| 99 | `shared/look.css` | 87 |  | 111 | open |
+| 98 | `shared/line-watch.js` | 209 | hard, half, noWhole, judge, open, stand, text, firstOf and 31 more | 2, 16, 27, 32, 36, 49, 84, 95, 104, 109 | open |
+| 99 | `shared/look.css` | 87 |  | 109, 111 | open |
 | 100 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 4, 9, 10, 27, 48, 57, 59, 70, 95 | open |
 | 101 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 5, 8, 9, 10, 13, 100, 111 | open |
 | 102 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 36, 51, 56, 98, 100 | open |
 | 103 | `shared/one-rule.js` | 58 | num, need, count, form, agree, reach, hard, paint and 2 more | 16, 18, 32, 44, 47, 48, 49, 55, 57, 169 | open |
 | 104 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 13, 16, 18, 19, 24, 32, 36, 44, 51, 98 | open |
 | 105 | `shared/price-receipt.js` | 50 | num, price, text, has, book, scope, side, why and 12 more | 1, 8, 17, 32, 36, 59, 63, 85, 90, 98 | open |
-| 106 | `shared/price-rule.js` | 28 | price, shut, stops, key, list, of, PriceRule | 7, 17, 18, 47, 57, 90 | open |
+| 106 | `shared/price-rule.js` | 30 | price, shut, least, stops, key, list, of, PriceRule | 7, 17, 18, 47, 52, 57, 90 | open |
 | 107 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 68, 98, 100 | open |
 | 108 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 38, 63, 111 | open |
-| 109 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 33, 40, 52, 53, 54, 55, 58, 90, 98, 111 | open |
-| 110 | `shared/slip-mix.js` | 47 | num, ev, allows, worth, pick, table, take, said and 1 more | 47, 51, 56, 95, 100 | open |
+| 109 | `shared/slip-book.js` | 159 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 13 more | 5, 22, 33, 40, 51, 52, 53, 90, 98, 111 | open |
+| 110 | `shared/slip-mix.js` | 52 | num, ev, allows, worth, pick, table, take, said and 5 more | 47, 50, 51, 56, 95, 100 | open |
 | 111 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 4, 14, 22, 25, 27, 36, 51, 59, 65 | open |
 | 112 | `shared/tn-formula.js` | 225 | surfaceKey, category, calibrate, format, par, share, strength, serveSide and 32 more | 16, 91, 139, 140, 161, 164, 167, 168, 169, 170 | open |
 
@@ -258,7 +258,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 146 | `tools/clock-jobs.mjs` | 4 | HOUR, JOBS | 147 | open |
 | 147 | `tools/clock.mjs` | 23 | late, main | 146, 186, 189 | open |
 | 148 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 2, 22, 29, 37, 44, 70, 98, 100, 111 | open |
-| 149 | `tools/ev-lab.mjs` | 68 | fairOf, bothPrices, measure, sum, lab, tellLab, LEVELS, BOOK_MARKS and 8 more | 161 | open |
+| 149 | `tools/ev-lab.mjs` | 62 | fairOf, bothPrices, measure, sum, lab, tellLab, LEVELS, BOOK_MARKS and 5 more | 161 | open |
 | 150 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 189 | open |
 | 151 | `tools/honest-core.mjs` | 61 | honestAt, solve, walk, mean, score, report, table, RULE and 7 more | 161 | open |
 | 152 | `tools/kinds-job.mjs` | 16 | tally, kindOf | 122, 154, 163, 183 | open |
@@ -304,7 +304,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 187 | `.github/workflows/deploy-tennis-worker.yml` | 159 |  | 144 | open |
 | 188 | `.github/workflows/locked-inputs.yml` | 19 |  | 144 | open |
 | 189 | `.github/workflows/shadow-run.yml` | 95 |  | 144, 145, 147, 150, 180, 181 | open |
-| 190 | `.github/workflows/tests.yml` | 148 |  | 144 | open |
+| 190 | `.github/workflows/tests.yml` | 149 |  | 144 | open |
 
 ## The paths between the files
 

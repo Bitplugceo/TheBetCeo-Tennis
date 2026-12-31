@@ -75,6 +75,8 @@ function tnFindBook(g, data) {
   var L = all.filter(function (x) { return Math.abs(Number(x.line) - Number(b.line)) < 1e-9; })[0] || Object.assign({}, m, { specifier: tnHalfSpec(m.specifier, b.line) });
   return Object.assign({}, g, { best: Object.assign({}, b, { book: { eventId: String(data.eventId), marketId: String(L.marketId), specifier: String(L.specifier), outcomeId: String((first ? L.s1 : L.s2).outcomeId) } }) });
 }
+/* what the bookmaker pays now for a leg, at its own line and side */
+function tnPriceNow(v) { var k = v.book, L = (v.data && v.data.sbAll || []).filter(function (x) { return x && String(x.marketId) === String(k.marketId) && String(x.specifier || "") === String(k.specifier || ""); })[0], s = L && [L.s1, L.s2].filter(function (x) { return x && String(x.outcomeId) === String(k.outcomeId); })[0]; return s && s.open !== false ? PriceRule.price(s.paid) : null; }
 /* SportyBet's own list shows this very line too */
 function tnSportyShows(data, k) { return !!(data && k && data.sbAll || []).some(function (L) { return L && L.sporty === true && String(L.marketId) === String(k.marketId) && String(L.specifier) === String(k.specifier); }); }
 function tnOtherLines(g, data) {
@@ -83,7 +85,7 @@ function tnOtherLines(g, data) {
   var own = b.projection == null ? NaN : Number(b.projection), leg = function (x) {
     var y = Object.assign({}, x, { best: Object.assign({}, x.best, { marketKey: key }) }), k = y.best.book, a = b.side === "A" ? 1 : b.side === "B" ? -1 : 0;
     if (hcp && a && isFinite(own) && a * (own + y.best.line) <= 0) return null;
-    return { ok: true, game: y, sure: tnSportyShows(data, k), others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } };
+    return { ok: true, game: y, data: data, sure: tnSportyShows(data, k), others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } };
   };
   function others() { return root.SlipBook.others(Object.assign({}, g, { best: Object.assign({}, b, hcp ? { marketKey: "handicap" } : null) }), rows, leg); }
   return others;
@@ -101,10 +103,10 @@ async function validateLegs(candidates, skipped) {
     var moved = !check.ok && !hasStarted(g) && others()[0]; if (moved) { moved.warn = tnNameWarn(g, data); accepted.push(moved); continue; }
     if (!check.ok) { skipped.push(name + " (" + check.reason + ")"); continue; }
     if (hasStarted(g)) { skipped.push(name + " (started)"); continue; }
-    accepted.push({ ok: true, game: g, sure: tnSportyShows(data, k), warn: check.warn || [], others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
+    accepted.push({ ok: true, game: g, data: data, sure: tnSportyShows(data, k), warn: check.warn || [], others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
     } catch (e) { skipped.push(legName(candidates[i]) + " (its lines could not be read: " + String(e && e.message || e).slice(0, 80) + ")"); } /* one broken match does not stop the others */
   }
-  return accepted;
+  return root.SlipBook.paying(accepted, tnPriceNow, function (v, why) { skipped.push(legName(v.game) + " (" + why + ")"); });
 }
 /* the warnings of the games that are on the code, and of no others */
 function warnsOf(legs) { return (legs || []).filter(function (v) { return v && v.warn && v.warn.length; }).map(function (v) { return legName(v.game) + ": " + v.warn.join("; "); }); }
