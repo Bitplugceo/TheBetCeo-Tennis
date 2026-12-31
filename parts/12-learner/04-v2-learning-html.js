@@ -24,7 +24,9 @@ function tnV2LearningHtml() {
   const H = tnV2LedgerHealth();
   const meLive = tnLiveEdges().length;
   const settlerTxt = !sync ? ["arming…", "arms itself on the next sync"] : sync.err ? ["error", tnV2Esc(sync.err)] : ["running", "last sync " + fmtDT(sync.at)];
-  const glance = `<div id="bbLearnGlance"><div class="bbg-h">At a glance</div><div class="bbg-g">
+  /* one count and one last change, from the change log below (shared/learner-honest.js) */
+  const HC = tnForm.honest(), honestTop = LearnerHonest.html({ live: changes + meLive, changes: learnLog.map((x) => ({ what: x.t, at: x.at, n: x.n })), parts: [["Honest win chance", HC ? (HC.state === "LIVE" ? "LIVE" : "TESTING, the shown chance is the model's own") : "not read yet"], LearnerHonest.brain()] });
+  const glance = `<div id="bbLearnGlance">${honestTop}<div class="bbg-h">At a glance</div><div class="bbg-g">
     <div class="bbg-t"><span>Predictions saved</span><b>${L.length}</b><i>${lineN} market lines predicted</i></div>
     <div class="bbg-t"><span>Settled</span><b>${settled.length}</b><i>graded from the official final · ${voided.length} void / retired kept apart</i></div>
     <div class="bbg-t"><span>Waiting for results</span><b>${waiting.length} matches</b><i>final asked from 45 min after the start: every 5 min, after 6 hours every 30 min, for 3 days on this device, 7 days on the server${lost ? ". No final was found for " + lost + (lost === 1 ? " older match" : " older matches") : ""}</i></div>
