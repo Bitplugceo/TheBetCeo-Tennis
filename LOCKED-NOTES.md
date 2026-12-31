@@ -261,8 +261,8 @@ Now: Owner's order of 30 December 2026: "I wand it to show the Ev settings too" 
 Where: `index.html`  
 Behaviour test: `tests/slip-mix.test.mjs`
 
-**#44 Tennis reads the last five matches only (owner, 31 Dec 2026)**  
-Before: Each player brought a longer recent-form sample, and the meetings could run longer too.  
-Now: Owner strip order of 31 December 2026: tennis is stripped to the last 5 matches only. Each player's form, the boxes, the strength models and the form gate read five matches at most, with four deciding matches needed; the meetings read five at most. No winner market is added by this: #3 stands.  
-Where: `index.html`  
-Behaviour test: `tests/last5.test.mjs`
+**#44 All six engines stripped to last 5 only (owner, 31 Dec 2026)**  
+Before: Form, meetings and inputs used a wider window in places.  
+Now: Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.  
+Where: `shared/one-rule.js`  
+Behaviour test: `tests/shared-same.test.mjs`
