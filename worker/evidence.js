@@ -111,7 +111,10 @@ export function predictionEvidenceRow(rec) {
     qLo: numOrNull(m.qLo), qHi: numOrNull(m.qHi), nEff: numOrNull(m.nEff),
     push: numOrNull(m.push), proj: numOrNull(m.proj),
     pick: m.pick || null, reason: m.heldPick || null }));
-  const candidates = Object.keys(rec.windows || {}).sort().map((key) => ({ key, c: null, d: null, sigR: null, nEff: null }));
+  /* Batch 4: candidate c/d/sigR/nEff as recorded by the page (candMeta); absent stays null */
+  const meta = rec.candMeta && typeof rec.candMeta === "object" ? rec.candMeta : {};
+  const candidates = Object.keys(rec.windows || {}).sort().map((key) => { const m = meta[key] || {};
+    return { key, c: numOrNull(m.c), d: numOrNull(m.d), sigR: numOrNull(m.sigR), nEff: numOrNull(m.nEff) }; });
   const players = (rec.players || []).map((name, i) => { const id = i === 0 ? rec.hid : rec.aid;
     return { name: String(name || ""), pid: pidOf(id, name), provisional: !/^sr:competitor:\d+$/.test(String(id || "")) }; });
   const priced = (rec.markets || []).find((m) => Number(m.paid) > 1);
@@ -122,7 +125,7 @@ export function predictionEvidenceRow(rec) {
     : shadow ? { status: "PRICED", book: String(shadow.shadowPrice.book || "unknown"), marketKey: String(shadow.k || ""), line: numOrNull(shadow.line), capturedAt: Number(rec.at) || null, quoteAt: numOrNull(shadow.shadowPrice.quoteAt) }
     : { status: "PRICE_MISSING", book: null, marketKey: null, line: null, capturedAt: Number(rec.at) || null, quoteAt: null };
   const core = { fixtureId: String(rec.eventId), madeAt: Number(rec.at) || null, build: String(rec.build || ""),
-    modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS),
+    modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS, { x5: "shadow", q5: "shadow" }), /* Batch 4 shadow candidates serve nothing */
     players: { a: players[0] || null, b: players[1] || null },
     tournament: { tid: rec.tid || null, cat: rec.cat || null, league: rec.league || null, surface: rec.surface || "unknown", indoor: typeof rec.indoor === "boolean" ? rec.indoor : "unknown", bo: numOrNull(rec.bo) },
     candidates, markets, receiptRef, startAt: Number(rec.start) || null,
@@ -165,7 +168,9 @@ export function dailyCoverageReport(input) {
     surfaceKnownPct: pct(cov.surfaceKnown || 0, cov.fixtures || 0), byCat: cov.byCat || {}, byMarket: cov.byMarket || {},
     identity: id, identityResolvedPct: pct(id.resolved || 0, id.players || 0),
     tournaments: tn, registrySurfaceKnownPct: pct(tn.surfaceKnown || 0, tn.editions || 0), registryFormatKnownPct: pct(tn.formatKnown || 0, tn.editions || 0),
-    predictions: pr, closing: cl, closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
+    predictions: pr, closing: cl,
+    intervalCoverage: (input && input.intervalCoverage) || null, /* Batch 4: counts only */
+    shadow: (input && input.shadow) || null, closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
       (cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) + (cl.bySlot.missed || 0) : 0)),
     puts };
 }

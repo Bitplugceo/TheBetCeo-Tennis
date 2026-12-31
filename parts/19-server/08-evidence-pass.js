@@ -5,7 +5,8 @@
    turn deletes ended games' copies. Rollback: EVIDENCE_FLAGS off in worker/registry.js. */
 import { buildIdentityRegistry, buildTournamentRegistry, identityCounts, tournamentCounts, hashOf, EVIDENCE_FLAGS, EVIDENCE_RETENTION_DAYS } from "./registry.js";
 import { closingRowsFor, closingCounts } from "./closing.js";
-import { predictionEvidenceRow, writeEvidenceRows, dailyCoverageReport, mergeCounters } from "./evidence.js";
+import { predictionEvidenceRow, writeEvidenceRows, dailyCoverageReport, mergeCounters, intervalCoverageCounters } from "./evidence.js";
+import { promotionJudge, applyPromotion, SHADOW_FLAGS } from "./shadow-core.js";
 import { booksRead } from "./books.js";
 
 const EVIDENCE_DAY = (t) => new Date(t).toISOString().slice(0, 10);
@@ -90,7 +91,16 @@ export async function evidenceReportRoute(env, url, json) {
   const tours = (await getJson(env, "registry/tournaments.json", null)).value;
   const closing = await readRange(env, "evidence/closing", Date.parse(day + "T00:00:00Z"), Date.parse(day + "T23:59:59Z"), (r) => r.closeId, (r) => r.capturedAt).catch(() => []);
   const predictions = await readRange(env, "evidence/predictions", Date.parse(day + "T00:00:00Z"), Date.parse(day + "T23:59:59Z"), (r) => r.predId, (r) => r.madeAt).catch(() => []);
+  /* Batch 4: settled ledger (180d) + closing rows feed interval coverage and the
+     §9.3 promotion judge; counts/means only, flags reported, nothing serves */
+  const dayEnd = Date.parse(day + "T23:59:59Z");
+  const settled = await readRange(env, "ledger", dayEnd - 180 * 864e5, dayEnd, (r) => r.eventId, (r) => Number(r.at) || 0).catch(() => []);
+  const closingAll = await readRange(env, "evidence/closing", dayEnd - 180 * 864e5, dayEnd, (r) => r.closeId, (r) => r.capturedAt).catch(() => []);
+  const judge = promotionJudge(settled, closingAll, SHADOW_FLAGS);
+  const applied = applyPromotion(SHADOW_FLAGS, judge);
   return json({ ok: true, passes: cov && cov.passes || 0, report: dailyCoverageReport({ day, coverage: cov && cov.counters,
+    intervalCoverage: intervalCoverageCounters(settled),
+    shadow: { settledRecords: settled.filter((r) => r.result && r.result.sets).length, cells: judge.cells, actions: applied.actions, flags: applied.flags },
     identity: identityCounts(players), tournaments: tournamentCounts(tours),
     predictions: { rows: predictions.length, shadowRows: predictions.filter((r) => r.qualityFlags && r.qualityFlags.includes("background")).length },
     closing: closingCounts(closing), puts: { day: null, budgetPct: null } }) });

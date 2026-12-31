@@ -14,7 +14,9 @@ function tnV2RunEngine() {
   const C = tnV2Category(lg), cal = tnV2Calibrate(C), format = tnV2Format(lg, bo, C);
   const W = tnV2PickWindow();
   try { tnLearnNote(W); } catch (_lnE) {}
-  const cands = tnV2Candidates(cal, format, C), first = TNFormula.plays(cands), base = cands["5"], dists = {};
+  const cands = tnV2Candidates(cal, format, C);
+  try { Object.assign(cands, tnShadowCandidates(cal, C, cands)); } catch (_shE) {} /* Batch 4 x5/q5 shadow only: recorded, never selected or blended */
+  const first = TNFormula.plays(cands), base = cands["5"], dists = {};
   Object.entries(cands).forEach(([k, x]) => { dists[k] = tnV2Distribution(Object.assign({}, cal, { c: x.c }), x.d, x.sigR, format); });
   const BW = tnV2BlendWeights(), bk = Object.keys(dists).filter((k) => BW.w[k] > 0), bTot = bk.reduce((s, k) => s + BW.w[k], 0);
   if (bk.length >= 2 && bTot > 0) {
@@ -48,7 +50,14 @@ function tnV2RunEngine() {
   const pts = sel.pts || TNEngine.pointsFromGap(sel.c, sel.d);
   const byWindow = {};
   const probsOf = (Dx) => tnV2Evaluate(TNEngine.marginals(Dx), inputs, conf).map((r) => ({ k: r.marketKey, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj }));
-  Object.entries(cands).forEach(([k, x]) => { byWindow[k] = { d: x.d, c: x.c, n: x.n, probs: probsOf(dists[k]) }; });
+  Object.entries(cands).forEach(([k, x]) => { const probs = probsOf(dists[k]);
+    if (x.shadow && x.sigR > 0) { /* shadow candidate interval for the promotion judge coverage leg */
+      const lo = probsOf(tnV2Distribution(Object.assign({}, cal, { c: x.c }), x.d - 1.2816 * x.sigR, 0, format));
+      const hi = probsOf(tnV2Distribution(Object.assign({}, cal, { c: x.c }), x.d + 1.2816 * x.sigR, 0, format));
+      probs.forEach((q, i) => { const a = lo[i] && lo[i].s1, b = hi[i] && hi[i].s1;
+        if (Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(q.s1)) { q.qLo = Math.max(0.001, Math.min(q.s1, a, b)); q.qHi = Math.min(0.999, Math.max(q.s1, a, b)); } });
+    }
+    byWindow[k] = { d: x.d, c: x.c, sigR: x.sigR, n: x.n, nEff: x.nEff !== undefined ? x.nEff : Array.isArray(x.n) ? Math.min(x.n[0], x.n[1]) : null, probs }; });
   const sv = cands["s" + TN_V2.window] ? cands["s" + TN_V2.window].serve : null;
   const model = { build: TN_V2.build, engine: TNEngine.VERSION, C, cal, format, st, sigR, pts, M, conf, byWindow, lost: D.lost, W, use, serve: sv, useServe: use === "s" + TN_V2.window, calib: CB, blend: BW, params: { tau: tnV2P("tau"), n0: tnV2P("n0"), h2hK: tnV2P("h2hK") } };
   g_tnV2Last = { lg, nameA, nameB, model, rows, at: Date.now() };
