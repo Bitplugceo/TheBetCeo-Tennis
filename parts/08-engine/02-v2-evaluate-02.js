@@ -73,6 +73,7 @@ function tnAltListedRows(rows, atLine) {
     let best = null;
     (raw.sbAll || []).forEach((L) => {
       if (!L || L.tnKey !== row.marketKey || L.suspended || Number(L.line) === Number(row.line)) return; if (typeof TN_SPORTY_FIRST !== "undefined" && TN_SPORTY_FIRST.catalogue(raw).known && L.sporty !== true) return; /* alternate only inside SportyBet universe */
+      if (Number(L.changedAt) > 0 && now - Number(L.changedAt) > 90 * 60e3) return; /* stale SportyBet alternate quote: no price */
       const s = row.side === "OVER" || row.side === "A" ? L.s1 : L.s2;
       if (!s || !s.open || !(Number(s.paid) > 1)) return;
       const cand = atLine(row.marketKey, Number(L.line));

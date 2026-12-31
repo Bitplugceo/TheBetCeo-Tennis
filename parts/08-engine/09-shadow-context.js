@@ -73,3 +73,12 @@ function tnWeatherFor(venue, indoor) {
   }
   return hit ? hit.weather : null;
 }
+function tnWeatherAgeMin(venue) { const hit = venue && tnWeatherCache[venue.city];
+  return hit && hit.weather ? Math.max(0, Math.round((Date.now() - hit.at) / 60e3)) : null; }
+/* prefetch on fixture open so the first prediction is not weather-unknown by
+   construction; same cached/budgeted worker route, failure = unknown+wider. */
+function tnContextPrefetch(fixture, leagueName) {
+  try { const venue = tnVenueFor(leagueName || (fixture && (fixture.league || fixture.tournament)) || "");
+    const kept = fixture && fixture.kept;
+    if (venue && !(kept && kept.indoor === true)) tnWeatherFor(venue, kept && typeof kept.indoor === "boolean" ? kept.indoor : venue.indoor);
+  } catch (_e) {} }

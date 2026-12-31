@@ -60,14 +60,19 @@ export async function metFetch(venue, cache, nowMs, fetchFn) {
   const req = metRequest(venue); if (!req) return { weather: null, reason: "no_coords", calls: 0 };
   const decision = metCacheDecision(cache, nowMs);
   if (decision.use && cache.weather) return { weather: cache.weather, reason: "cache", ageMin: decision.ageMin, calls: 0 };
+  if (cache && Number(cache.backoffUntil) > nowMs) return { weather: cache.weather || null, reason: "backoff", calls: 0, cache };
   if (cache && Number(cache.callsToday) >= MET_BUDGET.maxCallsPerDay) return { weather: null, reason: "budget", calls: 0 };
   try {
     const r = await (fetchFn || fetch)(req.url, { headers: req.headers });
-    if (!r || !r.ok) return { weather: null, reason: "http_" + (r && r.status), calls: 1 };
+    if (!r || !r.ok) return { weather: null, reason: "http_" + (r && r.status), calls: 1,
+      cache: Object.assign({}, cache, { callsToday: (Number(cache && cache.callsToday) || 0) + 1,
+        backoffUntil: nowMs + Math.min(3600e3, 900e3 * Math.pow(2, Number(cache && cache.fails) || 0)), fails: (Number(cache && cache.fails) || 0) + 1 }) };
     const weather = parseMetForecast(await r.json(), nowMs);
     const expires = r.headers && r.headers.get ? Date.parse(r.headers.get("expires") || "") : NaN;
     return { weather, reason: weather ? "fetched" : "no_forecast", calls: 1,
       cache: { fetchedAt: nowMs, expiresAt: Number.isFinite(expires) ? expires : nowMs + 3600e3, weather,
         callsToday: (Number(cache && cache.callsToday) || 0) + 1 } };
-  } catch (_e) { return { weather: null, reason: "fetch_failed", calls: 1 }; }
+  } catch (_e) { return { weather: null, reason: "fetch_failed", calls: 1,
+    cache: Object.assign({}, cache, { callsToday: (Number(cache && cache.callsToday) || 0) + 1,
+      backoffUntil: nowMs + Math.min(3600e3, 900e3 * Math.pow(2, Number(cache && cache.fails) || 0)), fails: (Number(cache && cache.fails) || 0) + 1 }) }; }
 }

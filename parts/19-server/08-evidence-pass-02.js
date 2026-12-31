@@ -73,7 +73,8 @@ export async function weatherRoute(env, url, json) {
   const key = "evidence/weather/" + lat.toFixed(2) + "_" + lon.toFixed(2) + ".json";
   const cache = hasStore(env) ? (await getJson(env, key, null)).value : null;
   const day = EVIDENCE_DAY(Date.now());
-  const budgetCache = cache && cache.day === day ? cache : Object.assign({}, cache, { callsToday: 0, day });
+  const budgetCache = cache && cache.day === day ? cache
+    : Object.assign({}, cache, { callsToday: 0, day, backoffUntil: cache && cache.backoffUntil || 0, fails: cache && cache.fails || 0 });
   const out = await metFetch({ lat, lon }, budgetCache, Date.now());
   if (hasStore(env) && out.cache) await putJson(env, key, Object.assign({}, out.cache, { day }));
   return json({ ok: true, weather: out.weather, reason: out.reason, calls: out.calls });

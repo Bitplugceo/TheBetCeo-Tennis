@@ -32,7 +32,7 @@ export function settledLearnRows(records, closingRows) {
         const qLoSide = sideFirst ? mk.qLo : 1 - (num(mk.qHi) !== null ? mk.qHi : mk.qLo);
         const push = num(mk.push) || 0, ySide = sideFirst ? y : 1 - y;
         let clv = null;
-        const close = closeOf(closes.get(rec.eventId + "|" + mk.k + "|" + mk.line) || [], num(rec.start) || 0);
+        const close = closeOf(closes.get(rec.eventId + "|" + mk.k + "|" + (num(mk.chosenLine) !== null ? mk.chosenLine : mk.line)) || [], num(rec.start) || 0);
         if (close && num(close.priceSide) > 1 && num(close.priceOther) > 1) {
           const fairFirst = powerDevig(close.priceSide, close.priceOther)[0];
           clv = mk.paid * (sideFirst ? fairFirst : 1 - fairFirst) - 1;

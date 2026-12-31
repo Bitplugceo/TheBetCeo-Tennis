@@ -28,7 +28,7 @@ const missedRow = (fixture, slot, now, reason) => ({ v: 1, closeId: "missed-" + 
 export function closingRowsFor(fixture, copies, now) {
   if (!fixture || !fixture.id || !(Number(fixture.t) > 0)) return [];
   const mb = (Number(fixture.t) - now) / 60e3, slot = slotFor(mb);
-  if (!slot) return [];
+  if (!slot) return mb < 0 && mb >= -15 ? CLOSING_SLOTS.map((s) => missedRow(fixture, s, now, "not_captured_before_start")) : [];
   const rows = [], main = fixture.main || {};
   const push = (book, marketKey, marketId, setnr, line, a, b, suspended, quoteAt, capturedAt) => {
     if (!KEYS[setnr ? marketId + ":" + setnr : marketId] || !lineSane(marketKey, line)) return;
@@ -41,7 +41,7 @@ export function closingRowsFor(fixture, copies, now) {
   for (const c of Array.isArray(copies) ? copies : []) {
     if (!c || !c.book) continue;
     if (Array.isArray(c.L)) { /* SportyBet packed lines: [key,line,id,spec,o1,open1,o2,open2,fav,changedAt,p1,p2,sporty] */
-      for (const x of c.L) { if (!Array.isArray(x)) continue;
+      for (const x of c.L) { if (!Array.isArray(x) || x[12] === 0) continue; /* joined ladder: fill lines are not SportyBet closing rows */
         const setnr = (/(?:^|\|)setnr=(\d+)/.exec(String(x[3] || "")) || [])[1] || null;
         push(c.book, x[0], x[2], setnr, Number(x[1]), x[10], x[11], !(x[5] && x[7]), x[9], c.at); }
       continue;

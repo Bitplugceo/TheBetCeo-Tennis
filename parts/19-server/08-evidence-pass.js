@@ -43,7 +43,8 @@ async function registryStep(env, events, now) {
 
 async function closingStep(env, events, now) {
   if (EVIDENCE_FLAGS.closing !== "shadow") return { off: true };
-  const soon = events.filter((e) => e.t > now && e.t - now <= 75 * 60e3).sort((a, b) => a.t - b.t).slice(0, 60);
+  const due = events.filter((e) => e.t - now <= 75 * 60e3 && e.t >= now - 15 * 60e3).sort((a, b) => a.t - b.t);
+  const soon = due.slice(0, 60), dropped = Math.max(0, due.length - soon.length); /* cap drop is reported, never silent */
   const rows = [];
   for (const e of soon) {
     const main = {};
@@ -53,6 +54,6 @@ async function closingStep(env, events, now) {
     rows.push(...closingRowsFor({ id: e.id, t: e.t, cat: e.cat, tn: e.tn, main }, copies, now));
   }
   const written = await writeEvidenceRows(env, rows, "evidence/closing");
-  return Object.assign(closingCounts(rows), written);
+  return Object.assign(closingCounts(rows), written, { dropped });
 }
 

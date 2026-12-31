@@ -10,9 +10,14 @@ function tnContextTerms(cal, C, base) {
       m3: rows.filter((v) => start - Number(v.t) <= 3 * DAY).length,
       ret: rows.filter((v) => v.retired === true).length }; };
   const a = stats(H.A), b = stats(H.B), shrink = (n) => n / (n + 4);
-  const venue = tnVenueFor((C && C.cat ? C.cat + " - " : "") + (fixture.league || fixture.tournament || (typeof curLeague === "function" && curLeague() ? curLeague().name : "")));
+  const venueSeed = tnVenueFor((C && C.cat ? C.cat + " - " : "") + (fixture.league || fixture.tournament || (typeof curLeague === "function" && curLeague() ? curLeague().name : "")));
+  const kept = fixture.kept || (fixture.ev && fixture.ev.kept) || {};
+  const venue = venueSeed || (Number.isFinite(Number(kept.lat)) && Number.isFinite(Number(kept.lon))
+    ? { city: String(kept.city || "venue"), lat: Number(kept.lat), lon: Number(kept.lon),
+        altitudeM: Number(kept.altitudeM) || 0, indoor: typeof kept.indoor === "boolean" ? kept.indoor : null, provenance: "fixture_present" } : null);
   const ground = X.serve && X.serve.ground, gtext = ground ? ground.g || ground.main || "" : "";
-  const indoor = /indoor/i.test(gtext) ? true : venue ? venue.indoor : null;
+  const indoor = typeof kept.indoor === "boolean" ? kept.indoor
+    : /indoor/i.test(gtext) ? true : venue ? venue.indoor : null; /* kept indoor from the fixture supply wins */
   const weather = tnWeatherFor(venue, indoor);
   const feats = {};
   feats.load = a && b ? { known: true, termD: (-0.004 * (a.g7 - b.g7) - 0.02 * (a.m3 - b.m3)
@@ -23,7 +28,22 @@ function tnContextTerms(cal, C, base) {
   const meetings = (Array.isArray(X.h2h) ? X.h2h : []).filter((m) => m && Number.isFinite(Number(m.gW))).slice(0, 5);
   feats.h2h = meetings.length ? { known: true, termD: meetings.reduce((s, m) => s + Math.log((Number(m.gW) + 0.5) / (Number(m.gL) + 0.5)), 0) / (meetings.length + 6) * 0.5 }
     : { known: false, termD: 0 };
-  feats.bio = { known: false, termD: 0 }; /* no profile fields fetched: unknown, never invented */
+  /* bio only from profile fields already present (fixture/profile/history);
+     absent = unknown + wider, never invented or fetched from a paid source. */
+  const prof = (side) => { const p = (fixture.profile && fixture.profile[side]) || fixture[side === "A" ? "profileA" : "profileB"]
+      || (X.hist && X.hist[side] && X.hist[side][0] && X.hist[side][0].profile) || {};
+    const age = Number(p.ageYears !== undefined ? p.ageYears : p.age) || (p.birthDate || p.dateOfBirth
+      ? (start - Date.parse(p.birthDate || p.dateOfBirth)) / (365.25 * DAY) : NaN);
+    const heightCm = Number(p.heightCm !== undefined ? p.heightCm : p.height) || NaN;
+    const hand = /left/i.test(String(p.hand || p.plays || "")) ? "L" : /right/i.test(String(p.hand || p.plays || "")) ? "R" : null;
+    return { ageYears: age > 10 && age < 60 ? age : null, heightCm: heightCm > 120 && heightCm < 230 ? heightCm : null, hand }; };
+  const pA = prof("A"), pB = prof("B");
+  feats.bio = pA.ageYears && pB.ageYears ? { known: true,
+      termD: -0.006 * ((Math.abs(pB.ageYears - 26) ** 1.5) - (Math.abs(pA.ageYears - 26) ** 1.5)) / 10
+        + (pA.heightCm && pB.heightCm ? 0.03 * (pA.heightCm - pB.heightCm) / 10 : 0)
+        + (pA.hand && pB.hand && pA.hand !== pB.hand ? (pA.hand === "L" ? 0.02 : -0.02) : 0),
+      heightKnown: !!(pA.heightCm && pB.heightCm), handKnown: !!(pA.hand && pB.hand) }
+    : { known: false, termD: 0 };
   feats.style = { known: false, termD: 0 };
   feats.tournament = { known: !!fixture.round || typeof fixture.deadRubber === "boolean",
     termD: 0, deadRubber: fixture.deadRubber === true, round: fixture.round || null };
@@ -40,7 +60,7 @@ function tnContextTerms(cal, C, base) {
   return { feats, venue, indoor, weatherKnown, weatherTermC, courtSpeed, courtSpeedTermC,
     summary: { features: Object.fromEntries(Object.entries(feats).map(([k, v]) => [k, { known: v.known, termD: v.termD }])),
       venue: venue ? { city: venue.city, provenance: venue.provenance } : null,
-      weather: { known: weatherKnown, ageMin: null, reason: indoor === true ? "indoor_no_weather" : weatherKnown ? "met_forecast" : "weather_unknown" },
+      weather: { known: weatherKnown, ageMin: typeof tnWeatherAgeMin === "function" ? tnWeatherAgeMin(venue) : null, reason: indoor === true ? "indoor_no_weather" : weatherKnown ? "met_forecast" : "weather_unknown" },
       deadRubber: feats.tournament.deadRubber === true } };
 }
 function tnContextCandidates(cal, C, cands) {
@@ -55,7 +75,7 @@ function tnContextCandidates(cal, C, cands) {
   if (ctx.venue) out.v5 = mk(0, ctx.courtSpeedTermC || 0, ctx.courtSpeed ? 0 : 0.02, "LIVE venue/court-speed (" + ctx.venue.city + ", " + ctx.venue.provenance + (ctx.courtSpeed ? ", edition n " + ctx.courtSpeed.n : ", edition unknown") + ")");
   out.t5 = mk(0, ctx.weatherTermC, ctx.weatherKnown ? 0 : 0.03, "LIVE weather/altitude (" + ctx.summary.weather.reason + ")");
   out.l5 = mk(f.load.termD + f.absence.termD + f.retirement.termD, 0, f.load.known ? 0 : 0.02, "LIVE load/rest/absence/retirement");
-  if (f.h2h.known) out.y5 = mk(f.h2h.termD, 0, 0.02, "LIVE bio/style/H2H (H2H known)");
+  if (f.h2h.known || f.bio.known) out.y5 = mk(f.h2h.termD + f.bio.termD, 0, f.bio.known && f.h2h.known ? 0.01 : 0.02, "LIVE bio/style/H2H (H2H known)");
   out.z5 = mk(f.tournament.termD, 0, f.tournament.known ? 0 : 0.02, "LIVE tournament/tie/first-set");
   out.__ctx = ctx; /* stripped by caller before byWindow */
   return out;
@@ -64,7 +84,7 @@ function tnContextCandidates(cal, C, cands) {
 function tnApplyLiveContext(sel, ctx) {
   if (!sel || !ctx) return sel;
   const f = ctx.feats;
-  const termD = f.load.termD + f.absence.termD + f.retirement.termD + f.h2h.termD + f.tournament.termD;
+  const termD = f.load.termD + f.absence.termD + f.retirement.termD + f.h2h.termD + f.bio.termD + f.tournament.termD;
   const unknown = [f.load, f.h2h, f.bio].filter((x) => !x.known).length + (ctx.weatherKnown ? 0 : 1);
   return Object.assign({}, sel, { c: Math.max(-0.5, Math.min(3, sel.c + ctx.weatherTermC + (ctx.courtSpeedTermC || 0))),
     d: Math.max(-2.5, Math.min(2.5, sel.d + termD)),
