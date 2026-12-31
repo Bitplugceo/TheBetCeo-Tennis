@@ -9,10 +9,10 @@
     var nodes = doc.querySelectorAll(".last5-label-note[data-count-for]"), updated = 0;
     for (var i = 0; i < nodes.length; i++) {
       var span = nodes[i], input = doc.getElementById(span.getAttribute("data-count-for")); if (!input) continue;
-      var n = parseCount(input.value), req = parseInt(span.getAttribute("data-required"), 10) || 10, h2h = span.getAttribute("data-h2h") === "1";
+      var n = parseCount(input.value), req = parseInt(span.getAttribute("data-required"), 10) || 5, h2h = span.getAttribute("data-h2h") === "1";
       var label = h2h ? (n + "/" + req + " USED") : badCount(input.value, req) ? n + "/" + req + " CHECK THE NUMBERS" : n >= req ? n + "/" + req + " VERIFIED" : n + "/" + req + " INCOMPLETE";
       var short = !h2h && n > 0 && n < req && !badCount(input.value, req);
-      if (span.textContent !== label) { if (short) span.innerHTML = '<span class="l10-count-short">' + n + "</span>/" + req + " INCOMPLETE"; else span.textContent = label; updated++; }
+      if (span.textContent !== label) { if (short) span.innerHTML = '<span class="l5-count-short">' + n + "</span>/" + req + " INCOMPLETE"; else span.textContent = label; updated++; }
     }
     return updated;
   }

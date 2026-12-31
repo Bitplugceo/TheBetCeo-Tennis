@@ -68,7 +68,7 @@ async function onFixtureSelect() {
   accordionOpen("fixtureSection");
   engineDebug("Fixture selected: " + f.home + " v " + f.away + " (" + f.eventId + ")");
   const gen = window.__tnMatchGen || 0;
-  fetchSpin("Match selected. Reading both players' last 10 and H2H…");
+  fetchSpin("Match selected. Reading both players' last 5 and H2H…");
   /* Design: lines and stats load side by side; the lines come from the list in memory, so they are on screen at once */
   const load = Promise.allSettled([withErrorBoundary(fetchLines, "fetchLines_pickFixture")(), (async () => {
     if (Number(f.start) <= Date.now()) { await tnConfirmStart(f); if (gen !== window.__tnMatchGen) return; }
@@ -99,8 +99,8 @@ function tnRequestRun() {
   const table = document.getElementById("results"), typed = tnTypedLine();
   const saved = typed ? null : tnSavedRows(tnSbEvent(g_sbSnap, f.eventId) || f.ev, lg), note = (t) => { if (table && !saved && id === g_tnRunQueued && AppState.fixture === f) { table.style.display = "table"; table.innerHTML = '<tr><td colspan="5"><span class="spinner"></span>' + t + "</td></tr>"; } };
   if (table && saved) { AppState.nameA = String(f.home).split(",")[0]; AppState.nameB = String(f.away).split(",")[0]; tnV2RenderRows(table, saved, lg, f.home, f.away, null, true); }
-  else note("Predicting as soon as the last 10 are in…");
-  const slow = setTimeout(() => note("The results source is slow for this match. It is predicted the moment its last 10 arrive…"), TN_RUN_NOTE_MS);
+  else note("Predicting as soon as the last 5 are in…");
+  const slow = setTimeout(() => note("The results source is slow for this match. It is predicted the moment its last 5 arrive…"), TN_RUN_NOTE_MS);
   return L.load.then(() => { clearTimeout(slow); if (id !== g_tnRunQueued || AppState.fixture !== f || gen !== (window.__tnMatchGen || 0) || (saved && !AppState.lastFetch)) return false; runEngine(); return true; });
 }
 window.tnRequestRun = tnRequestRun;
@@ -119,9 +119,9 @@ async function loadH2H(f, A, B, HA, HB, targetCtx) {
   const all = pair.filter((m) => { const cat = String(m.tourCat || tnTourCatFromLabel(m.lg || "")); const gender = String(m.gender || tnGenderKeyFromLabel(m.lg || "", cat) || "").toLowerCase(); return !!cat && (!ctx.cat || cat.toLowerCase() === String(ctx.cat).toLowerCase()) && (!ctx.gender || gender === ctx.gender); });
   const sameSurface = ctx.surface ? all.filter((m) => tnSurfaceKey(m.surface || m.ground) === ctx.surface) : [];
   const useSurfaceOnly = !!ctx.surface && sameSurface.length >= 3;
-  const chosen = (useSurfaceOnly ? sameSurface : all).slice(0, 10);
+  const chosen = (useSurfaceOnly ? sameSurface : all).slice(0, 5);
   const result = chosen.map((m) => playerView(m, A));
-  result.scope = { meetings: all.length, pairMeetings: pair.length, categoryExcluded: pair.length - all.length, category: ctx.cat || "any-known-tour", gender: ctx.gender || "any", sameSurface: sameSurface.length, used: chosen.length, surface: ctx.surface || "unknown", usedSurfaceOnly: useSurfaceOnly, bestOf: ctx.bo, crossTournament: true, failed: chosen.length < 10 && gap || "" };
+  result.scope = { meetings: all.length, pairMeetings: pair.length, categoryExcluded: pair.length - all.length, category: ctx.cat || "any-known-tour", gender: ctx.gender || "any", sameSurface: sameSurface.length, used: chosen.length, surface: ctx.surface || "unknown", usedSurfaceOnly: useSurfaceOnly, bestOf: ctx.bo, crossTournament: true, failed: chosen.length < 5 && gap || "" };
   return result;
 }
 /* END LOCKED INPUT */

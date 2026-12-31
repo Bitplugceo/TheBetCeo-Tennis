@@ -1,19 +1,19 @@
 <!-- PART of index.html. -->
     <div class="market-history-block">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-        <div><label for="bGWon">Games Won <span class="last5-label-note" data-count-for="bGWon" data-required="10">(Last 10)</span></label><input id="bGWon" placeholder="12,9,13,7,12,6,13,12,10,12" aria-label="Player B Games Won (Last 10)" /></div>
-        <div><label for="bGLost">Games Lost <span class="last5-label-note" data-count-for="bGLost" data-required="10">(Last 10)</span></label><input id="bGLost" placeholder="7,12,9,12,5,12,11,8,12,6" aria-label="Player B Games Lost (Last 10)" /></div>
-        <div><label for="bSWonAway">Sets Won <span class="last5-label-note" data-count-for="bSWonAway" data-required="10">(Last 10)</span></label><input id="bSWonAway" placeholder="2,1,2,0,2,0,2,2,1,2" aria-label="Player B Sets Won (Last 10)" /></div>
-        <div><label for="bSLostAway">Sets Lost <span class="last5-label-note" data-count-for="bSLostAway" data-required="10">(Last 10)</span></label><input id="bSLostAway" placeholder="0,2,1,2,0,2,1,0,2,0" aria-label="Player B Sets Lost (Last 10)" /></div>
+        <div><label for="bGWon">Games Won <span class="last5-label-note" data-count-for="bGWon" data-required="5">(Last 5)</span></label><input id="bGWon" placeholder="12,9,13,7,12" aria-label="Player B Games Won (Last 5)" /></div>
+        <div><label for="bGLost">Games Lost <span class="last5-label-note" data-count-for="bGLost" data-required="5">(Last 5)</span></label><input id="bGLost" placeholder="7,12,9,12,5" aria-label="Player B Games Lost (Last 5)" /></div>
+        <div><label for="bSWonAway">Sets Won <span class="last5-label-note" data-count-for="bSWonAway" data-required="5">(Last 5)</span></label><input id="bSWonAway" placeholder="2,1,2,0,2" aria-label="Player B Sets Won (Last 5)" /></div>
+        <div><label for="bSLostAway">Sets Lost <span class="last5-label-note" data-count-for="bSLostAway" data-required="5">(Last 5)</span></label><input id="bSLostAway" placeholder="0,2,1,2,0" aria-label="Player B Sets Lost (Last 5)" /></div>
       </div>
     </div>
     <div id="bXtSection">
       <div class="market-history-block">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
           <div style="display:none"><label id="bXtTbLabel" for="bXtTb">Tiebreaks</label><input id="bXtTb" placeholder="0,1,0,2,0" aria-label="Player B Tiebreaks" /></div>
-          <div><label for="bXtTot">Total Games <span class="last5-label-note" data-count-for="bXtTot" data-required="10">(Last 10)</span></label><input id="bXtTot" placeholder="19,21,22,19,17,18,24,20,22,18" aria-label="Player B Total Games (Last 10)" /></div>
+          <div><label for="bXtTot">Total Games <span class="last5-label-note" data-count-for="bXtTot" data-required="5">(Last 5)</span></label><input id="bXtTot" placeholder="19,21,22,19,17" aria-label="Player B Total Games (Last 5)" /></div>
           <div style="display:none"><label for="bXtMtbAway">Match Tiebreaks</label><input id="bXtMtbAway" placeholder="0,0,1,0,0" aria-label="Player B Match Tiebreaks" /></div>
-          <div><label for="bXtDaysAway">Days Ago <span class="last5-label-note" data-count-for="bXtDaysAway" data-required="10">(Last 10)</span></label><input id="bXtDaysAway" placeholder="0,2,4,6,9,11,13,16,20,22" aria-label="Player B Days Ago (Last 10)" /></div>
+          <div><label for="bXtDaysAway">Days Ago <span class="last5-label-note" data-count-for="bXtDaysAway" data-required="5">(Last 5)</span></label><input id="bXtDaysAway" placeholder="0,2,4,6,9" aria-label="Player B Days Ago (Last 5)" /></div>
         </div>
       </div>
     </div>
@@ -31,15 +31,15 @@
     </h3>
     <div class="market-history-block">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-        <div><label for="aGH2H">H2H Games Won <span class="last5-label-note" data-count-for="aGH2H" data-required="10" data-h2h="1">NaN</span></label><input id="aGH2H" placeholder="Player A (home) games in H2H, newest first" aria-label="Player A Player A games in up to 10 H2H meetings" /></div>
-        <div><label for="bGH2H">H2H Games Lost <span class="last5-label-note" data-count-for="bGH2H" data-required="10" data-h2h="1">NaN</span></label><input id="bGH2H" placeholder="Player B (away) games in H2H, newest first" aria-label="Player B Player B games in up to 10 H2H meetings" /></div>
+        <div><label for="aGH2H">H2H Games Won <span class="last5-label-note" data-count-for="aGH2H" data-required="5" data-h2h="1">NaN</span></label><input id="aGH2H" placeholder="Player A (home) games in H2H, newest first" aria-label="Player A Player A games in up to 5 H2H meetings" /></div>
+        <div><label for="bGH2H">H2H Games Lost <span class="last5-label-note" data-count-for="bGH2H" data-required="5" data-h2h="1">NaN</span></label><input id="bGH2H" placeholder="Player B (away) games in H2H, newest first" aria-label="Player B Player B games in up to 5 H2H meetings" /></div>
       </div>
     </div>
     <div id="h2hXtSection">
       <div class="market-history-block">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-          <div><label for="aSetH2H">H2H Sets Won <span class="last5-label-note" data-count-for="aSetH2H" data-required="10" data-h2h="1">NaN</span></label><input id="aSetH2H" placeholder="2,1,2,0,2" aria-label="Player A Player A sets in up to 10 H2H meetings" /></div>
-          <div><label for="bSetH2H">H2H Sets Lost <span class="last5-label-note" data-count-for="bSetH2H" data-required="10" data-h2h="1">NaN</span></label><input id="bSetH2H" placeholder="0,2,1,2,1" aria-label="Player B Player B sets in up to 10 H2H meetings" /></div>
+          <div><label for="aSetH2H">H2H Sets Won <span class="last5-label-note" data-count-for="aSetH2H" data-required="5" data-h2h="1">NaN</span></label><input id="aSetH2H" placeholder="2,1,2,0,2" aria-label="Player A Player A sets in up to 5 H2H meetings" /></div>
+          <div><label for="bSetH2H">H2H Sets Lost <span class="last5-label-note" data-count-for="bSetH2H" data-required="5" data-h2h="1">NaN</span></label><input id="bSetH2H" placeholder="0,2,1,2,1" aria-label="Player B Player B sets in up to 5 H2H meetings" /></div>
         </div>
       </div>
     </div>

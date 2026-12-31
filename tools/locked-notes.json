@@ -193,8 +193,8 @@
  {
   "n": 18,
   "title": "The recent form counts games of this season and the last one, nothing older",
-  "was": "The last ten matches of a player could be of any year.",
-  "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.",
+  "was": "The recent matches of a player could be of any year.",
+  "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves. The recent form itself is the last five matches only (#44).",
   "file": "index.html",
   "has": [
    "GamesUsed.recent(scoped.list.filter((m) => m && Number(m.t) < Date.now()), Date.now(), null, true)"
@@ -499,5 +499,18 @@
    "ev: \"OFF\""
   ],
   "test": "tests/slip-mix.test.mjs"
+ },
+ {
+  "n": 44,
+  "title": "Tennis reads the last five matches only (owner, 31 Dec 2026)",
+  "was": "Each player brought a longer recent-form sample, and the meetings could run longer too.",
+  "now": "Owner strip order of 31 December 2026: tennis is stripped to the last 5 matches only. Each player's form, the boxes, the strength models and the form gate read five matches at most, with four deciding matches needed; the meetings read five at most. No winner market is added by this: #3 stands.",
+  "file": "index.html",
+  "has": [
+   "lastN: 5, minGames: 4",
+   "window: 5,",
+   "var MEETINGS = 5, FORM = 5, MIN = 4"
+  ],
+  "test": "tests/last5.test.mjs"
  }
 ]

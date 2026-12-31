@@ -56,6 +56,7 @@ jobs:
           node tests/slip-book.test.mjs || bad="$bad slip-book.test.mjs"
           node tests/slip-mix.test.mjs || bad="$bad slip-mix.test.mjs"
           node tests/reach.test.mjs || bad="$bad reach.test.mjs"
+          node tests/last5.test.mjs || bad="$bad last5.test.mjs"
           node tests/body.test.mjs || bad="$bad body.test.mjs"
           node tests/season-check.test.mjs || bad="$bad season-check.test.mjs"
           node tests/owner-rules.test.mjs || bad="$bad owner-rules.test.mjs"

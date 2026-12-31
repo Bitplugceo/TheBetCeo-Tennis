@@ -1,9 +1,9 @@
 /* Design: The backtest at real lines. The line recorder keeps what the bookmakers showed for every match, from the first line to the last. Here each of these matches is
    worked out again, twice: as it stood at the moment of the first line and at the moment of the last one, only from matches that were over by then. So the backtest does not wait
-   for the engine's own predictions, and every rule of the engine is judged on the same matches: its two modes, the meetings, the last ten matches, each market, early and late.
+   for the engine's own predictions, and every rule of the engine is judged on the same matches: its two modes, the meetings, the last five matches, each market, early and late.
    SportyBet's line counts, another bookmaker's where SportyBet had none. A stake that comes back (a whole number hit exactly) counts for nothing. */
 import { createRequire } from "module"; import { look } from "./lines-core.mjs"; import { RATING, follow } from "./ratings-core.mjs"; import { knownAt, actual, MARKETS } from "./backtest-core.mjs"; import { table, over, WIN, ALL } from "./tn-fast.mjs"; import { AB, tally } from "./own-core.mjs";
-const need = createRequire(import.meta.url), F = need("../shared/tn-formula.js"); need("../shared/one-rule.js"); const RULE = globalThis.engineRule;
+const need = createRequire(import.meta.url), F = need("../shared/tn-formula.js"); need("../parts/01-start/04-one-rule-last5.js"); const RULE = globalThis.engineRule;
 export const NUMBER = { tg: "189", gh: "187", pa: "190", pb: "191", sh: "188", ft: "204.1", fh: "203.1" }, WHEN = ["first", "last"], EDGE = F.CFG.minEdge, FEW = 300, BREAK_EVEN = 0.524;
 /* one match of the recorder: { first: { market: { at, line, q, prices, book } }, last: {...} }; q: the bookmaker's own chance for the first side */
 /* the lines of one market at one bookmaker: which of the two ends can be read */
@@ -17,9 +17,9 @@ export function linesOf(g) {
 }
 /* did the first side (over, first player) win at this line; null: the stake came back */
 export const wonAt = (k, line, act) => { const x = AB.has(k) ? act + line : act - line; return Math.abs(x) < 1e-9 ? null : x > 0 ? 1 : 0; };
-/* the rule on the meetings, as the app has it (up to 10, 60%, shared/one-rule.js); true when it is met, false when not, null with fewer than two that decide */
-export function meetings(list, k, line, first) { let hits = 0, n = 0; for (const x of list) { const w = wonAt(k, line, x[MARKETS.indexOf(k)]); if (w === null) continue; n++; if ((w === 1) === first) hits++; } return n < 2 ? null : hits >= RULE.need(n); }
-/* the rule on the last ten matches: of both players, or of the one a player market is about. A, B: their matches seen from the first and from the second player of this one */
+/* the rule on the meetings, as the app has it (up to 5, 60%); true when it is met, false when not, null with fewer than two that decide */
+export function meetings(list, k, line, first) { let hits = 0, n = 0; for (const x of list.slice(0, RULE.MEETINGS)) { const w = wonAt(k, line, x[MARKETS.indexOf(k)]); if (w === null) continue; n++; if ((w === 1) === first) hits++; } return n < 2 ? null : hits >= RULE.need(n); }
+/* the rule on the last five matches: of both players, or of the one a player market is about. A, B: their matches seen from the first and from the second player of this one */
 export function formOf(A, B, k, line, first) { const v = (l) => l.map((x) => { const w = wonAt(k, line, x[MARKETS.indexOf(k)]); return w === null ? 0 : (w === 1) === first ? 1 : -1; }); return RULE.form(k === "pa" ? { A: v(A) } : k === "pb" ? { B: v(B) } : { A: v(A), B: v(B) }, 0, "OVER").status === "PASS"; }
 const turned = (a) => [a[0], -a[1], a[3], a[2], -a[4], a[5], -a[6]];
 /* all: every stored match in plain numbers, in order of time; games: { "<match>": what the recorder has } */
@@ -33,7 +33,7 @@ export function replayLines(all, games, cfg = RATING) {
   const learn = (m) => { S.learn(m); if (!m.retired) { const p = pair(m), l = pairs.get(p) || (pairs.set(p, []), pairs.get(p)); put(l, m, (v) => v, RULE.MEETINGS); for (const [id, home] of [[m.h, 1], [m.a, 0]]) { const o = own.get(id) || (own.set(id, []), own.get(id)); put(o, [m, home], (v) => v[0], RULE.FORM); } } }, own = new Map(), judged = new Set(), none = new Set();
   for (const { at, w, m, list } of todo) {
     while (n < late.length && late[n][0] <= at) learn(late[n++][1]); const r = S.rate(m); if (!(r.nA >= 7 && r.nB >= 7)) { none.add(m.id); continue; }
-    const D = table(r.c, r.d, r.s, S.mix(m)), act = actual(m), met = (pairs.get(pair(m)) || []).filter((v) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.MEETINGS).map((v) => (v.h === m.h ? actual(v) : turned(actual(v)))), ten = (id, side) => (own.get(id) || []).filter(([v]) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.FORM).map(([v, home]) => (home === side ? actual(v) : turned(actual(v)))), fA = ten(m.h, 1), fB = ten(m.a, 0); if (!m.app && !judged.has(m.id)) out.small++; judged.add(m.id);
+    const D = table(r.c, r.d, r.s, S.mix(m)), act = actual(m), met = (pairs.get(pair(m)) || []).filter((v) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.MEETINGS).map((v) => (v.h === m.h ? actual(v) : turned(actual(v)))), five = (id, side) => (own.get(id) || []).filter(([v]) => v.bo === m.bo && v.cat === m.cat).slice(0, RULE.FORM).map(([v, home]) => (home === side ? actual(v) : turned(actual(v)))), fA = five(m.h, 1), fB = five(m.a, 0); if (!m.app && !judged.has(m.id)) out.small++; judged.add(m.id);
     for (const [k, x] of list) { const base = { match: m.id, w, k, t: m.t, app: m.app, tour: m.cat, at: x.at, line: x.line, q: x.q }; if (k === "win") { out.wins.push(Object.assign(base, { p: D[WIN] / D[ALL], won: m.sa > m.sb ? 1 : 0 })); continue; }
       const p = over(D, k, AB.has(k) ? -x.line : x.line), y = wonAt(k, x.line, act[MARKETS.indexOf(k)]); if (!(p > 0 && p < 1)) continue; const first = p >= 0.5; out.bets.push(Object.assign(base, { p: first ? p : 1 - p, first, won: y === null ? null : (y === 1) === first ? 1 : 0, price: x.prices ? x.prices[first ? 0 : 1] : null, met: meetings(met, k, x.line, first), form: formOf(fA, fB, k, x.line, first) })); } }
   out.games = judged.size; for (const id of judged) none.delete(id); out.unrated = none.size; return out;

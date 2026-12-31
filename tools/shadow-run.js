@@ -59,7 +59,7 @@ function serve() {
   /* Design: a page that stays locked answers nothing: every request would wait for the PIN and the run would end green without a game. It stops at once with a red sign */
   if (await page.evaluate(() => { const L = window.__engineLock; return !L || L.mode() !== "legacy" && !L.token(); })) { console.log("::error::The worker is locked for this run, so no game can be predicted."); await browser.close(); srv.close(); process.exit(1); }
   if (!await known()) console.log("::warning::The league records did not arrive, so every pick of this run is held as NO PLAY.");
-  /* the player ratings of the day; without them a match is predicted from the last ten matches, so they are asked for until they are there */
+  /* the player ratings of the day; without them a match is predicted from the last five matches, so they are asked for until they are there */
   console.log("Player ratings: " + await page.evaluate(async () => { for (let i = 0; i < 3 && !tnForm.state.file; i++) await tnForm.pull(true); const F = tnForm.state.file; return F ? Object.keys(F.p).length + " players, made " + new Date(F.at).toISOString().slice(0, 16) : "not loaded (" + tnForm.state.error + ")"; }).catch((e) => "not loaded (" + String((e && e.message) || e).slice(0, 120) + ")"));
   const out = [], slates = [], ready = []; let left = MAX;
   for (const day of [0, 1]) {

@@ -70,9 +70,9 @@ function tnV2LedgerReport() {
 
 if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tnV2BindInputs); else tnV2BindInputs(); }
 
-/* the way that plays: the player ratings (proven on past matches); where a player has none, the last ten matches. The others have to beat it */
+/* the way that plays: the player ratings (proven on past matches); where a player has none, the last five matches. The others have to beat it */
 const TN_V2_FIRST = "p" + TN_V2.window, TN_V2_FIRST_NAME = "Player ratings";
-const TN_V2_CANDIDATES = [["", "Game share, last 10"], ["s", "Serve & return points"], ["f", "Surface-weighted game share"], ["r", "Recency-weighted game share"], ["h", "Service games held / broken"], ["e", "Pool Elo"], ["u", "Overall + surface Elo"], ["k", "Elo with fatigue"], ["b", "Blend of all models"]];
+const TN_V2_CANDIDATES = [["", "Game share, last 5"], ["s", "Serve & return points"], ["f", "Surface-weighted game share"], ["r", "Recency-weighted game share"], ["h", "Service games held / broken"], ["e", "Pool Elo"], ["u", "Overall + surface Elo"], ["k", "Elo with fatigue"], ["b", "Blend of all models"]];
 let g_tnV2Cases = { raw: null, out: null };
 function tnV2SettledCases() {
   let raw = null; try { raw = localStorage.getItem(TN_V2_LEDGER_KEY); } catch (_e) { raw = null; }

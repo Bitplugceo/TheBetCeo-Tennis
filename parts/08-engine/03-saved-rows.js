@@ -61,25 +61,25 @@ function tnH2HQualify(r) {
   const required = tnH2HRequired(decided);
   return { status: hits >= required ? "PASS" : "FAIL", n, hits, decided, pushes, required };
 }
-/* the last ten matches on the pick's market, line and side: of both players, or of the one player a player market is about. Each match counts +1 for the pick, -1 against it, 0 on the line;
+/* the last five matches on the pick's market, line and side: of both players, or of the one player a player market is about. Each match counts +1 for the pick, -1 against it, 0 on the line;
    player B's matches are turned round, so B stands on the B side */
 function tnFormCheck(r) {
   const H = AppState.hist || {}, teams = {}, turn = (g) => g && { sets: g.sets.map((x) => [x[1], x[0]]), sa: g.sb, sb: g.sa, gA: g.gB, gB: g.gA, total: g.total, mtb: g.mtb };
   (r.marketKey === "pa" ? ["A"] : r.marketKey === "pb" ? ["B"] : ["A", "B"]).forEach((p) => { teams[p] = (H[p] || []).map((h) => { const g = tnH2HFinal(h), x = tnV2Grade({ marketKey: r.marketKey, side: r.side, line: Number(r.line) }, tnV2Actual(r.marketKey, p === "A" ? g : turn(g))); return x === "win" ? 1 : x === "loss" ? -1 : x === "push" ? 0 : null; }); });
   return engineRule.form(teams, 0, "OVER");
 }
-/* Design: Hard: a pick, in every market, stays only when the meetings and the last ten matches both back it; without two meetings that decide the form decides alone (shared/one-rule.js).
+/* Design: Hard: a pick, in every market, stays only when the meetings and the last five matches both back it; without two meetings that decide the form decides alone (shared/one-rule.js).
    Normal: both are only shown. The page and the background run always start in Hard. */
 function tnApplyPredMode(rows) {
   (rows || []).forEach((r) => {
     if (r && isFiniteVal(r.line)) { const h = AppState.hist || {}, n = (x) => (Array.isArray(x) ? x.length : 0); r.dq = DataQuality.count(Math.min(n(h.A), n(h.B)), !/^(UNAVAILABLE|GAP)$/.test(tnH2HQualify(r).status)); }
     /* how far the line may move before the 60% break, for both sides; counted for a NO PLAY too, because an easier line can bring the pick back */
     if (r && isFiniteVal(r.line)) r.reach = engineRule.reach(r.line, (l, up) => { const x = { marketKey: r.marketKey, side: TN_V2_AB.has(r.marketKey) ? (up ? "B" : "A") : up ? "OVER" : "UNDER", line: l }; return !engineRule.agree(tnH2HQualify(x), tnFormCheck(x)); });
-    if (r && r.pick === "NO PLAY" && r.stopped) { r.h2hQ = tnH2HQualify(r); r.h2hQ.form = tnFormCheck(r); return; } /* stopped by the honest chance: what the meetings and the last ten matches say is still shown and kept */
+    if (r && r.pick === "NO PLAY" && r.stopped) { r.h2hQ = tnH2HQualify(r); r.h2hQ.form = tnFormCheck(r); return; } /* stopped by the honest chance: what the meetings and the last five matches say is still shown and kept */
     if (!r || r.pick === "NO PLAY") return;
     const q = tnH2HQualify(r); r.h2hQ = q; q.form = tnFormCheck(r); const no = engineRule.agree(q, q.form);
-    const txt = q.status === "GAP" ? "the list of past meetings could not be loaded, try again" : q.status === "UNAVAILABLE" ? "H2H unavailable (" + q.why + "): not applied" : "H2H " + q.hits + "/" + q.decided + " same-market meetings" + (q.required ? " (needs " + q.required + ")" : "") + (q.status === "PASS" ? ": passed" : ": failed"), form = "last ten matches: " + q.form.text.replace(/Team /g, "Player ");
-    if (no && engineRule.hard()) { r.blockedPick = r.pick; r.pick = "NO PLAY"; r.grade = ""; r.reason = (no === "meetings" ? "H2H QUALIFICATION: " + txt : "RECENT FORM: the last ten matches do not back this pick: " + q.form.text.replace(/Team /g, "Player ")) + ". " + (r.reason || ""); return; }
+    const txt = q.status === "GAP" ? "the list of past meetings could not be loaded, try again" : q.status === "UNAVAILABLE" ? "H2H unavailable (" + q.why + "): not applied" : "H2H " + q.hits + "/" + q.decided + " same-market meetings" + (q.required ? " (needs " + q.required + ")" : "") + (q.status === "PASS" ? ": passed" : ": failed"), form = "last five matches: " + q.form.text.replace(/Team /g, "Player ");
+    if (no && engineRule.hard()) { r.blockedPick = r.pick; r.pick = "NO PLAY"; r.grade = ""; r.reason = (no === "meetings" ? "H2H QUALIFICATION: " + txt : "RECENT FORM: the last five matches do not back this pick: " + q.form.text.replace(/Team /g, "Player ")) + ". " + (r.reason || ""); return; }
     r.reason = (r.reason || "") + " " + txt + "; " + form + (no ? " (Normal mode: not applied)" : "") + ".";
   });
   return rows;

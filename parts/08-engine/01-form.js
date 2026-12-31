@@ -3,16 +3,34 @@
    Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
+/* Tennis last-5 only: shared/tn-formula.js is not changed, so its inputs are cut to five here and its model names say five. */
+(function () {
+  const cut = (h) => h && typeof h === "object" ? { A: Array.isArray(h.A) ? h.A.slice(0, 5) : h.A, B: Array.isArray(h.B) ? h.B.slice(0, 5) : h.B } : h;
+  const cutX = (X) => Object.assign({}, X, { hist: cut(X && X.hist), histFull: cut(X && X.histFull), h2h: Array.isArray(X && X.h2h) ? X.h2h.slice(0, 5) : X && X.h2h });
+  const candidates = TNFormula.candidates;
+  TNFormula.CFG = Object.freeze(Object.assign({}, TNFormula.CFG, { window: 5, lowConfMatches: 4 }));
+  TNFormula.candidates = (X, cal, format, C) => {
+    const out = {};
+    Object.entries(candidates(cutX(X), cal, format, C)).forEach(([k, v]) => {
+      const key = k.replace(/10$/, "5");
+      out[key] = v && typeof v === "object" ? Object.assign({}, v, { src: typeof v.src === "string" ? v.src.replace(/last 1[0]/g, "last 5") : v.src, st: v.st && typeof v.st.src === "string" ? Object.assign({}, v.st, { src: v.st.src.replace(/last 1[0]/g, "last 5") }) : v.st }) : v;
+    });
+    return out;
+  };
+  TNFormula.plays = (cands) => ["p5", "5"].find((k) => cands && cands[k]);
+  const strength = TNFormula.strength;
+  TNFormula.strength = (X, win, cal, wf) => strength(cutX(X), Math.min(Number(win) || 5, 5), cal, wf);
+})();
 const TN_V2 = Object.freeze({ /* the settings of the formula itself stand in shared/tn-formula.js (TNFormula.CFG), nowhere else */
-  build: "tn-engine-v2.2.0-" + TNFormula.ID,   /* the version of the formula stands in the name, so predictions, records and learnt settings of two formulas never mix */
+  build: "tn-engine-v2.3.0-last5-" + TNFormula.ID,   /* the version of the formula stands in the name, so predictions, records and learnt settings of two formulas never mix */
   cbUrl: TN_WORKER_URL,
-  window: 10,               /* Design: The last 10 matches per player, nothing older. */
+  window: 5,                /* Design: The last 5 matches per player, nothing older. */
   windowMinN: 200,
   blendShrinkN: 200,
   calibMinN: 200,
   priorN: 300,
   minEdge: 0.03,
-  lowConfMatches: 7,
+  lowConfMatches: 4,
 });
 if (typeof TN_BUILD !== "undefined") TN_BUILD = TN_V2.build;
 const TN_V2_MARKETS = [
@@ -55,8 +73,8 @@ function tnV2Category(lg) {
   return { cat: lg.cat, n: own.n, avgTotal: S.avgTotal, p3: S.p3, mtb: S.mtb, gender };
 }
 /* Design: the formula itself is shared/tn-formula.js, the same file the backtest plays past matches with; the app only hands it what it has loaded */
-/* Design: the owner's order of 24 Dec 2026: the projection and the rule count the same meetings, the newest ten, the ones in the boxes */
-const tnV2X = () => (typeof AppState !== "undefined" ? Object.assign({}, AppState, { h2h: Array.isArray(AppState.h2h) ? AppState.h2h.slice(0, engineRule.MEETINGS) : AppState.h2h }) : {});
+/* Design: the owner's order of 24 Dec 2026: the projection and the rule count the same meetings, the newest five, the ones in the boxes */
+const tnV2X = () => { if (typeof AppState === "undefined") return {}; const cut = (h) => h && typeof h === "object" ? { A: Array.isArray(h.A) ? h.A.slice(0, 5) : h.A, B: Array.isArray(h.B) ? h.B.slice(0, 5) : h.B } : h; return Object.assign({}, AppState, { h2h: Array.isArray(AppState.h2h) ? AppState.h2h.slice(0, engineRule.MEETINGS) : AppState.h2h, hist: cut(AppState.hist), histFull: cut(AppState.histFull) }); };
 /* Design: the player ratings of the day (tools/ratings-job.mjs). The app reads the file when it starts and every three hours; a player is found by the number
    in the source. While the server is locked it refuses, then it is asked again every five seconds, so it is there right after the PIN. */
 const tnForm = (function () {
@@ -96,7 +114,7 @@ function tnV2ReadInputs() {
 function tnV2Confidence(C) {
   const H = AppState.histFull || AppState.hist || {}, nA = (H.A || []).length, nB = (H.B || []).length;
   let level = "Medium";
-  if (nA < 5 || nB < 5) level = "Very low";
+  if (nA < 4 || nB < 4) level = "Very low";
   else if (nA < TN_V2.lowConfMatches || nB < TN_V2.lowConfMatches || C.n < 100) level = "Low";
   return { level };
 }

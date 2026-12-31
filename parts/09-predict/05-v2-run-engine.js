@@ -14,7 +14,7 @@ function tnV2RunEngine() {
   const C = tnV2Category(lg), cal = tnV2Calibrate(C), format = tnV2Format(lg, bo, C);
   const W = tnV2PickWindow();
   try { tnLearnNote(W); } catch (_lnE) {}
-  const cands = tnV2Candidates(cal, format, C), first = TNFormula.plays(cands), base = cands["10"], dists = {};
+  const cands = tnV2Candidates(cal, format, C), first = TNFormula.plays(cands), base = cands["5"], dists = {};
   Object.entries(cands).forEach(([k, x]) => { dists[k] = tnV2Distribution(Object.assign({}, cal, { c: x.c }), x.d, x.sigR, format); });
   const BW = tnV2BlendWeights(), bk = Object.keys(dists).filter((k) => BW.w[k] > 0), bTot = bk.reduce((s, k) => s + BW.w[k], 0);
   if (bk.length >= 2 && bTot > 0) {
@@ -23,7 +23,7 @@ function tnV2RunEngine() {
     cands["b" + TN_V2.window] = { c: avg((x) => x.c), d: avg((x) => x.d), sigR: base.sigR, n: base.n, blend: wt, src: `blend of ${bk.length} models (${bk.map((k) => k + " " + Math.round(wt[k] * 100) + "%").join(", ")}; weights from ${BW.n} settled predictions)` };
   }
   const use = W.use !== TN_V2_FIRST && cands[W.use] ? W.use : first, sel = cands[use], st = base.st;
-  if (use !== "10") st.src = sel.src;
+  if (use !== "5") st.src = sel.src;
   const sigR = sel.sigR, D = dists[use], M = TNEngine.marginals(D);
   const conf = tnV2Confidence(C), inputs = tnV2ReadInputs();
   g_tnEvalLeague = lg.name;

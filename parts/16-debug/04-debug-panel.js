@@ -57,7 +57,7 @@ const AFDB = (function () {
     const picks = g_tracker && Array.isArray(g_tracker.picks) ? g_tracker.picks : [];
     const now = Date.now();
 
-    if (!TN_CONFIG || TN_CONFIG.lastN !== 10 || TN_CONFIG.minGames !== 7) issue("ERROR", "CONFIG", "Tennis recent-form configuration is not last-10 / minimum-7.", { lastN: TN_CONFIG && TN_CONFIG.lastN, minGames: TN_CONFIG && TN_CONFIG.minGames });
+    if (!TN_CONFIG || TN_CONFIG.lastN !== 5 || TN_CONFIG.minGames !== 4) issue("ERROR", "CONFIG", "Tennis recent-form configuration is not last-5 / minimum-4.", { lastN: TN_CONFIG && TN_CONFIG.lastN, minGames: TN_CONFIG && TN_CONFIG.minGames });
 
     const inputIds = ["aGWon", "aGLost", "bGWon", "bGLost", "aSWonHome", "aSLostHome", "bSWonAway", "bSLostAway", "aXtTot", "bXtTot"];
     inputIds.forEach((id) => {
@@ -82,7 +82,7 @@ const AFDB = (function () {
         const wrongSurface = ctx && ctx.surface ? arr.filter((m) => tnSurfaceKey(m.m && (m.m.surface || m.m.ground)) !== ctx.surface).length : 0;
         const future = arr.filter((m) => Number(m.t) >= now).length;
         if (wrongBo || wrongCat || wrongGender || wrongSurface || future) issue("ERROR", "HISTORY", "Player " + side + " history contains rows outside the selected sample context.", { wrongBo, wrongCat, wrongGender, wrongSurface, future, expected: ctx });
-        else log("SUCCESS", "HISTORY", "Player " + side + " history passes the last-10 context checks.", { count: arr.length, expected: ctx });
+        else log("SUCCESS", "HISTORY", "Player " + side + " history passes the last-5 context checks.", { count: arr.length, expected: ctx });
       });
       if (ctx && !ctx.surface) issue("WARN", "HISTORY", "The fixture did not supply an identifiable court surface; surface matching cannot be enforced for this sample.", { competition: ctx.competition });
     }

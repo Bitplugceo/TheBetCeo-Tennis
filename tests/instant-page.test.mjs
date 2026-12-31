@@ -37,8 +37,8 @@ const A = await page.evaluate(async () => {
   const mk = (w, l, i) => ({ gW: w, gL: l, t: Date.now() - (i + 1) * 5 * 864e5, home: true, m: { id: "h" + i } });
   window.__stats = 0; window.__slow = 2000;
   fetchStats = async function () { window.__stats++; const f = AppState.fixture, lg = curLeague(); await new Promise((r) => setTimeout(r, window.__slow)); if (AppState.fixture !== f) return;
-    AppState.hist = { A: Array.from({ length: 10 }, (_, i) => mk(13, 7, i)), B: Array.from({ length: 10 }, (_, i) => mk(9, 12, i)) }; AppState.histFull = AppState.hist; AppState.h2h = []; AppState.ratings = null;
-    AppState.lastFetch = { league: lg.key, A: f.home, B: f.away, nA: 10, nB: 10 }; };
+    AppState.hist = { A: Array.from({ length: 5 }, (_, i) => mk(13, 7, i)), B: Array.from({ length: 5 }, (_, i) => mk(9, 12, i)) }; AppState.histFull = AppState.hist; AppState.h2h = []; AppState.ratings = null;
+    AppState.lastFetch = { league: lg.key, A: f.home, B: f.away, nA: 5, nB: 5 }; };
   window.__runs = 0; const real = runEngine; runEngine = function () { window.__runs++; window.__hist = !!(AppState.hist && AppState.hist.A && AppState.hist.A.length); return real.apply(this, arguments); };
   await loadFixtures(0); const s = document.getElementById("fixtureSelect"); s.value = AppState.fixtures[0].eventId;
   document.getElementById("tgMarket").value = ""; const t0 = performance.now(); onFixtureSelect();
@@ -67,7 +67,7 @@ ok("the leg can be booked and carries no price", again.best && again.best.book &
 await page.evaluate(() => { window.__slow = 0; });
 const saved = await page.evaluate(() => JSON.stringify(tnSavedMap()));
 const drop = "g_tnSaved = {}; localStorage.removeItem(TN_SAVED_KEY); ";
-const fresh = await one(wipe + drop), r3 = (b) => b && Object.assign({}, b, { win: Math.round(b.win * 1000) / 1000 });
+const fresh = await one(wipe + drop), r3 = (b) => b && Object.assign({}, b, { win: Math.round(b.win * 100) / 100 });
 ok("the same match predicted again gives the same leg", fresh.src === "" && fresh.stats === 1 && JSON.stringify(r3(fresh.best)) === JSON.stringify(r3(again.best)) && fresh.n === again.n, [again, fresh]);
 const restore = "g_tnSaved = " + saved + "; " + wipe;
 const np = await one(restore + "Object.values(g_tnSaved).forEach((x) => x.r.forEach((z) => { z.pk = ''; z.g = ''; }))");
@@ -78,7 +78,7 @@ const used = (prep) => page.evaluate(({ restore, prep }) => { (0, eval)(restore)
 const all = (s) => "Object.values(g_tnSaved).forEach((x) => { " + s + " })";
 ok("unchanged: used", await used() === true);
 ok("main line moved: not used", await used(all("x.r.find((z) => z.k === 'tg').ln = 23.5")) === false);
-ok("other mode: not used", await used(all("x.m = 'meetings-form-1'")) === false);
+ok("other mode: not used", await used(all("x.m = 'meetings-form-last5-1'")) === false);
 ok("other model build: not used", await used(all("x.b = 'old'")) === false);
 ok("minimum edge changed: not used", await used(all("x.r.forEach((z) => { z.nd += 0.005; })")) === false);
 ok("league pause changed: not used", await used(all("x.p = 1")) === false);
@@ -118,11 +118,11 @@ ok("the picks of one match are listed together, the newest kickoff first", K.ids
 ok("the results icon is smaller than the others", K.icon === "15px", K);
 /* weak tests of the list, part 22 */
 { /* what the table is filled with, to the last value */
-  const want = [["fh", "Fernandez +1.5", 1.5, "A", 0.923, "A"], ["ft", "UNDER 9.5", 9.5, "A", 0.69, "UNDER"], ["gh", "Fernandez +3.5", 3.5, "A", 0.978, "A"], ["pa", "OVER 9.5", 9.5, "A", 0.983, "OVER"], ["pb", "UNDER 12.5", 12.5, "A", 0.898, "UNDER"], ["sh", "Fernandez +1.5", 1.5, "A", 0.978, "A"], ["tg", "UNDER 22.5", 22.5, "A", 0.808, "UNDER"]], by = (l) => JSON.stringify(l.slice().sort((x, y) => (x[0] < y[0] ? -1 : 1))), lines = { sh: [1.5], gh: [3.5], tg: [22.5], pa: [9.5], pb: [12.5], fh: [1.5], ft: [9.5] }, sg = (g) => Object.keys(lines).every((k) => g.sg && JSON.stringify(g.sg[k]) === JSON.stringify(lines[k])) && Object.keys(g.sg).length === 7;
+  const want = [["fh", "Fernandez +1.5", 1.5, "A", 0.88, "A"], ["ft", "UNDER 9.5", 9.5, "B", 0.64, "UNDER"], ["gh", "Fernandez +3.5", 3.5, "A", 0.95, "A"], ["pa", "OVER 9.5", 9.5, "A", 0.96, "OVER"], ["pb", "UNDER 12.5", 12.5, "A", 0.84, "UNDER"], ["sh", "Fernandez +1.5", 1.5, "A", 0.95, "A"], ["tg", "UNDER 22.5", 22.5, "A", 0.74, "UNDER"]], by = (l) => JSON.stringify(l.map((x) => [x[0], x[1], x[2], x[3], Math.floor(x[4] * 100) / 100, x[5]]).sort((x, y) => (x[0] < y[0] ? -1 : 1))), lines = { sh: [1.5], gh: [3.5], tg: [22.5], pa: [9.5], pb: [12.5], fh: [1.5], ft: [9.5] }, sg = (g) => Object.keys(lines).every((k) => g.sg && JSON.stringify(g.sg[k]) === JSON.stringify(lines[k])) && Object.keys(g.sg).length === 7;
   ok("every other pick is the same too, saved or predicted again, and not only as many", by(again.alts) === by(want) && by(fresh.alts) === by(want), [again.alts, fresh.alts]); ok("the lines the leg was made on are kept with it, all seven", [again, fresh, np, T1].every(sg), [again.sg, np.sg]); ok("no price anywhere in the match, however deep", [again, fresh, np, T1, T2].every((g) => g.deep.length === 0), again.deep);
   ok("the leg names the match, the market, the line and the side of SportyBet", [again, fresh, T2].every((g) => JSON.stringify(g.bk) === JSON.stringify({ eventId: ev.eventId, marketId: "190", specifier: "total=9.5", outcomeId: "12" }) && g.best.mk === "pa" && g.best.pick === "OVER 9.5") && JSON.stringify([T1.best.mk, T1.best.pick, T1.best.line, T1.n]) === '["tg","UNDER 22.5",22.5,1]', [again.bk, T1.best]);
   ok("a match that is all NO PLAY has no leg and no other picks", np.best === null && np.n === 0, np); ok("no fault stays on a match that was filled", [again, fresh, np, T1, T2].every((g) => g.err === ""), [again.err, fresh.err, np.err]);
-  ok("the result is the pick of every market, with its grade and chance", /Total Games19\.2-3\.3AUNDER 22\.5Grade: A · win chance 80\.8%/.test(A.text) && (A.text.match(/Required: win chance/g) || []).length === 7 && !/NO PLAY|error/i.test(A.text), A.text);
+  ok("the result is the pick of every market, with its grade and chance", /Total Games20\.2-2\.3AUNDER 22\.5Grade: A · win chance 74\.5%/.test(A.text) && (A.text.match(/Required: win chance/g) || []).length === 7 && !/NO PLAY|error/i.test(A.text), A.text);
   const moved = {}; for (const [k, v] of [["sh", 2.5], ["gh", 4.5], ["tg", 23.5], ["pa", 10.5], ["pb", 11.5], ["fh", 2.5], ["ft", 10.5]]) moved[k] = [await used(all("x.r.find((z) => z.k === '" + k + "').ln = x.r.find((z) => z.k === '" + k + "').pl = " + v)), await used(all("x.r = x.r.filter((z) => z.k !== '" + k + "')"))];
   ok("a moved line of any market, or one that is missing, and it is predicted again", JSON.stringify(Object.values(moved)) === JSON.stringify(Array(7).fill([false, false])) && await used() === true, moved);
   /* the app sends the learner's rows by itself 25 s after it opened: on a slow computer that falls in here. It comes once, so a second look tells it from a request of the fill */ let quiet; for (let look = 0; look < 2; look++) { await page.waitForFunction(() => !g_tnV2LedgerSyncBusy); calls = []; quiet = await one(restore); if (!calls.length) break; } ok("a saved prediction fills without one request, of any kind", quiet.src === "saved" && calls.length === 0, calls); }

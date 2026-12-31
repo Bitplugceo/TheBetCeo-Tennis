@@ -55,18 +55,18 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   const r3 = await page.evaluate(() => {
     const mk = (sG, sS, n, per) => { const L = []; for (let i = 0; i < n; i++) { const aWins = i % 10 < 7;
       L.push({ eventId: "t" + Math.floor(i / (per || 1)), start: Date.now() - 5 * 864e5, result: { sets: aWins ? [[6, 3], [6, 4]] : [[3, 6], [4, 6]], mtb: false }, markets: [{ k: "gh", line: -0.5, fair1: 0.6 }],
-        windows: { p10: [{ k: "gh", s1: sG, push: 0 }], s10: [{ k: "gh", s1: sS, push: 0 }] } }); } return L; };
+        windows: { p5: [{ k: "gh", s1: sG, push: 0 }], s5: [{ k: "gh", s1: sS, push: 0 }] } }); } return L; };
     const run = (L) => { localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); const w = tnV2PickWindow(); return w; };
     const out = { n220: run(mk(0.55, 0.69, 220)), n400: run(mk(0.55, 0.69, 400)) };
     localStorage.setItem(TN_V2_LEDGER_KEY, window.__keepLedger || "[]"); return out;
   });
-  ok(r3.n220.use === "p10" && r3.n220.paired.s10.n === 220 && !r3.n220.paired.s10.passes && r3.n400.use === "s10", "the learner needs the clustered 2.77 SE bar: 220 rows keep the default, 400 switch: " + JSON.stringify([r3.n220.use, r3.n220.paired.s10, r3.n400.use]));
+  ok(r3.n220.use === "p5" && r3.n220.paired.s5.n === 220 && !r3.n220.paired.s5.passes && r3.n400.use === "s5", "the learner needs the clustered 2.77 SE bar: 220 rows keep the default, 400 switch: " + JSON.stringify([r3.n220.use, r3.n220.paired.s5, r3.n400.use]));
 
   /* no bookmaker price is left in the comparison: the model is scored on every settled line, against a coin flip */
   const r4 = await page.evaluate(() => {
     const L = []; for (let i = 0; i < 80; i++) { const aWins = i % 10 < 7;
-      L.push({ eventId: "b" + i, start: Date.now() - 5 * 864e5, result: { sets: aWins ? [[6, 3], [6, 4]] : [[3, 6], [4, 6]], mtb: false }, markets: [{ k: "gh", line: -0.5 }], windows: { 10: [{ k: "gh", s1: 0.62, push: 0 }] } }); }
-    localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); const rep = tnV2LedgerReport().find((x) => String(x.window) === "10" && x.market === "gh"), html = tnV2LearningHtml();
+      L.push({ eventId: "b" + i, start: Date.now() - 5 * 864e5, result: { sets: aWins ? [[6, 3], [6, 4]] : [[3, 6], [4, 6]], mtb: false }, markets: [{ k: "gh", line: -0.5 }], windows: { 5: [{ k: "gh", s1: 0.62, push: 0 }] } }); }
+    localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); const rep = tnV2LedgerReport().find((x) => String(x.window) === "5" && x.market === "gh"), html = tnV2LearningHtml();
     localStorage.setItem(TN_V2_LEDGER_KEY, window.__keepLedger || "[]");
     const ys = L.map((x) => (x.result.sets[0][0] > 3 ? 1 : 0)), want = TNEngine.metrics.logLoss(ys.map(() => 0.62), ys);
     return { rep, want, text: /bookmaker'?s? fair|both prices|no-vig|closing/i.test(html) };
@@ -172,12 +172,12 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   W.liveEvents.clear();
   await page.evaluate(() => { g_tracker.picks = window.__keepTracker; g_liveGameStatus.clear(); });
 
-  /* a future row does not take one of the ten history slots */
+  /* a future row does not take one of the five history slots */
   const now = Date.now();
   W.history = Array.from({ length: 12 }, (_x, i) => ({ id: "sr:match:28" + i, t: i === 0 ? now + 3600e3 : now - i * 864e5, lg: "ATP Doha", tourCategory: "ATP", bo: 3, h: "Twenty, Eight", a: "Other " + i, s: [[6, 3], [6, 4]] }));
   const r28 = await page.evaluate(async () => { const r = await loadPlayerHistory("Twenty, Eight", "", { bo: 3, cat: "ATP", gender: "", surface: "" }); return { n: r.list.length, future: r.list.filter((m) => !(m.t < Date.now())).length, raw: r.rawCount, el: r.eligibleCount, errs: r.errs, src: r.src, ex: r.excluded }; });
   W.history = [];
-  ok(r28.n === 10 && r28.future === 0, "the ten history rows are all finished matches, even with a future row in the feed: " + JSON.stringify(r28));
+  ok(r28.n === 5 && r28.future === 0, "the five history rows are all finished matches, even with a future row in the feed: " + JSON.stringify(r28));
 
   /* H2H finds meetings with the names in either word order */
   const r29 = await page.evaluate(async () => {
@@ -195,17 +195,17 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   await page.evaluate(() => { const el = document.getElementById("aGH2H"); el.value = "7"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.waitForTimeout(300);
   const r25 = await page.evaluate(() => { const t = document.querySelector('.last5-label-note[data-count-for="aGH2H"]').textContent; const el = document.getElementById("aGH2H"); el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); return t; });
-  ok(r25 === "1/10 USED", "one H2H meeting reads 1/10 USED: " + r25);
+  ok(r25 === "1/5 USED", "one H2H meeting reads 1/5 USED: " + r25);
 
   /* the Policy tag names the model in use */
-  const r10 = await page.evaluate(() => {
+  const rPolicy = await page.evaluate(() => {
     const keep = window.tnV2PickWindow, logKeep = localStorage.getItem(TN_LEARN_LOG_KEY);
-    window.tnV2PickWindow = () => Object.assign(keep(), { use: "e10" });
+    window.tnV2PickWindow = () => Object.assign(keep(), { use: "e5" });
     let html = ""; try { html = tnV2LearningHtml(); } finally { window.tnV2PickWindow = keep; if (logKeep === null) localStorage.removeItem(TN_LEARN_LOG_KEY); else localStorage.setItem(TN_LEARN_LOG_KEY, logKeep); }
     const tag = (html.match(/<span class="k-label">Policy<\/span><b><span class="tag [^"]*">([^<]*)</) || [])[1];
     return { tag, want: TN_V2_CANDIDATES.find((c) => c[0] === "e")[1].toUpperCase() };
   });
-  ok(r10.tag === r10.want, "the Policy tag names the model in use, not always the serve model: " + JSON.stringify(r10));
+  ok(rPolicy.tag === rPolicy.want, "the Policy tag names the model in use, not always the serve model: " + JSON.stringify(rPolicy));
 
   /* typing a player name after choosing a fixture clears that fixture's lines */
   const r7 = await page.evaluate(() => {
@@ -266,14 +266,14 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   errors.length = 0;
   /* #691: 400 settled rows are not 400 matches: four rows to a match count as one group, and then the same numbers are not enough */
   const g691 = await page.evaluate(() => {
-    const keep = localStorage.getItem(TN_V2_LEDGER_KEY), run = (per) => { const L = []; for (let i = 0; i < 400; i++) { const m = Math.floor(i / per), aWins = m % 10 < 7; L.push({ eventId: "g" + m, build: TN_V2.build, start: Date.now() - 5 * 864e5 + i, result: { sets: aWins ? [[6, 3], [6, 4]] : [[3, 6], [4, 6]], mtb: false }, markets: [{ k: "gh", line: -0.5 }], windows: { p10: [{ k: "gh", s1: 0.55, push: 0 }], s10: [{ k: "gh", s1: 0.69, push: 0 }] } }); } localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); const w = tnV2PickWindow(); return [w.use, w.paired.s10.n, +w.paired.s10.se.toFixed(4), +w.paired.s10.gain.toFixed(4)]; };
+    const keep = localStorage.getItem(TN_V2_LEDGER_KEY), run = (per) => { const L = []; for (let i = 0; i < 400; i++) { const m = Math.floor(i / per), aWins = m % 10 < 7; L.push({ eventId: "g" + m, build: TN_V2.build, start: Date.now() - 5 * 864e5 + i, result: { sets: aWins ? [[6, 3], [6, 4]] : [[3, 6], [4, 6]], mtb: false }, markets: [{ k: "gh", line: -0.5 }], windows: { p5: [{ k: "gh", s1: 0.55, push: 0 }], s5: [{ k: "gh", s1: 0.69, push: 0 }] } }); } localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); const w = tnV2PickWindow(); return [w.use, w.paired.s5.n, +w.paired.s5.se.toFixed(4), +w.paired.s5.gain.toFixed(4)]; };
     try { return [run(1), run(4)]; } finally { if (keep === null) localStorage.removeItem(TN_V2_LEDGER_KEY); else localStorage.setItem(TN_V2_LEDGER_KEY, keep); }
   });
-  ok(g691[0][0] === "s10" && g691[1][0] === "p10" && g691[0][1] === 400 && g691[1][1] === 400 && g691[0][3] === g691[1][3] && Math.abs(g691[1][2] / g691[0][2] - 2) < 0.03, "#691 the same rows four to a match are twice as unsure, and the model stays: " + JSON.stringify(g691));
+  ok(g691[0][0] === "s5" && g691[1][0] === "p5" && g691[0][1] === 400 && g691[1][1] === 400 && g691[0][3] === g691[1][3] && Math.abs(g691[1][2] / g691[0][2] - 2) < 0.03, "#691 the same rows four to a match are twice as unsure, and the model stays: " + JSON.stringify(g691));
   /* #2370: the share of the model is taken without the push, a push says nothing, and a price in an old row is not read */
   const r2370 = await page.evaluate(() => {
-    const keep = localStorage.getItem(TN_V2_LEDGER_KEY), L = [], sets = [[[6, 3], [6, 4]], [[3, 6], [4, 6]], [[6, 4], [4, 6], [6, 4]]]; for (let i = 0; i < 90; i++) L.push({ eventId: "f" + i, build: TN_V2.build, start: Date.now() - 5 * 864e5, result: { sets: sets[i % 3], mtb: false }, markets: [{ k: "gh", line: -2, fair1: 0.9, s1: 0.1, price: 1.5 }], windows: { 10: [{ k: "gh", s1: 0.48, push: 0.2 }] } });
-    localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); try { return tnV2LedgerReport().filter((x) => String(x.window) === "10"); } finally { if (keep === null) localStorage.removeItem(TN_V2_LEDGER_KEY); else localStorage.setItem(TN_V2_LEDGER_KEY, keep); }
+    const keep = localStorage.getItem(TN_V2_LEDGER_KEY), L = [], sets = [[[6, 3], [6, 4]], [[3, 6], [4, 6]], [[6, 4], [4, 6], [6, 4]]]; for (let i = 0; i < 90; i++) L.push({ eventId: "f" + i, build: TN_V2.build, start: Date.now() - 5 * 864e5, result: { sets: sets[i % 3], mtb: false }, markets: [{ k: "gh", line: -2, fair1: 0.9, s1: 0.1, price: 1.5 }], windows: { 5: [{ k: "gh", s1: 0.48, push: 0.2 }] } });
+    localStorage.setItem(TN_V2_LEDGER_KEY, JSON.stringify(L)); try { return tnV2LedgerReport().filter((x) => String(x.window) === "5"); } finally { if (keep === null) localStorage.removeItem(TN_V2_LEDGER_KEY); else localStorage.setItem(TN_V2_LEDGER_KEY, keep); }
   });
   ok(r2370.length === 1 && r2370[0].n === 60 && Math.abs(r2370[0].logLoss + (Math.log(0.6) + Math.log(0.4)) / 2) < 1e-9, "#2370 the report judges 0.48 with a push of 0.2 as 0.6, leaves out what ended on the line and reads no price: " + JSON.stringify(r2370));
   /* #931: over the size of the device the oldest settled rows go, never the newest */
@@ -296,10 +296,10 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   const r1298 = await page.evaluate(async (ids) => { const keepP = g_tracker.picks, now = Date.now(); try { await __idle(() => _liveClockPollInFlight, "the live poll"); g_tracker.picks = ids.map((id, i) => ({ signature: "s13" + i, eventId: id, marketKey: "tg", side: "OVER", line: 40.5, eventDate: now - 30 * 60e3, createdAt: now - 864e5, resultStatus: "pending", synced: true })); g_liveGameStatus.clear(); await _pollLiveGameClocksImpl(); return { map: ids.map((id) => { const x = g_liveGameStatus.get(id); return x ? [x.sets.join(":"), (x.games || []).map((g) => g.join(":")).join(" "), String(x.statusName)] : null; }), head: tnLiveBlockHtml({ eventId: ids[1] }), moved: g_tracker.picks[26].eventDate > now }; } finally { g_tracker.picks = keepP; g_liveGameStatus.clear(); } }, ids13);
   ok(r1298.map.slice(0, 26).every((x, i) => x && x[0] === (i % 2 ? "1:0" : "0:0") && x[1] === (i % 2 ? "6:3 2:" + (i % 5) : "1:" + (i % 5)) && x[2] === (i % 2 ? "2nd set" : "1st set")) && r1298.map[26] === null && r1298.moved && />LIVE</.test(r1298.head) && /1 : 0/.test(r1298.head), "#1298 every live match carries its own sets, games and words, and one that has not begun gets its new time: " + JSON.stringify([r1298.map.slice(0, 3), r1298.map[26], r1298.moved]));
   W.liveEvents.clear();
-  /* #930: which ten */
+  /* #930: which five */
   { const at = Date.now(), order = [3, 11, 0, 7, 14, 1, 9, 5, 13, 2, 10, 6, 12, 4, 8]; W.history = order.map((i) => ({ id: "sr:match:93" + i, t: i === 0 ? at + 3600e3 : at - i * 864e5, lg: "ATP Doha", tourCategory: "ATP", bo: 3, h: i % 2 ? "Thirty, Nine" : "Other " + i, a: i % 2 ? "Other " + i : "Thirty, Nine", s: [[6, 3], [6, 4]] }));
     const r = await page.evaluate(async () => { const x = await loadPlayerHistory("Thirty, Nine", "", { bo: 3, cat: "ATP", gender: "", surface: "" }); return { ids: x.list.map((m) => Number(String(m.id).slice(11))), raw: x.rawCount, el: x.eligibleCount, src: x.src, errs: x.errs }; }); W.history = [];
-    ok(r.ids.join() === "1,2,3,4,5,6,7,8,9,10" && r.raw === 15 && r.el === 15 && r.src.join() === "Worker results 15" && r.errs.length === 0, "#930 the ten newest matches that are over, newest first: " + JSON.stringify(r)); }
+    ok(r.ids.join() === "1,2,3,4,5" && r.raw === 15 && r.el === 15 && r.src.join() === "Worker results 15" && r.errs.length === 0, "#930 the five newest matches that are over, newest first: " + JSON.stringify(r)); }
   /* #2364: a meeting stands in the lists of both players and counts once; another opponent or best of five does not count */
   const r2364 = await page.evaluate(async () => { const D = "Djokovic, Novak", N = "Nadal, Rafael", mk = (id, d, h, a, sets, bo) => { const m = finishMatch({ id: "sr:match:236" + id, t: Date.now() - d * 864e5, lg: "ATP Doha", tourCat: "ATP", h, a, sets, bo: bo || 3 }); m.bo = bo || 3; return m; }, one = mk(1, 1, D, N, [[6, 3], [6, 4]]), turned = mk(2, 3, N, D, [[6, 1], [6, 2]]), third = mk(3, 5, N, D, [[4, 6], [6, 7]]), other = mk(4, 2, D, "Federer, Roger", [[6, 3], [6, 4]]), five = mk(5, 4, D, N, [[6, 3], [6, 4], [6, 4]], 5);
     const r = await loadH2H(null, "Novak Djokovic", "Rafael Nadal", { list: [other, one, turned, five] }, { list: [third, turned, one, five] }, { bo: 3, cat: "ATP", gender: "", surface: "" }); return r.map((x) => [Number(String(x.m.id).slice(-1)), x.won, x.lost, x.own, x.oppG, x.home]); });
@@ -308,11 +308,11 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   const r2365 = await page.evaluate(() => { const keep = AppState.fetchNotes; tnRenderFetchNotes(["note <img id=\"x65\" src=x> & Co", "second note"], "warning"); const d = document.createElement("div"); d.innerHTML = debugHtml(); const li = [...d.querySelectorAll("li")].map((x) => x.textContent); AppState.fetchNotes = keep; return { first: li.includes("note <img id=\"x65\" src=x> & Co"), second: li.includes("second note"), img: !!d.querySelector("#x65") }; });
   ok(r2365.first && r2365.second && !r2365.img, "#2365 the Debug view shows the notes, markup as text: " + JSON.stringify(r2365));
   /* #2366: every one of the four boxes counts what is in it */
-  const r2366 = []; for (const id of ["aGH2H", "bGH2H", "aSetH2H", "bSetH2H"]) for (const n of [1, 3, 10, 0]) { await page.evaluate(([i, v]) => { const el = document.getElementById(i); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, [id, Array.from({ length: n }, (_x, i) => (id[1] === "S" ? 1 : 5 + i)).join(",")]); await page.waitForTimeout(60); r2366.push(await page.evaluate((i) => document.querySelector('.last5-label-note[data-count-for="' + i + '"]').textContent, id)); }
-  ok(r2366.join("|") === Array(4).fill("1/10 USED|3/10 USED|10/10 USED|0/10 USED").join("|"), "#2366 the label of every meetings box says how many there are: " + r2366.join("|"));
+  const r2366 = []; for (const id of ["aGH2H", "bGH2H", "aSetH2H", "bSetH2H"]) for (const n of [1, 3, 5, 0]) { await page.evaluate(([i, v]) => { const el = document.getElementById(i); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, [id, Array.from({ length: n }, (_x, i) => (id[1] === "S" ? 1 : 5 + i)).join(",")]); await page.waitForTimeout(60); r2366.push(await page.evaluate((i) => document.querySelector('.last5-label-note[data-count-for="' + i + '"]').textContent, id)); }
+  ok(r2366.join("|") === Array(4).fill("1/5 USED|3/5 USED|5/5 USED|0/5 USED").join("|"), "#2366 the label of every meetings box says how many there are: " + r2366.join("|"));
   /* #2367: each model by its own name, written down here once more */
-  const r2367 = await page.evaluate(() => { const keep = window.tnV2PickWindow, log = localStorage.getItem(TN_LEARN_LOG_KEY), out = {}; try { ["p", "", "s", "f", "r", "h", "e", "u", "k", "b"].forEach((p) => { window.tnV2PickWindow = () => Object.assign(keep(), { use: p + "10" }); const d = document.createElement("div"); d.innerHTML = tnV2LearningHtml(); const k = [...d.querySelectorAll(".k")].map((x) => [x.querySelector(".k-label"), x.querySelector("b")]).filter((x) => x[0] && x[1]).map((x) => [x[0].textContent, x[1].textContent]), of = (n) => (k.find((x) => x[0] === n) || [])[1]; out[p + "10"] = [of("Strength model"), of("Policy")]; }); } finally { window.tnV2PickWindow = keep; if (log === null) localStorage.removeItem(TN_LEARN_LOG_KEY); else localStorage.setItem(TN_LEARN_LOG_KEY, log); } return out; });
-  { const N = { 10: "Game share, last 10", s10: "Serve & return points", f10: "Surface-weighted game share", r10: "Recency-weighted game share", h10: "Service games held / broken", e10: "Pool Elo", u10: "Overall + surface Elo", k10: "Elo with fatigue", b10: "Blend of all models" }; ok(Object.keys(N).every((k) => r2367[k][0] === N[k].toLowerCase() && r2367[k][1] === N[k].toUpperCase()) && r2367.p10[1] === "DEFAULTS" && r2367.p10[0] === "player ratings", "#2367 every model is called by its own name: " + JSON.stringify(r2367)); }
+  const r2367 = await page.evaluate(() => { const keep = window.tnV2PickWindow, log = localStorage.getItem(TN_LEARN_LOG_KEY), out = {}; try { ["p", "", "s", "f", "r", "h", "e", "u", "k", "b"].forEach((p) => { window.tnV2PickWindow = () => Object.assign(keep(), { use: p + "5" }); const d = document.createElement("div"); d.innerHTML = tnV2LearningHtml(); const k = [...d.querySelectorAll(".k")].map((x) => [x.querySelector(".k-label"), x.querySelector("b")]).filter((x) => x[0] && x[1]).map((x) => [x[0].textContent, x[1].textContent]), of = (n) => (k.find((x) => x[0] === n) || [])[1]; out[p + "5"] = [of("Strength model"), of("Policy")]; }); } finally { window.tnV2PickWindow = keep; if (log === null) localStorage.removeItem(TN_LEARN_LOG_KEY); else localStorage.setItem(TN_LEARN_LOG_KEY, log); } return out; });
+  { const N = { 5: "Game share, last 5", s5: "Serve & return points", f5: "Surface-weighted game share", r5: "Recency-weighted game share", h5: "Service games held / broken", e5: "Pool Elo", u5: "Overall + surface Elo", k5: "Elo with fatigue", b5: "Blend of all models" }; ok(Object.keys(N).every((k) => r2367[k][0] === N[k].toLowerCase() && r2367[k][1] === N[k].toUpperCase()) && r2367.p5[1] === "DEFAULTS" && r2367.p5[0] === "player ratings", "#2367 every model is called by its own name: " + JSON.stringify(r2367)); }
   /* #1309 #2055: another name in either box: nothing of the chosen match is left */
   const r1309 = await page.evaluate(() => ["teamAName", "teamBName"].map((box) => { const ids = TN_V2_MARKETS.map((m) => m.line); ids.forEach((id) => setVal(id, "1.5")); const full = { fixture: { eventId: "sr:match:7001", home: "A", away: "B" }, lineMeta: { gh: { src: "test" } }, hist: { A: [1], B: [1] }, histFull: { A: [1], B: [1] }, serve: { x: 1 }, h2h: [1], ratings: { A: [1, 1] }, eloS: { A: 1 }, elo: AppState.elo, lastFetch: 1, sportyEvent: { x: 1 }, autoLines: { gh: 1 } }; Object.assign(AppState, full); setVal("aGWon", "12,9"); setVal("bGWon", "12,9");
     const el = document.getElementById(box), was = el.value; el.value = "Someone Else"; el.dispatchEvent(new Event("input", { bubbles: true })); const left = ["fixture", "hist", "histFull", "serve", "h2h", "ratings", "eloS", "lastFetch", "sportyEvent"].filter((k) => AppState[k] !== null).concat(Object.keys(AppState.lineMeta || {}), Object.keys(AppState.autoLines || {}), ids.filter((id) => document.getElementById(id).value !== ""), ["aGWon", "bGWon"].filter((id) => document.getElementById(id).value !== "")); el.value = was; el.dispatchEvent(new Event("input", { bubbles: true })); return left; }));

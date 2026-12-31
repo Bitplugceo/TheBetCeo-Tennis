@@ -142,7 +142,7 @@ ok("no text gives 10 engine markets", ![page, app, src("engine/tn-engine.js")].s
 ok("the ledger help gives the settle timing and Sportradar finals", /rechecked every 5 minutes/.test(app) && /stored Sportradar finals/.test(app));
 const dep = wf("deploy-tennis-worker.yml");
 ok("the post-deploy check fails on a bad /health", /curl -fsS[^\n]*\/health/.test(dep) && /grep -q '"ok":true'[^\n]*exit 1/.test(dep));
-ok("the retired v1 final gate is not stated as a rule", !/Final gate: each required player needs at least 7\/10/.test(page) && /There is no 7\/10 form gate/.test(page));
+ok("the retired v1 final gate is not stated as a rule", !/Final gate: each required player needs at least 7\/10/.test(page) && /The form gate reads the last five matches only/.test(page));
 ok("the 70/30 snapshot note says 31+", /Needs 31\+ settled picks/.test(page) && !/Needs 30\+ settled picks/.test(page));
 ok("Auto Parlay has no dead spread-cap or age-limit code", !/dropCap|dropStale|relaxHtml|function legOf\(x, stage\)/.test(page));
 ok("deploys pin wrangler", !/wrangler@latest/.test(dep) && !/npx --yes/.test(dep) && /npm ci/.test(dep) && /"wrangler": "\d+\.\d+\.\d+"/.test(src("worker/package.json")));
@@ -229,7 +229,7 @@ ok("no live code for the removed Total Sets and Winner & Total markets", !/marke
     ok("a tracker copy that could not be read is not overwritten (34)", written === null); ok("it is not deleted either: " + taken.join(), !taken.includes("TN_TRACKER_V1")); }
 /* weak tests of the list, part 17 */
   { /* the why box, the links, the badge, the served and held games, the record and the settling by hand: also when all is well */
-    const say = (o) => TV.why(Object.assign({ grade: "A", chance: .7, h2h: "NONE", required: "x" }, o)).join(" | "); ok("the why box says passed and failed", /Player A 8\/10 — passed/.test(say({ form: { status: "PASS", text: "Player A 8/10" } })) && /Player A 3\/10 — failed/.test(say({ form: { status: "FAIL", text: "Player A 3/10" } })) && /win chance 70\.0%/.test(say({})) && /2\/3 same-market meetings/.test(say({ h2h: { hits: 2, used: 3, result: "passed" } })));
+    const say = (o) => TV.why(Object.assign({ grade: "A", chance: .7, h2h: "NONE", required: "x" }, o)).join(" | "); ok("the why box says passed and failed", /Player A 4\/5 — passed/.test(say({ form: { status: "PASS", text: "Player A 4/5" } })) && /Player A 2\/5 — failed/.test(say({ form: { status: "FAIL", text: "Player A 2/5" } })) && /win chance 70\.0%/.test(say({})) && /2\/3 same-market meetings/.test(say({ h2h: { hits: 2, used: 3, result: "passed" } })));
     const L = MO.link({ league: "ATP|x", id: "sr:match:1", home: 'A "x" <b>', away: "B & C", start: 5 }); ok("a match with a league is a link, and its names are only text: " + L, /^<span class="match-open" role="link"/.test(L) && L.includes("A &quot;x&quot; &lt;b&gt; vs B &amp; C") && !L.includes("<b>") && JSON.parse(/data-match-open="([^"]*)"/.exec(L)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")).id === "sr:match:1");
     ok("the badge says high, medium and low", [["full", 1, "H"], ["full", 0, "M"], ["thin", 1, "M"], ["thin", 0, "L"], ["insufficient", 1, "L"]].every(([t, n, w]) => DQ.html({ dq: DQ.make(t, n) }).includes(">DQ " + w + "</span>")));
     const cnt = (hw, hp, sw) => [sw, 20, 5, 10, 0, 0, 0, 0, 0, 0, hw, hp], rw = { rows: { 1: { h: cnt(8, 10, 12), a: cnt(3, 5, 9) }, 2: { h: cnt(7, 9, 11), a: [14, 30, 6, 21, 0, 0, 0, 0, 0, 0, 6, 8] } } }, mm = (id, home) => ({ home, m: { id: "sr:match:" + id } });

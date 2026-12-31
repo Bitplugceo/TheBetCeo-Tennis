@@ -33,10 +33,10 @@ async function tnFastApply(f) {
   if (gen !== (window.__tnMatchGen || 0) || AppState.fixture !== f) return false;
   const s = rows && rows[String(f.eventId)]; const now = Date.now();
   if (!tnFastUsable(s, f, lg, now)) return false;
-  tnFastIds().forEach((id) => setVal(id, s.inputs[id]));
-  AppState.ratings = s.ratings || null; AppState.elo = s.elo || null; AppState.eloS = s.eloS || null; AppState.fatigue = s.fatigue || null; AppState.params = s.params || null; AppState.h2h = s.h2h || []; AppState.h2hScope = s.h2hScope || null; AppState.hist = s.hist || null; AppState.histFull = s.histFull || s.hist || null; AppState.serve = s.serve || null; AppState.historyContext = s.historyContext || null;
+  tnFastIds().forEach((id) => setVal(id, String(s.inputs[id] || "").split(",").filter(Boolean).slice(0, 5).join(",")));
+  AppState.ratings = s.ratings || null; AppState.elo = s.elo || null; AppState.eloS = s.eloS || null; AppState.fatigue = s.fatigue || null; AppState.params = s.params || null; AppState.h2h = (s.h2h || []).slice(0, 5); AppState.h2hScope = s.h2hScope || null; const tnCut5 = (h) => h && typeof h === "object" ? { A: Array.isArray(h.A) ? h.A.slice(0, 5) : h.A, B: Array.isArray(h.B) ? h.B.slice(0, 5) : h.B } : h; AppState.hist = tnCut5(s.hist) || null; AppState.histFull = tnCut5(s.histFull || s.hist) || null; AppState.serve = s.serve || null; AppState.historyContext = s.historyContext || null;
   AppState.lastFetch = Object.assign({}, s.lastFetch, { fast: true, savedAt: s.at });
-  ["a", "b"].forEach((x) => { const n = x === "a" ? Number(s.nA) || 0 : Number(s.nB) || 0; setTag(x + "AutoTag", n > 0); const it = document.getElementById(x + "IntegrityTag"); if (it) { it.style.display = n ? "inline" : "none"; it.style.color = n >= TN_CONFIG.minGames ? "#2f8f4a" : "#d98a00"; it.textContent = "· " + n + "/" + TN_CONFIG.lastN + " matches"; } });
+  ["a", "b"].forEach((x) => { const n = Math.min(5, x === "a" ? Number(s.nA) || 0 : Number(s.nB) || 0); setTag(x + "AutoTag", n > 0); const it = document.getElementById(x + "IntegrityTag"); if (it) { it.style.display = n ? "inline" : "none"; it.style.color = n >= TN_CONFIG.minGames ? "#2f8f4a" : "#d98a00"; it.textContent = "· " + n + "/" + TN_CONFIG.lastN + " matches"; } });
   setTag("h2hAutoTag", (s.h2h || []).length > 0);
   AppState.fetchNotes = s.notes || []; tnShowGames(s.gu);
   const mins = Math.max(1, Math.round((now - s.at) / 60000)); const age = mins < 90 ? mins + " min" : Math.round(mins / 60) + " h";

@@ -1,5 +1,5 @@
 /* Design: The backtest of every setting for tennis (tools/settings-core.mjs, tools/settings-run.mjs): brings in the stored past matches, the player ratings that play in the app and its
-   older formula from the last ten matches. One competition is one kind of tour, for men or women, with one length of match, as the app
+   older formula from the last five matches. One competition is one kind of tour, for men or women, with one length of match, as the app
    keeps its lists. No lines of past matches are stored for tennis. It only reads; the log shows totals.  CF_TOKEN=... R2_BUCKET=... node tools/settings-job.mjs */
 import fs from "fs"; import { fileURLToPath } from "url"; import { openSeasons } from "./season-store.mjs"; import { walk, st, actual, knownAt, LATER_FROM } from "./backtest-core.mjs"; import { RATING, prepare, through } from "./ratings-core.mjs"; import { table, mean } from "./tn-fast.mjs"; import { thread, main, isMainThread, workerData } from "./settings-run.mjs";
 export const PARTS = ["games of the match", "1st set", "sets"], AT = ["tg", "gh", "ft", "fh", "sh"];
@@ -7,7 +7,7 @@ const three = (D) => { const [tg, gh, ft, fh, sh] = AT.map((k) => mean(D, k)); r
 /* wanted: the kinds of tour to bring in */
 export function bring(rows, tours, wanted) {
   const all = prepare(rows, tours), now = new Map(), old = new Map(), by = new Map(wanted.map((k) => [k, { key: k, name: k, games: [] }])); through(all, RATING, (m, S) => { if (!m.app || !by.has(kindOf(m))) return; const r = S.rate(m); if (r.nA >= 7 && r.nB >= 7) now.set(m.id, three(table(r.c, r.d, r.s, S.mix(m)))); });
-  for (const { m, X } of walk(rows, tours, { from: Date.UTC(2023, 3, 1) / 1000 })) { if (!now.has(m.id) || Math.min(X.histFull.A.length, X.histFull.B.length) < 7) continue; const y = st(X); old.set(m.id, three(table(y.c, y.d, y.s, X.format.mix))); }
+  for (const { m, X } of walk(rows, tours, { from: Date.UTC(2023, 3, 1) / 1000 })) { if (!now.has(m.id) || Math.min(X.histFull.A.length, X.histFull.B.length) < 4) continue; const y = st(X); old.set(m.id, three(table(y.c, y.d, y.s, X.format.mix))); }
   for (const m of all) { const c = m.app && !m.retired && by.get(kindOf(m)); if (!c) continue; const y = actual(m), x = now.get(m.id) || null; c.games.push({ t: m.t, known: knownAt(m.row, m.bo), a: m.h, b: m.a, neutral: 1, y: [[y[0], y[1]], [y[5], y[6]], [m.sa + m.sb, y[4]]], now: x, rate: x, old: old.get(m.id) || null }); } return [...by.values()].filter((c) => c.games.length >= 60);
 }
 let had = null; const load = async (store, id) => { if (had) return null; const S = await openSeasons(store); had = bring(S.all(), S.tours, workerData.settings.list); return had; };

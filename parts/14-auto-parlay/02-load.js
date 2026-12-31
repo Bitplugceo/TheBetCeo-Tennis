@@ -57,7 +57,7 @@
     s.cfg.rankBy = [ "WIN", "TIME" ].indexOf(String(s.cfg.rankBy || "WIN").toUpperCase()) >= 0 ? String(s.cfg.rankBy || "WIN").toUpperCase() : "WIN";
     s.cfg.ev = SlipMix.level(s.cfg.ev);
     if (s.finalEligibilityVersion !== 2) {
-      Object.keys(s.games || {}).forEach(function (k) { var g = s.games[k]; if (g && (g.status === "play" || g.status === "noplay")) { g.status = "pending"; g.best = null; g.alts = []; g.err = "Re-run once: final 7/10 + H2H verification has been upgraded."; } });
+      Object.keys(s.games || {}).forEach(function (k) { var g = s.games[k]; if (g && (g.status === "play" || g.status === "noplay")) { g.status = "pending"; g.best = null; g.alts = []; g.err = "Re-run once: last-5 + H2H verification has been upgraded."; } });
       s.finalEligibilityVersion = 2;
     }
     if (!s.games || typeof s.games !== "object" || Array.isArray(s.games)) s.games = {};
