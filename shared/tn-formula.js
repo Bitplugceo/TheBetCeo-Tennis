@@ -9,7 +9,7 @@
 "use strict";
 const logit = Eng.util.logit;
 const CFG = Object.freeze({
-  window: 10,               /* Design: The last 10 matches per player, nothing older. */
+  window: 5,               /* Design: The last 5 matches per player, nothing older. */
   serveMinMatches: 3, serveK: 300, holdK: 30, eloMinN: 10, surfEloMinN: 5, priorN: 300, n0: 4, h2hK: 8, ratingMinN: 5, surfaceOther: 0.5, recencyHalfLifeDays: 90, tau: 0.35, minEdge: 0.03, lowConfMatches: 7,
 });
 function surfaceKey(value) { const x = String(value || "").toLowerCase(); return /clay|terre battue/.test(x) ? "clay" : /grass|lawn/.test(x) ? "grass" : /carpet/.test(x) ? "carpet" : /hard|acrylic|plexi|decoturf|laykold/.test(x) ? "hard" : ""; }
@@ -133,7 +133,7 @@ function fatigueModel(X, cal, sigR, fmt) {
   return { c: cal.c, d, n: el.n, p, pElo: el.p, load: { A: a, B: b } };
 }
 
-/* the models in the order in which they may play: the player ratings, and the last ten matches where a player has no rating */
+/* the models in the order in which they may play: the player ratings, and the last five matches where a player has no rating */
 const FIRST = ["p", ""];
 const plays = (cands) => FIRST.map((p) => p + CFG.window).find((k) => cands[k]);
 function candidates(X, cal, format, C) {
@@ -208,7 +208,7 @@ function rated(X, C) {
 }
 
 /* the version of the formula: any change of a setting gives another id. A change of a rule in the code gives none by itself: then MARK goes up by one */
-/* 1: the last ten matches; 2: 23 Dec 2026, the player ratings */
+/* 1: the last five matches; 2: 23 Dec 2026, the player ratings */
 const MARK = "3", ID = (function () { let h = 2166136261, i; const s = JSON.stringify([MARK, CFG, RATING, RATED, LEVEL]); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return MARK + "." + (h >>> 0).toString(36); })();
 /* Design: The honest win chance (tools/honest-core.mjs on the server). H: the state of its test and the trust learnt from finished games. While it is still
    being tested nothing changes and this gives null. Once it is live it gives the honest chance for the first side (over, home, player A): the main line is
