@@ -88,6 +88,19 @@ jobs:
           node tests/cross-engine-51-100.test.mjs || bad="$bad cross-engine-51-100.test.mjs"
           node tests/phase5-tn-f.test.mjs || bad="$bad phase5-tn-f.test.mjs"
           node tests/phase5-locked-behaviour.test.mjs || bad="$bad phase5-locked-behaviour.test.mjs"
+          node tests/batch1-correctness.test.mjs || bad="$bad batch1-correctness.test.mjs"
+          node tests/evidence-coverage.test.mjs || bad="$bad evidence-coverage.test.mjs"
+          node tests/kept-fields.test.mjs || bad="$bad kept-fields.test.mjs"
+          node tests/identity-registry.test.mjs || bad="$bad identity-registry.test.mjs"
+          node tests/tournament-registry.test.mjs || bad="$bad tournament-registry.test.mjs"
+          node tests/prediction-evidence.test.mjs || bad="$bad prediction-evidence.test.mjs"
+          node tests/closing-capture.test.mjs || bad="$bad closing-capture.test.mjs"
+          node tests/coverage-report.test.mjs || bad="$bad coverage-report.test.mjs"
+          node tests/batch3-intervals.test.mjs || bad="$bad batch3-intervals.test.mjs"
+          node tests/batch4-shadow-core.test.mjs || bad="$bad batch4-shadow-core.test.mjs"
+          node tests/batch5-context.test.mjs || bad="$bad batch5-context.test.mjs"
+          node tests/batch6-live-learn.test.mjs || bad="$bad batch6-live-learn.test.mjs"
+          node tests/locked-inputs.test.mjs || bad="$bad locked-inputs.test.mjs"
           [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
       - name: Page test (headless Chromium)
         if: ${{ !cancelled() }}
