@@ -64,7 +64,7 @@ const AFDB = (function () {
       const el = document.getElementById(id); if (!el) return;
       const raw = String(el.value || "").trim(); if (!raw) return;
       const parts = raw.split(/[ ,]+/).filter(Boolean);
-      if (parts.length > 10) issue("ERROR", "UI INPUT", id + " exceeds the ten-match input limit.", { count: parts.length });
+      if (parts.length > 5) issue("ERROR", "UI INPUT", id + " exceeds the five-match input limit.", { count: parts.length });
       if (parts.some((x) => !/^\d+(?:\.\d+)?$/.test(x))) issue("ERROR", "UI INPUT", "Invalid numeric entry in " + id + ".", { value: raw });
     });
 
@@ -73,7 +73,7 @@ const AFDB = (function () {
     else {
       ["A", "B"].forEach((side) => {
         const arr = H[side] || [];
-        if (arr.length > 10) issue("ERROR", "HISTORY", "Player " + side + " history exceeds ten rows.", { count: arr.length });
+        if (arr.length > 5) issue("ERROR", "HISTORY", "Player " + side + " history exceeds five rows.", { count: arr.length });
         const ids = arr.map((x) => x && x.m && x.m.id).filter(Boolean);
         if (new Set(ids).size !== ids.length) issue("ERROR", "HISTORY", "Player " + side + " history contains duplicate match IDs.");
         const wrongBo = arr.filter((m) => Number(m.bo) !== Number(ctx && ctx.bo)).length;
@@ -87,7 +87,7 @@ const AFDB = (function () {
       if (ctx && !ctx.surface) issue("WARN", "HISTORY", "The fixture did not supply an identifiable court surface; surface matching cannot be enforced for this sample.", { competition: ctx.competition });
     }
     const h2h = Array.isArray(AppState && AppState.h2h) ? AppState.h2h : [];
-    if (h2h.length > 10) issue("ERROR", "H2H", "Head-to-head history exceeds the ten-meeting cap.", { count: h2h.length });
+    if (h2h.length > 5) issue("ERROR", "H2H", "Head-to-head history exceeds the five-meeting cap.", { count: h2h.length });
     const hs = AppState && AppState.h2hScope;
     if (hs && ctx) {
       const categoryMismatch = !!ctx.cat && String(hs.category || "").toLowerCase() !== String(ctx.cat).toLowerCase();
