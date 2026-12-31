@@ -21,8 +21,12 @@ export function rankJointLegs(legsIn, opt) {
       (Array.isArray(l.players) ? l.players : []).forEach((p) => { if (Array.isArray(c.players) && c.players.includes(p)) hair += LIVE_LEARN_CONST.jointRhoPlayer; });
     });
     const qLo = clamp(num(l.qLo) !== null ? l.qLo : l.p, 0.001, 0.999);
-    const evp = clamp(qLo * (1 - Math.min(0.6, hair)), 0.001, qLo);
-    const row = Object.assign({}, l, { qLo, evp, evLo: evLoOf(l), jointHaircut: Math.round(hair * 1e4) / 1e4 });
+    /* evp is the marginal lower bound: correlation moves the joint chance,
+       not a leg's own EV, so the haircut lives in jointEvp only and can
+       never throw a paying leg off the slip (page mirror: tnJointAdjust) */
+    const evp = qLo;
+    const jointEvp = clamp(qLo * (1 - Math.min(0.6, hair)), 0.001, qLo);
+    const row = Object.assign({}, l, { qLo, evp, jointEvp, evLo: evLoOf(l), jointHaircut: Math.round(hair * 1e4) / 1e4 });
     out.push(row); chosen.push(l);
   }
   return out;

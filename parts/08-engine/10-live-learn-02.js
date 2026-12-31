@@ -67,9 +67,14 @@ function tnEvMarginFor(group, market) {
   try { const c = tnEvMargins().cells[String(group || "other") + "|" + String(market || "")];
     return c && Number.isFinite(c.delta) ? Math.max(0, Math.min(0.05, c.delta)) : 0; } catch (_e) { return 0; }
 }
-/* parlay joint ranking (tennis side of shared SlipMix): evp becomes the
-   correlation-haircut lower-bound chance, so SlipMix worth/EV rank on joint
-   lower-bound EV. Joint chance/price/return are never shown. */
+/* parlay joint ranking (tennis side of shared SlipMix): evp is the leg's own
+   lower-bound chance (qLo, else win). Correlation with other legs changes
+   the JOINT chance, never a leg's own EV, so the haircut must not shrink
+   evp: evp feeds the SlipMix value gate (chance x price > 1) and the
+   booking re-check, and shrinking it threw every later same-league leg off
+   the unlimited slip. The haircut is kept as jointEvp/jointHaircut for
+   ranking information only (SlipMix's own repeat penalty mixes leagues and
+   markets). Joint chance/price/return are never shown. */
 function tnJointAdjust(groups) {
   const legs = [];
   (groups || []).forEach((gr, gi) => (gr.picks || []).forEach((x) => legs.push({ gr, gi, x,
@@ -80,7 +85,7 @@ function tnJointAdjust(groups) {
   legs.sort((a, b) => evLo(b) - evLo(a));
   const chosen = [], games = new Set();
   legs.forEach((l) => {
-    if (games.has(l.game)) { l.x.evp = Math.min(l.qLo, Number(l.x.evp) > 0 ? Number(l.x.evp) : l.qLo); return; }
+    if (games.has(l.game)) { l.x.evp = l.qLo; l.x.jointEvp = l.qLo; l.x.jointHaircut = 0; return; }
     games.add(l.game);
     let hair = 0;
     chosen.forEach((c) => {
@@ -88,7 +93,8 @@ function tnJointAdjust(groups) {
       if (c.market && c.market === l.market) hair += 0.12;
       l.players.forEach((p) => { if (c.players.includes(p)) hair += 0.25; });
     });
-    l.x.evp = Math.max(0.001, Math.min(l.qLo, l.qLo * (1 - Math.min(0.6, hair))));
+    l.x.evp = l.qLo;
+    l.x.jointEvp = Math.max(0.001, Math.min(l.qLo, l.qLo * (1 - Math.min(0.6, hair))));
     l.x.jointHaircut = Math.round(hair * 1e4) / 1e4;
     chosen.push(l);
   });

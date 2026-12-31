@@ -66,6 +66,14 @@ if (L) {
   const ranked = L.rankJointLegs(legs.concat([{ game: "g1", league: "ATP X", market: "gh", players: ["A", "B"], p: 0.9, qLo: 0.85, price: 1.5, push: 0, grade: "A" }]), { minGrade: "B" });
   ok("rank: one leg per game, grade filter, evp is lower-bound based",
     ranked.filter((r) => r.game === "g1").length === 1 && ranked.every((r) => r.evp > 0 && r.evp <= r.qLo + 1e-9), ranked);
+  /* Correlation changes the joint chance, never a leg's own (marginal) EV:
+     evp feeds the SlipMix value gate and the booking re-check, so the
+     haircut must not shrink it or same-league legs are thrown off an
+     unlimited slip (slip-size / slip-mix page tests). Haircut stays as
+     jointEvp/jointHaircut for ranking information only. */
+  ok("evp stays the marginal lower bound; haircut is joint-only",
+    ranked.every((r) => Math.abs(r.evp - r.qLo) < 1e-9)
+    && ranked.some((r) => r.jointHaircut > 0 && r.jointEvp < r.evp), ranked);
   ok("joint model shows nothing: no display fields", !("shown" in joint) && !("return" in joint));
 
   /* 6 drift/rollback/storage */
@@ -95,6 +103,18 @@ ok("price gate uses learned margin + stale margin, push counted",
   /evMargin/.test(ev) && /STALE_MARGIN/.test(ev));
 const parlay = file("parts/14-auto-parlay/06-render-all-games.js") + file("parts/14-auto-parlay/02-load.js");
 ok("parlay candidates carry qLo and joint ranking sets evp", /qLo/.test(parlay) && /tnJointAdjust/.test(parlay));
+{ /* page tnJointAdjust, run for real: three same-league same-market legs
+     that each pay on their lower bound must all keep evp = qLo */
+  const src = file("parts/08-engine/10-live-learn.js");
+  const fn = src.slice(src.indexOf("function tnJointAdjust"));
+  const tnJointAdjust = eval("(" + fn.slice(0, fn.indexOf("\n/* court-speed")) + ")");
+  const mk = (home, away) => ({ g: { league: "atp-test", home, away },
+    picks: [{ marketKey: "tg", win: 0.65, qLo: 0.58, paid: 1.9 }] });
+  const groups = tnJointAdjust([mk("A", "B"), mk("C", "D"), mk("E", "F")]);
+  ok("page joint adjust: evp is marginal qLo for every leg, haircut joint-only",
+    groups.every((gr) => Math.abs(gr.picks[0].evp - 0.58) < 1e-9 && gr.picks[0].evp * 1.9 > 1)
+    && groups[2].picks[0].jointHaircut > 0 && groups[2].picks[0].jointEvp < 0.58,
+    groups.map((gr) => gr.picks[0])); }
 const ctx = file("parts/08-engine/09-shadow-context.js");
 ok("v5 court-speed term fed from edition state", /courtSpeed/.test(ctx));
 ok("evidence route reports liveLearn counts-only + drift + budget",
