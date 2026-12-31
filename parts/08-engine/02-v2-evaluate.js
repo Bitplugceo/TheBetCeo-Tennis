@@ -59,7 +59,7 @@ function tnMainLadder(k) {
    a pick that is hardly better than a coin toss is not played. */
 function tnHonestRows(rows, cat) {
   const H = tnForm.honest(); if (!H || H.state !== "LIVE") return rows;
-  (rows || []).forEach((row) => { if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1)) return;
+  (rows || []).forEach((row) => { if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1) || row.calibLive) return; /* Batch 6: live hierarchical calibration replaces honest for its markets, never both */
     const first = row.side === "OVER" || row.side === "A", of = (p) => (first ? p : 1 - p), main = row.midDiff !== undefined && Number.isFinite(Number(row.midDiff)) ? 0.5 + Number(row.midDiff) : row.pSide, h1 = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(row.pSide)); if (h1 === null || !Number.isFinite(h1)) return; const h = first ? h1 : 1 - h1;
     /* the interval ends go through the same honest turn, so the range stays honest too */
     if (row.qLo > 0 && row.qHi > 0) { const end = (q) => { const e = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(q)); return e === null || !Number.isFinite(e) ? q : first ? e : 1 - e; }; const a = end(row.qLo), b = end(row.qHi); row.qLo = Math.max(0.001, Math.min(h, a, b)); row.qHi = Math.min(0.999, Math.max(h, a, b)); }
@@ -93,7 +93,13 @@ function tnPriceRows(rows) {
     row.paid = s && age <= 90 * 60e3 && age >= -5 * 60e3 ? s.paid || null : null; row.priceReceipt = tnReceipt(row, L, row.paid);
     if (row.pick === "NO PLAY") return;
     const push = Number.isFinite(Number(row.push)) ? Number(row.push) : 0, ev = row.paid && push >= 0 && push < 1 ? (1 - push) * (row.pSide * row.paid - 1) : null;
-    const why = !row.paid ? PriceRule.NO_PRICE : ev === null || ev <= (stale ? STALE_MARGIN : 0) ? (stale && ev !== null && ev > 0 ? "The price for this pick was read a while ago and the edge is too small for a price of that age." : PriceRule.WHY) : "";
+    /* Batch 6 live: learned EV margin delta(group, market) on top of locked zero;
+       stale-quote margin stays. qLo-based EV recorded for the margin learner. */
+    const evMargin = typeof tnEvMarginFor === "function" ? tnEvMarginFor(window.__tnGroup, row.marketKey) : 0;
+    row.evMargin = evMargin;
+    row.evLo = row.paid && row.qLo > 0 && push >= 0 && push < 1 ? (1 - push) * (row.qLo * row.paid - 1) : null;
+    const needEv = Math.max(stale ? STALE_MARGIN : 0, evMargin);
+    const why = !row.paid ? PriceRule.NO_PRICE : ev === null || ev <= needEv ? (stale && ev !== null && ev > 0 ? "The price for this pick was read a while ago and the edge is too small for a price of that age." : evMargin > 0 && ev !== null && ev > 0 ? "The edge is too small for what this league and market have proved." : PriceRule.WHY) : "";
     if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
   return rows;
 }
@@ -159,7 +165,8 @@ function tnAltListedRows(rows, atLine) {
       const push = Number.isFinite(Number(cand.push)) ? Number(cand.push) : 0;
       if (!(push >= 0 && push < 1) || !(cand.pSide > 0 && cand.pSide < 1)) return;
       const ev = (1 - push) * (cand.pSide * Number(s.paid) - 1);
-      if (!(ev > (stale ? STALE_MARGIN : 0))) return;
+      const evMargin = typeof tnEvMarginFor === "function" ? tnEvMarginFor(window.__tnGroup, row.marketKey) : 0;
+      if (!(ev > Math.max(stale ? STALE_MARGIN : 0, evMargin))) return;
       const dist = Math.abs(Number(L.line) - Number(row.line));
       if (!best || ev > best.ev + 1e-12 || (Math.abs(ev - best.ev) <= 1e-12 && dist < best.dist)) best = { cand, L, paid: Number(s.paid), ev, dist };
     });

@@ -13,7 +13,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 4 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
 | 06 | **Last matches (form) and head to head** | [`parts/06-form-and-meetings`](parts/06-form-and-meetings) | 3 |
-| 08 | **The engine: the numbers behind a prediction** | [`parts/08-engine`](parts/08-engine) | 9 |
+| 08 | **The engine: the numbers behind a prediction** | [`parts/08-engine`](parts/08-engine) | 10 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 6 |
 | 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 9 |
 | 11 | **Settling picks: win, loss, push** | [`parts/11-settle-picks`](parts/11-settle-picks) | 3 |
@@ -25,7 +25,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
 | 19 | **Server** | [`parts/19-server`](parts/19-server) | 9 |
 | 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 22 |
-| 21 | **Server: its other files** | [`worker`](worker) | 28 |
+| 21 | **Server: its other files** | [`worker`](worker) | 29 |
 | 22 | **App: service worker and small pages** | front folder | 2 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 45 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 8 |
@@ -78,7 +78,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>08. The engine: the numbers behind a prediction</b> (9)</summary>
+<summary><b>08. The engine: the numbers behind a prediction</b> (10)</summary>
 
 - [parts/08-engine/01-form.js](parts/08-engine/01-form.js)
 - [parts/08-engine/02-v2-evaluate.js](parts/08-engine/02-v2-evaluate.js)
@@ -89,6 +89,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [parts/08-engine/07-tn-v2-learn-css.js](parts/08-engine/07-tn-v2-learn-css.js)
 - [parts/08-engine/08-shadow-core.js](parts/08-engine/08-shadow-core.js)
 - [parts/08-engine/09-shadow-context.js](parts/08-engine/09-shadow-context.js)
+- [parts/08-engine/10-live-learn.js](parts/08-engine/10-live-learn.js)
 
 </details>
 
@@ -250,7 +251,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (28)</summary>
+<summary><b>21. Server: its other files</b> (29)</summary>
 
 - [worker/aim.js](worker/aim.js)
 - [worker/book-lines.js](worker/book-lines.js)
@@ -266,6 +267,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [worker/league-trust.js](worker/league-trust.js)
 - [worker/lines-sport.js](worker/lines-sport.js)
 - [worker/lines.js](worker/lines.js)
+- [worker/live-learn.js](worker/live-learn.js)
 - [worker/lock-instance.js](worker/lock-instance.js)
 - [worker/match-list.js](worker/match-list.js)
 - [worker/push.js](worker/push.js)

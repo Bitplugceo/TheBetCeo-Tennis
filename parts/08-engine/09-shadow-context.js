@@ -109,7 +109,9 @@ function tnContextTerms(cal, C, base) {
       + 0.002 * Math.max(-25, Math.min(25, (Number(weather.tempC) || 20) - 20))
       + (venue ? 0.05 * venue.altitudeM / 1000 : 0)));
   }
-  return { feats, venue, indoor, weatherKnown, weatherTermC,
+  const courtSpeed = typeof tnCourtSpeedFor === "function" ? tnCourtSpeedFor(fixture.league || fixture.tournament || (typeof curLeague === "function" && curLeague() ? curLeague().name : "")) : null;
+  const courtSpeedTermC = typeof tnCourtSpeedTermC === "function" ? tnCourtSpeedTermC(courtSpeed) : 0;
+  return { feats, venue, indoor, weatherKnown, weatherTermC, courtSpeed, courtSpeedTermC,
     summary: { features: Object.fromEntries(Object.entries(feats).map(([k, v]) => [k, { known: v.known, termD: v.termD }])),
       venue: venue ? { city: venue.city, provenance: venue.provenance } : null,
       weather: { known: weatherKnown, ageMin: null, reason: indoor === true ? "indoor_no_weather" : weatherKnown ? "met_forecast" : "weather_unknown" },
@@ -124,7 +126,7 @@ function tnContextCandidates(cal, C, cands) {
     d: Math.max(-2.5, Math.min(2.5, base.d + termD)), sigR: Math.min(1.5, Math.sqrt(sig0 * sig0 + sigAdd * sigAdd)),
     n: base.n, nEff: base.nEff, live: true, src });
   const out = {};
-  if (ctx.venue) out.v5 = mk(0, 0, 0, "LIVE venue/court-speed (" + ctx.venue.city + ", " + ctx.venue.provenance + ")");
+  if (ctx.venue) out.v5 = mk(0, ctx.courtSpeedTermC || 0, ctx.courtSpeed ? 0 : 0.02, "LIVE venue/court-speed (" + ctx.venue.city + ", " + ctx.venue.provenance + (ctx.courtSpeed ? ", edition n " + ctx.courtSpeed.n : ", edition unknown") + ")");
   out.t5 = mk(0, ctx.weatherTermC, ctx.weatherKnown ? 0 : 0.03, "LIVE weather/altitude (" + ctx.summary.weather.reason + ")");
   out.l5 = mk(f.load.termD + f.absence.termD + f.retirement.termD, 0, f.load.known ? 0 : 0.02, "LIVE load/rest/absence/retirement");
   if (f.h2h.known) out.y5 = mk(f.h2h.termD, 0, 0.02, "LIVE bio/style/H2H (H2H known)");
@@ -138,9 +140,9 @@ function tnApplyLiveContext(sel, ctx) {
   const f = ctx.feats;
   const termD = f.load.termD + f.absence.termD + f.retirement.termD + f.h2h.termD + f.tournament.termD;
   const unknown = [f.load, f.h2h, f.bio].filter((x) => !x.known).length + (ctx.weatherKnown ? 0 : 1);
-  return Object.assign({}, sel, { c: Math.max(-0.5, Math.min(3, sel.c + ctx.weatherTermC)),
+  return Object.assign({}, sel, { c: Math.max(-0.5, Math.min(3, sel.c + ctx.weatherTermC + (ctx.courtSpeedTermC || 0))),
     d: Math.max(-2.5, Math.min(2.5, sel.d + termD)),
     sigR: Math.min(1.5, Math.sqrt((Number(sel.sigR) || 0.3) ** 2 + (0.02 * unknown) ** 2)),
-    contextTermD: termD, contextTermC: ctx.weatherTermC,
+    contextTermD: termD, contextTermC: ctx.weatherTermC + (ctx.courtSpeedTermC || 0), courtSpeedTermC: ctx.courtSpeedTermC || 0,
     src: (sel.src || "") + " + LIVE context (load/absence/retirement/H2H/weather, placeholder coefficients)" });
 }

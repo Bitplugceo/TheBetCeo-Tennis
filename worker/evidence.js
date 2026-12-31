@@ -174,7 +174,7 @@ export function dailyCoverageReport(input) {
     tournaments: tn, registrySurfaceKnownPct: pct(tn.surfaceKnown || 0, tn.editions || 0), registryFormatKnownPct: pct(tn.formatKnown || 0, tn.editions || 0),
     predictions: pr, closing: cl,
     intervalCoverage: (input && input.intervalCoverage) || null, /* Batch 4: counts only */
-    shadow: (input && input.shadow) || null, closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
+    shadow: (input && input.shadow) || null, liveLearn: (input && input.liveLearn) || null, /* Batch 6 counts only */ closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
       (cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) + (cl.bySlot.missed || 0) : 0)),
     puts };
 }

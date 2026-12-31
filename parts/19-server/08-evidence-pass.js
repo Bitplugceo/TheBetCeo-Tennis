@@ -8,6 +8,7 @@ import { closingRowsFor, closingCounts } from "./closing.js";
 import { predictionEvidenceRow, writeEvidenceRows, dailyCoverageReport, mergeCounters, intervalCoverageCounters } from "./evidence.js";
 import { promotionJudge, applyPromotion, LIVE_FLAGS } from "./shadow-core.js";
 import { metFetch } from "./context.js";
+import { fitHierCalibration, calibrationDemotions, learnEvMargins, leagueMonitor, driftReport, storageBudget, settledLearnRows } from "./live-learn.js";
 import { booksRead } from "./books.js";
 
 const EVIDENCE_DAY = (t) => new Date(t).toISOString().slice(0, 10);
@@ -101,12 +102,25 @@ export async function evidenceReportRoute(env, url, json) {
   const judge = promotionJudge(settled, closingAll, (stored && stored.flags) || LIVE_FLAGS);
   const applied = applyPromotion((stored && stored.flags) || LIVE_FLAGS, judge);
   await putJson(env, "evidence/live-flags.json", { v: 1, at: Date.now(), flags: applied.flags, actions: applied.actions });
+  /* Batch 6 live learning report: calibration cells/curves, EV margins, league
+     monitor, drift alarms, storage budget estimate, court-speed editions.
+     Counts/means only; no price value stands in it. */
+  const learn = settledLearnRows(settled, closingAll);
+  const calib = fitHierCalibration(learn.calibRows);
+  const trust = (await getJson(env, "league-trust.json", null)).value;
+  const budget = storageBudget({ putsEstimate: predictions.length + closingAll.length, getsEstimate: null });
+  const liveLearn = { calibration: { n: calib.n, cells: Object.fromEntries(Object.entries(calib.cells)
+      .filter(([k]) => k.includes("|")).map(([k, c]) => [k, { n: c.n, live: c.live, curve: c.curve }])) ,
+      demotions: calibrationDemotions(calib, learn.calibRows.slice(-400)) },
+    margins: learnEvMargins(learn.marginRows), monitor: leagueMonitor(trust, judge.cells),
+    drift: driftReport(judge, { intervalCoverage: intervalCoverageCounters(settled) }),
+    storage: budget, courtSpeed: learn.courtSpeed };
   return json({ ok: true, passes: cov && cov.passes || 0, report: dailyCoverageReport({ day, coverage: cov && cov.counters,
     intervalCoverage: intervalCoverageCounters(settled),
     shadow: { settledRecords: settled.filter((r) => r.result && r.result.sets).length, cells: judge.cells, actions: applied.actions, flags: applied.flags },
     identity: identityCounts(players), tournaments: tournamentCounts(tours),
     predictions: { rows: predictions.length, shadowRows: predictions.filter((r) => r.qualityFlags && r.qualityFlags.includes("background")).length },
-    closing: closingCounts(closing), puts: { day: null, budgetPct: null } }) });
+    closing: closingCounts(closing), liveLearn, puts: { day: budget.putsPct, budgetPct: budget.budgetPct, estimate: true } }) });
 }
 
 export async function weatherRoute(env, url, json) {

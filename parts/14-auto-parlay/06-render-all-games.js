@@ -56,6 +56,7 @@
     });
 
     /* LOCKED NOTE #43: chosen by the owner, see LOCKED-NOTES.md. */
+    if (typeof tnJointAdjust === "function") { try { tnJointAdjust(groups); } catch (_jE) {} } /* Batch 6 joint lower-bound EV ranking, tennis side */
     groups = SlipMix.table(groups, S.cfg.legs, ctx.sortTime === true || S.cfg.rankBy === "TIME"); var evOut = groups.filter(function (gr) { return gr.off; }).length;
     ctx.tableSel = groups.filter(function (gr) { return !gr.off; }).map(function (gr) {
       var lockPick = gr.main; /* the pick that carries the lock in the table goes into the parlay */

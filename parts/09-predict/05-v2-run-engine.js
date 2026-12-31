@@ -50,6 +50,8 @@ function tnV2RunEngine() {
     const shifted = (sgn) => tnV2Evaluate(TNEngine.marginals(tnV2Distribution(Object.assign({}, cal, { c: sel.c }), sel.d + sgn * 1.2816 * sigEff, 0, format)), atLines, conf, CB.use);
     tnAttachIntervals(rows, shifted(-1), shifted(1), { model: use, n: Array.isArray(sel.n) ? sel.n.slice() : null, categoryN: C.n, serveN: cands["s" + TN_V2.window] && cands["s" + TN_V2.window].serve ? cands["s" + TN_V2.window].serve.n : null, sigR: Math.round(sigEff * 1e4) / 1e4 });
   } catch (_intE) { console.warn("interval:", _intE); }
+  window.__tnGroup = tnLeagueGroup(lg.cat, lg.name);
+  try { tnApplyLiveCalibration(rows, window.__tnGroup, use); } catch (_calE) { console.warn("live calibration:", _calE); }
   tnHonestRows(rows, lg.cat);
   tnPriceRows(rows); /* re-asked at the honest chance / alternate line; a NO PLAY row is untouched */
   const pts = sel.pts || TNEngine.pointsFromGap(sel.c, sel.d);
@@ -64,7 +66,7 @@ function tnV2RunEngine() {
     }
     byWindow[k] = { d: x.d, c: x.c, sigR: x.sigR, n: x.n, nEff: x.nEff !== undefined ? x.nEff : Array.isArray(x.n) ? Math.min(x.n[0], x.n[1]) : null, probs }; });
   const sv = cands["s" + TN_V2.window] ? cands["s" + TN_V2.window].serve : null;
-  const model = { build: TN_V2.build, engine: TNEngine.VERSION, C, cal, format, st, sigR, pts, M, conf, byWindow, lost: D.lost, W, use, context: window.__tnContext ? window.__tnContext.summary : null, serve: sv, useServe: use === "s" + TN_V2.window, calib: CB, blend: BW, params: { tau: tnV2P("tau"), n0: tnV2P("n0"), h2hK: tnV2P("h2hK") } };
+  const model = { build: TN_V2.build, engine: TNEngine.VERSION, C, cal, format, st, sigR, pts, M, conf, byWindow, lost: D.lost, W, use, context: window.__tnContext ? window.__tnContext.summary : null, serve: sv, useServe: use === "s" + TN_V2.window, calib: CB, liveLearn: { group: window.__tnGroup, calibrated: rows.filter((r) => r.calibLive).length, pMarketKnown: rows.filter((r) => r.pMarket > 0).length }, blend: BW, params: { tau: tnV2P("tau"), n0: tnV2P("n0"), h2hK: tnV2P("h2hK") } };
   g_tnV2Last = { lg, nameA, nameB, model, rows, at: Date.now() };
   window.__tnLastModel = { league: lg.name, bo, model, C };
   rows.forEach((r) => { r.model = model; });
