@@ -228,7 +228,7 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const T = window.BBAutoParlay._t; T.load(); const S = T.state();
     const lo = T.leagueOptions().map((x) => [x.t, x.n]);
     const dk = T.dayKeyOf(S.cfg.day); await T.probeAvailableLeagues(dk, { showProgress: false }); const avail = Object.assign({}, T.availableMap(dk));
-    const g = (o) => Object.assign({ home: "Fernandez, Bruno", away: "Ambrogi, Luciano Emanuel", eventDate: new Date(Date.now() + 3 * 3600e3).toISOString(), key: "k" + Math.random() }, o);
+    const g = (o) => Object.assign({ home: "Fernandez, Bruno", away: "Ambrogi, Luciano Emanuel", eventDate: new Date(Date.now() + 3 * 3600e3).toISOString(), key: "k" + Math.random() }, o, { best: Object.assign({ evp: 0.75 }, o.best) }); /* a leg is booked only when its chance still pays at the price of now */
     const legOk = g({ best: { marketKey: "tg", side: "OVER", pick: "OVER 22.5", line: 22.5, book: { eventId: "sr:match:77651972", marketId: "189", specifier: "total=22.5", outcomeId: "12" } } });
     const legMoved = g({ best: { marketKey: "gh", side: "B", pick: "Ambrogi -3.5", line: 3.5, book: { eventId: "sr:match:77651972", marketId: "187", specifier: "hcp=3.5", outcomeId: "1715" } } });
     const legGone = g({ best: { marketKey: "tg", side: "OVER", pick: "OVER 30.5", line: 30.5, book: { eventId: "sr:match:77651972", marketId: "189", specifier: "total=30.5", outcomeId: "12" } } });
