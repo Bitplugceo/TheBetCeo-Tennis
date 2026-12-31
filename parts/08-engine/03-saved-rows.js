@@ -29,6 +29,7 @@ function tnSavedRows(ev, lg) {
     /* its line was there when the prediction was saved and is gone now: predicted again */
     if (!q) { if (z && z.ln !== null && z.ln !== undefined) return null; continue; }
     if (!z || Number(z.ln) !== Number(q.line)) return null;
+    if (z.pk && !PriceRule.price(z.pd)) return null; /* a pick saved without its price (before the owner's order of 31 December 2026): predicted again */
     /* saved beside the main line, before the order "no buffer": predicted again */
     if (Number(z.pl) !== Number(z.ln) && (!Number.isInteger(Number(z.ln)) || Math.abs(Number(z.pl) - Number(z.ln)) > 0.5)) return null;
     if (z.nd !== null && Math.abs(Number(z.nd) - tnMinEdgeFor(lg.name, m.k)) > 1e-3) return null;

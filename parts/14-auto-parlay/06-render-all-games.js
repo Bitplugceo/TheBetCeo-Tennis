@@ -56,7 +56,7 @@
     });
 
     /* LOCKED NOTE #43: chosen by the owner, see LOCKED-NOTES.md. */
-    groups = SlipMix.table(groups, S.cfg.legs, S.cfg.ev, ctx.sortTime === true || S.cfg.rankBy === "TIME"); var evOut = groups.filter(function (gr) { return gr.off; }).length;
+    groups = SlipMix.table(groups, S.cfg.legs, ctx.sortTime === true || S.cfg.rankBy === "TIME"); var evOut = groups.filter(function (gr) { return gr.off; }).length;
     ctx.tableSel = groups.filter(function (gr) { return !gr.off; }).map(function (gr) {
       var lockPick = gr.main; /* the pick that carries the lock in the table goes into the parlay */
       var cal = { p: fin(lockPick.win) ? Number(lockPick.win) : 0, raw: fin(lockPick.win) ? Number(lockPick.win) : 0,
@@ -112,7 +112,7 @@
       }
     });
     if (ctx.fullView !== true && liveRows.length) rows.push.apply(rows, liveRows);
-    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">' + "Qualifying plays · " + groups.length + " · Selected legs · " + slipSel().length + " (" + (ctx.sortTime === true || S.cfg.rankBy === "TIME" ? "TIME" : "WIN") + SlipMix.said(evOut, S.cfg.ev) + ")" + '</div>' : '';
+    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">' + "Qualifying plays · " + groups.length + " · Selected legs · " + slipSel().length + " (" + (ctx.sortTime === true || S.cfg.rankBy === "TIME" ? "TIME" : "WIN") + SlipMix.said(evOut) + ")" + '</div>' : '';
     wrap.innerHTML = countHead + '<div class="apTblWrap"><table id="apAllTbl"' + (ctx.fullView === true ? ' class="apFull"' : '') + '><thead><tr>'
       + '<th>Time</th><th>League</th><th>Match</th><th>Market</th><th>Line</th><th>Pick</th><th>Grade</th><th>Win%</th>'
       + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';

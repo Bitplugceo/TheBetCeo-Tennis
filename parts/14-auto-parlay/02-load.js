@@ -40,13 +40,13 @@
   }
 
 /* LOCKED NOTE #23: chosen by the owner, see LOCKED-NOTES.md. */
-  function freshCfg() { return { legs: 8, day: 0, leagues: [], minGrade: "B", rankBy: "WIN", ev: "OFF" }; }
+  function freshCfg() { return { legs: 8, day: 0, leagues: [], minGrade: "B", rankBy: "WIN" }; }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { s = null; }
     if (!s || typeof s !== "object" || s.v !== 1) s = { v: 1 };
     s.cfg = Object.assign(freshCfg(), s.cfg && typeof s.cfg === "object" ? s.cfg : {});
-    s.cfg.legs = clampInt(s.cfg.legs, 1, 50, 8);
+    s.cfg.legs = clampInt(s.cfg.legs, 1, SlipMix.MAX, SlipMix.MAX);
     s.cfg.day = s.cfg.day === 1 ? 1 : 0;
     if (!Array.isArray(s.cfg.leagues)) s.cfg.leagues = [];
     s.cfg.leagues = s.cfg.leagues.filter(function (v, i, a) { return typeof v === "string" && v && a.indexOf(v) === i; });
@@ -55,7 +55,7 @@
        ranked by calibrated win chance. */
     delete s.cfg.ttlH; delete s.cfg.diversify; delete s.cfg.skipNegEv; delete s.cfg.onlyPriced; delete s.odds;
     s.cfg.rankBy = [ "WIN", "TIME" ].indexOf(String(s.cfg.rankBy || "WIN").toUpperCase()) >= 0 ? String(s.cfg.rankBy || "WIN").toUpperCase() : "WIN";
-    s.cfg.ev = SlipMix.level(s.cfg.ev);
+    delete s.cfg.ev;
     if (s.finalEligibilityVersion !== 2) {
       Object.keys(s.games || {}).forEach(function (k) { var g = s.games[k]; if (g && (g.status === "play" || g.status === "noplay")) { g.status = "pending"; g.best = null; g.alts = []; g.err = "Re-run once: final 7/10 + H2H verification has been upgraded."; } });
       s.finalEligibilityVersion = 2;

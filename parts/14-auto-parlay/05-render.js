@@ -80,7 +80,6 @@
     }
     markSeg("apGradeSeg", function (b) { return b.dataset.g === S.cfg.minGrade; });
     markSeg("apRankSeg", function (b) { return b.dataset.r === (S.cfg.rankBy || "WIN"); });
-    markSeg("apEvSeg", function (b) { return b.dataset.e === SlipMix.level(S.cfg.ev); });
     var sortBtn = $("apSortTime"); if (sortBtn) { sortBtn.classList.toggle("on", ctx.sortTime === true); sortBtn.setAttribute("aria-pressed", ctx.sortTime === true ? "true" : "false"); }
 
     $("apLeaguesBtn").textContent = S.cfg.leagues.length ? "Leagues (" + S.cfg.leagues.length + ")" : "Leagues";

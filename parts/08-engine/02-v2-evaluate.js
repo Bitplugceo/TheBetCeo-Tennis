@@ -65,13 +65,13 @@ function tnHonestRows(rows, cat) {
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
-/* the price of each pick at its own line, when the bookmaker shows one; a pick it can not pay is NO PLAY (shared/price-rule.js) */
+/* the price of each pick at its own line; without a price, or when the price does not pay, it is NO PLAY (shared/price-rule.js) */
 function tnPriceRows(rows) {
-  const raw = window.__bbSportyRaw, f = AppState.fixture; if (!raw || !f || String(raw.eventId) !== String(f.eventId)) return rows;
+  const raw = window.__bbSportyRaw, f = AppState.fixture, mine = !!raw && !!f && String(raw.eventId) === String(f.eventId);
   (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
-    const L = (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
+    const L = !mine ? null : (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
     row.paid = s ? s.paid || null : null;
-    if (row.pick !== "NO PLAY" && !PriceRule.keeps(row.pSide, row.paid)) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + PriceRule.WHY; } });
+    const why = row.pick === "NO PLAY" ? "" : PriceRule.stops(row.pSide, row.paid); if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
   return rows;
 }
 function tnV2HalfRows(rows, M, inputs, conf, calib) {
