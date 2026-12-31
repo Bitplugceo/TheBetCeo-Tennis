@@ -4,6 +4,7 @@
    merging silently. Tennis-only: categories, tours and surfaces are tennis facts.
    Rollback per piece: flag off below; rows already written stay, unread. */
 import { nameKey, genderOf } from "./results.js";
+import { venueFor } from "./context.js";
 
 export const EVIDENCE_FLAGS = { identity: "shadow", tournaments: "shadow", predictions: "shadow", closing: "shadow", coverage: "shadow" };
 export const EVIDENCE_RETENTION_DAYS = { predictions: 730, closing: 730, coverage: 400 };
@@ -85,7 +86,7 @@ function edition(tid, name, cat, source, at) {
   const gender = genderOf(cat, name) || "unknown";
   return { tid, name: name || "", cat: cat || "unknown", level: cat || "unknown", gender, qualifying: "unknown",
     surface: "unknown", indoor: "unknown", format: "unknown", finalSet: "unknown", noAd: "unknown",
-    venue: { name: null, city: null, country: null, altitudeM: null, tz: null }, version: 1, updatedAt: at,
+    venue: { name: null, city: null, country: null, lat: null, lon: null, altitudeM: null, indoor: null, roof: null, tz: null, provenance: null }, version: 1, updatedAt: at,
     provenance: { name: { source, observedAt: at }, gender: { source: "category-name", observedAt: at } } };
 }
 /* observations: [{tid, name, cat, surface?, indoor?, bestOf?, qualifying?, source, at}].
@@ -108,11 +109,20 @@ export function buildTournamentRegistry(observations, existing, now) {
     if (typeof o.qualifying === "boolean") fill("qualifying", o.qualifying);
     e.updatedAt = at;
   }
+  for (const e of Object.values(editions)) { /* Batch 5: venue seed, provenance-labelled, unknown stays unknown */
+    if (!e.venue || !e.venue.city) { const v = venueFor(e.name);
+      e.venue = v ? { name: v.name, city: v.city, country: v.country, lat: v.lat, lon: v.lon, altitudeM: v.altitudeM,
+        indoor: v.indoor, roof: v.roof, tz: v.tz, provenance: v.provenance }
+        : { name: null, city: null, country: null, lat: null, lon: null, altitudeM: null, indoor: null, roof: null, tz: null, provenance: null };
+      if (v) e.provenance.venue = { source: v.provenance, observedAt: at0 }; } }
   return { v: 1, at: at0, flags: { tournaments: EVIDENCE_FLAGS.tournaments }, cats: CAT_SEED.slice(), editions };
 }
 export function tournamentCounts(reg) {
   const es = Object.values((reg && reg.editions) || {});
   const known = (f) => es.filter((e) => e[f] !== "unknown").length;
+  const venueKnown = es.filter((e) => e.venue && e.venue.city).length;
   return { editions: es.length, surfaceKnown: known("surface"), surfaceUnknown: es.length - known("surface"),
-    formatKnown: known("format"), formatUnknown: es.length - known("format"), indoorKnown: known("indoor"), qualifyingKnown: known("qualifying") };
+    formatKnown: known("format"), formatUnknown: es.length - known("format"), indoorKnown: known("indoor"),
+    indoorUnknown: es.length - known("indoor"), qualifyingKnown: known("qualifying"),
+    venueKnown, venueUnknown: es.length - venueKnown };
 }

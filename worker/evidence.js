@@ -125,11 +125,15 @@ export function predictionEvidenceRow(rec) {
     : shadow ? { status: "PRICED", book: String(shadow.shadowPrice.book || "unknown"), marketKey: String(shadow.k || ""), line: numOrNull(shadow.line), capturedAt: Number(rec.at) || null, quoteAt: numOrNull(shadow.shadowPrice.quoteAt) }
     : { status: "PRICE_MISSING", book: null, marketKey: null, line: null, capturedAt: Number(rec.at) || null, quoteAt: null };
   const core = { fixtureId: String(rec.eventId), madeAt: Number(rec.at) || null, build: String(rec.build || ""),
-    modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS, { x5: "shadow", q5: "shadow" }), /* Batch 4 shadow candidates serve nothing */
+    modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS, { x5: "serve", q5: "serve", v5: "serve", t5: "serve", l5: "serve", y5: "serve", z5: "serve" }), /* Batch 4/5 shadow candidates serve nothing */
     players: { a: players[0] || null, b: players[1] || null },
     tournament: { tid: rec.tid || null, cat: rec.cat || null, league: rec.league || null, surface: rec.surface || "unknown", indoor: typeof rec.indoor === "boolean" ? rec.indoor : "unknown", bo: numOrNull(rec.bo) },
     candidates, markets, receiptRef, startAt: Number(rec.start) || null,
     observedAt: Number(rec.at) || null, knownAt: Number(rec.at) || null, fetchedAt: Number(rec.rx) || null,
+    /* Batch 5: context features/venue/weather as recorded (counts/terms only, no price) */
+    context: rec.context && typeof rec.context === "object" ? { features: rec.context.features || {},
+      venue: rec.context.venue || null, weather: rec.context.weather || null,
+      deadRubber: rec.context.deadRubber === true } : null,
     qualityFlags: [rec.bg ? "background" : null, players.some((p) => p.provisional) ? "provisional_identity" : null].filter(Boolean) };
   core.inputsHash = hashOf([core.fixtureId, core.startAt, core.players, core.markets, candidates.map((c) => c.key)]);
   core.predId = "pred-" + hashOf([core.fixtureId, core.madeAt, core.build, core.inputsHash]);

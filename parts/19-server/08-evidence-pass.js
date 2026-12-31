@@ -6,7 +6,8 @@
 import { buildIdentityRegistry, buildTournamentRegistry, identityCounts, tournamentCounts, hashOf, EVIDENCE_FLAGS, EVIDENCE_RETENTION_DAYS } from "./registry.js";
 import { closingRowsFor, closingCounts } from "./closing.js";
 import { predictionEvidenceRow, writeEvidenceRows, dailyCoverageReport, mergeCounters, intervalCoverageCounters } from "./evidence.js";
-import { promotionJudge, applyPromotion, SHADOW_FLAGS } from "./shadow-core.js";
+import { promotionJudge, applyPromotion, LIVE_FLAGS } from "./shadow-core.js";
+import { metFetch } from "./context.js";
 import { booksRead } from "./books.js";
 
 const EVIDENCE_DAY = (t) => new Date(t).toISOString().slice(0, 10);
@@ -96,12 +97,27 @@ export async function evidenceReportRoute(env, url, json) {
   const dayEnd = Date.parse(day + "T23:59:59Z");
   const settled = await readRange(env, "ledger", dayEnd - 180 * 864e5, dayEnd, (r) => r.eventId, (r) => Number(r.at) || 0).catch(() => []);
   const closingAll = await readRange(env, "evidence/closing", dayEnd - 180 * 864e5, dayEnd, (r) => r.closeId, (r) => r.capturedAt).catch(() => []);
-  const judge = promotionJudge(settled, closingAll, SHADOW_FLAGS);
-  const applied = applyPromotion(SHADOW_FLAGS, judge);
+  const stored = (await getJson(env, "evidence/live-flags.json", null)).value;
+  const judge = promotionJudge(settled, closingAll, (stored && stored.flags) || LIVE_FLAGS);
+  const applied = applyPromotion((stored && stored.flags) || LIVE_FLAGS, judge);
+  await putJson(env, "evidence/live-flags.json", { v: 1, at: Date.now(), flags: applied.flags, actions: applied.actions });
   return json({ ok: true, passes: cov && cov.passes || 0, report: dailyCoverageReport({ day, coverage: cov && cov.counters,
     intervalCoverage: intervalCoverageCounters(settled),
     shadow: { settledRecords: settled.filter((r) => r.result && r.result.sets).length, cells: judge.cells, actions: applied.actions, flags: applied.flags },
     identity: identityCounts(players), tournaments: tournamentCounts(tours),
     predictions: { rows: predictions.length, shadowRows: predictions.filter((r) => r.qualityFlags && r.qualityFlags.includes("background")).length },
     closing: closingCounts(closing), puts: { day: null, budgetPct: null } }) });
+}
+
+export async function weatherRoute(env, url, json) {
+  const lat = Number(url.searchParams.get("lat")), lon = Number(url.searchParams.get("lon"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+    return json({ ok: false, error: "coords_required", weather: null }, 400);
+  const key = "evidence/weather/" + lat.toFixed(2) + "_" + lon.toFixed(2) + ".json";
+  const cache = hasStore(env) ? (await getJson(env, key, null)).value : null;
+  const day = EVIDENCE_DAY(Date.now());
+  const budgetCache = cache && cache.day === day ? cache : Object.assign({}, cache, { callsToday: 0, day });
+  const out = await metFetch({ lat, lon }, budgetCache, Date.now());
+  if (hasStore(env) && out.cache) await putJson(env, key, Object.assign({}, out.cache, { day }));
+  return json({ ok: true, weather: out.weather, reason: out.reason, calls: out.calls });
 }

@@ -14,7 +14,10 @@ const { logit, sigm } = TNEngine.util;
 const num = (v) => (v === null || v === undefined || v === "" || typeof v === "boolean" || !Number.isFinite(Number(v)) ? null : Number(v));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-export const SHADOW_FLAGS = Object.freeze({ x5: "shadow", q5: "shadow" });
+export const SHADOW_FLAGS = Object.freeze({ x5: "shadow", q5: "shadow", v5: "shadow", t5: "shadow", l5: "shadow", y5: "shadow", z5: "shadow" });
+/* Owner 31 Dec 2026 12:13: everything wired goes LIVE immediately, engine learns
+   from live results and auto-corrects. Default serve; judge demotes on harm. */
+export const LIVE_FLAGS = Object.freeze({ x5: "serve", q5: "serve", v5: "serve", t5: "serve", l5: "serve", y5: "serve", z5: "serve" });
 /* placeholder constants, labelled simulated until shadow fits them (PEAK M1/M6/W3) */
 export const SHADOW_CONST = Object.freeze({
   serveK: 400,          /* shrinkage, in serve/return points (M1 placeholder start) */
@@ -203,7 +206,7 @@ export function promotionJudge(records, closingRows, flags) {
     if (!sets || !sets.length || !rec.windows) continue;
     const finalSets = sets.map((s, i) => [s[0], s[1], rec.result.mtb && i === sets.length - 1 ? "mtb" : ""]);
     const group = leagueGroup(rec.cat, rec.league), incumbent = rec.windows.p5 ? "p5" : "5";
-    for (const cand of ["x5", "q5"]) {
+    for (const cand of ["x5", "q5", "v5", "t5", "l5", "y5", "z5"]) { /* Batch 5 context candidates judged on the same §9.3 cells */
       if (!Array.isArray(rec.windows[cand]) || !Array.isArray(rec.windows[incumbent])) continue;
       for (const qc of rec.windows[cand]) {
         const qi = rec.windows[incumbent].find((x) => x.k === qc.k);
@@ -250,9 +253,11 @@ export function promotionJudge(records, closingRows, flags) {
     }
     if (!st.coverage || !st.coverage.covered) reasons.push("interval coverage");
     if (st.clv.n < bar.clvMinN || st.clv.lower95 === null || st.clv.lower95 <= bar.clvLowerMin) reasons.push("clv bar (n=" + st.clv.n + ")");
-    const harm = st.matches >= bar.demoteMinMatches && st.se !== null && st.gain < -bar.harmZ * st.se;
+    const calibBreach = st.calibration && (st.calibration.slope < bar.slope[0] || st.calibration.slope > bar.slope[1] || Math.abs(st.calibration.intercept) > bar.interceptMax);
+    const covBreach = st.coverage && st.coverage.n >= 100 && !st.coverage.covered;
+    const harm = st.matches >= bar.demoteMinMatches && ((st.se !== null && st.gain < -bar.harmZ * st.se) || calibBreach || covBreach);
     out.push({ candidate: cell.candidate, leagueGroup: cell.leagueGroup, market: cell.market,
-      flag: (flags && flags[cell.candidate + "|" + cell.leagueGroup + "|" + cell.market]) || "shadow",
+      flag: (flags && flags[cell.candidate + "|" + cell.leagueGroup + "|" + cell.market]) || (flags && flags[cell.candidate]) || "serve",
       rows: st.rows, matches: st.matches, gain: st.gain, se: st.se, spanDays: Math.round(st.spanDays),
       tournaments: st.tournaments, calibration: st.calibration, coverage: st.coverage, clv: st.clv,
       windows: windows.map((w) => ({ matches: w.matches, gain: w.gain, se: w.se })),
@@ -265,12 +270,13 @@ export function promotionJudge(records, closingRows, flags) {
 /* decision 21: proven cells promote automatically, harmed serving cells demote;
    every other cell stays shadow. Returns new flags + counts, mutates nothing. */
 export function applyPromotion(flags, judge) {
-  const next = Object.assign({}, SHADOW_FLAGS, flags || {});
+  const next = Object.assign({}, LIVE_FLAGS, flags || {});
   let promoted = 0, demoted = 0;
   for (const cell of (judge && judge.cells) || []) {
     const key = cell.candidate + "|" + cell.leagueGroup + "|" + cell.market;
-    if (cell.verdict === "pass" && next[key] !== "serve") { next[key] = "serve"; promoted++; }
-    else if (cell.harm && next[key] === "serve") { next[key] = "shadow"; demoted++; }
+    const current = next[key] || next[cell.candidate] || "serve";
+    if (cell.verdict === "pass" && current !== "serve") { next[key] = "serve"; promoted++; }
+    else if (cell.harm && current === "serve") { next[key] = "shadow"; demoted++; }
   }
   return { flags: next, actions: { promoted, demoted } };
 }

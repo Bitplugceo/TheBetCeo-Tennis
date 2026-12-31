@@ -7,7 +7,7 @@ same("seed is 26 tours, 13 cats",[TOUR_SEED.length,CAT_SEED.length],[26,13]);
 const reg=buildTournamentRegistry([],null,now);
 const slam=Object.values(reg.editions).find(e=>/Wimbledon Men/.test(e.name));
 ok("seeded edition exists",!!slam,slam);
-same("unknown surface/format/indoor stay unknown, never guessed",[slam.surface,slam.format,slam.finalSet,slam.indoor,slam.venue.city],["unknown","unknown","unknown","unknown",null]);
+same("unknown surface/format/indoor stay unknown; venue seed labelled (Batch 5)",[slam.surface,slam.format,slam.finalSet,slam.indoor,slam.venue.city,slam.venue.provenance],["unknown","unknown","unknown","unknown","London","seed_unverified"]);
 ok("seed provenance recorded",slam.provenance.name.source==="embedded-2026-12-31",slam.provenance);
 /* observation fills only proven fields, with provenance */
 const reg2=buildTournamentRegistry([

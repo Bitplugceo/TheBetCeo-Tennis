@@ -25,6 +25,7 @@ export async function backendRoute(request, url, env, ctx, json) {
   if (p === "/tn/ledger") return ledgerRoute(request, url, env, json);
   if (p === "/tn/predictions") return predictionsRoute(env, json);
   if (p === "/tn/evidence") return evidenceReportRoute(env, url, json); /* Batch 2 counts-only coverage report */
+  if (p === "/tn/weather") return weatherRoute(env, url, json); /* Batch 5 MET Norway, cached/budgeted */
   if (p === "/tn/league-trust") return hasStore(env) ? json(Object.assign({}, await leagueTrustGet(env), { edges: await edgeLearnGet(env) /* both or none */ })) : json({ ok: false, error: "no_store" }, 503);
   if (p === "/tn/min-edge") return hasStore(env) ? json(await edgeLearnGet(env)) : json({ ok: false, error: "no_store" }, 503);
   if (p === "/tn/fast") return fastRoute(request, url, env, json);

@@ -55,7 +55,7 @@ function tnShadowServeCore(cal, X) {
   const pts = Math.min(A.pts, B.pts);
   return { c: (lA + lB) / 2, d: (lA - lB) / 2, sigR: clamp(Math.sqrt(varL(pA, A.pts) + varL(pB, B.pts)) / 2, 0.03, 1.2),
     n: [a.matches, b.matches], nEff: Math.round(pts * k / (pts + k)), pts: { pA, pB }, shadow: true,
-    src: `SHADOW serve/return core, last 5 (${a.matches} / ${b.matches} matches with statistics)` };
+    src: `LIVE serve/return core, last 5 (${a.matches} / ${b.matches} matches with statistics)` };
 }
 function tnShadowBridgeRating(cal, C, X) {
   /* q5: repaired ratings — no 4-day cliff, debut variance capped, surface variance
@@ -89,13 +89,15 @@ function tnShadowBridgeRating(cal, C, X) {
   const d = TNEngine.gapForShareLogit(c, x);
   const sigR = TNEngine.util.clamp(Math.sqrt(v + (sex === 2 ? R.tauW : R.tau)) / Math.max(0.2, TNEngine.shareSlope(c, d)), 0.03, 1.5);
   return { c, d, sigR, n: [A.p.n, B.p.n], nEff: Math.min(A.p.n, B.p.n), shadow: true,
-    src: `SHADOW bridge/repaired ratings (${A.p.n} / ${B.p.n} matches${A.bridged || B.bridged ? ", bridge prior" : ""})` };
+    src: `LIVE bridge/repaired ratings (${A.p.n} / ${B.p.n} matches${A.bridged || B.bridged ? ", bridge prior" : ""})` };
 }
 function tnShadowCandidates(cal, C, cands) {
   const out = {};
   try { const X = Object.assign({}, tnV2X(), { form: tnForm.of(tnV2X().fixture) });
-    const x5 = tnShadowServeCore(cal, X); if (x5) out.x5 = x5;
-    const q5 = tnShadowBridgeRating(cal, C, X); if (q5) out.q5 = q5;
+    const x5 = tnShadowServeCore(cal, X); if (x5) { x5.live = true; out.x5 = x5; }
+    const q5 = tnShadowBridgeRating(cal, C, X); if (q5) { q5.live = true; out.q5 = q5; }
+    if (typeof tnContextCandidates === "function") { const cc = tnContextCandidates(cal, C, Object.assign({}, cands, out));
+      window.__tnContext = cc.__ctx || null; delete cc.__ctx; Object.assign(out, cc); }
   } catch (_e) { /* shadow recording never breaks a prediction */ }
   return out;
 }

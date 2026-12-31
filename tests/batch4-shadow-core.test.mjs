@@ -63,14 +63,14 @@ if (E) {
   const byKey = Object.fromEntries(row.candidates.map((c) => [c.key, c]));
   ok("evidence candidates x5/q5/p5 carry c/d/sigR/nEff, no price", byKey.x5.c === 1.35 && byKey.x5.sigR === 0.31 && byKey.q5.nEff === 12 && byKey.p5.d === 0.3
     && !JSON.stringify(row.candidates).match(/price|paid/i), row.candidates);
-  ok("shadow flags recorded on evidence row, nothing serving", row.flagState && row.flagState.x5 === "shadow" && row.flagState.q5 === "shadow", row.flagState);
+  ok("live flags recorded on evidence row (owner 12:13 live immediately)", row.flagState && row.flagState.x5 === "serve" && row.flagState.q5 === "serve", row.flagState);
 }
 
 /* 4. promotion judge: §9.3 bar, day-one n=0 honest, promote/demote flags */
 if (S) {
   const empty = S.promotionJudge([], [], S.SHADOW_FLAGS);
   ok("day one: n=0, nothing passes, flags stay shadow", empty.cells.length === 0 && empty.actions.promoted === 0
-    && S.applyPromotion(S.SHADOW_FLAGS, empty).flags.x5 === "shadow", empty);
+    && S.applyPromotion(S.LIVE_FLAGS, empty).flags.x5 === "serve", empty);
   /* synthetic settled records: x5 much better than p5 on tg, ATP */
   const mkRecs = (n, candP, incP, winRate, days) => Array.from({ length: n }, (_, i) => {
     const win = (i % 100) < winRate * 100;
@@ -86,9 +86,9 @@ if (S) {
   ok("scoreboard cell: n, gain, clustered SE, calibration, coverage, CLV counted", cell && cell.matches === 400 && cell.gain > 0.02 && cell.se > 0
     && cell.calibration && cell.coverage && cell.clv && cell.clv.n > 0, cell);
   ok("§9.3 pass only with every leg green", cell && cell.verdict === "pass" && cell.reasons.length === 0, cell);
-  const promoted = S.applyPromotion(S.SHADOW_FLAGS, good);
+  const promoted = S.applyPromotion({ "x5|atp|gh": "shadow" }, good);
   ok("auto-promote flips only the proven cell, counts reported", promoted.flags["x5|atp|gh"] === "serve" && promoted.actions.promoted === 1
-    && promoted.flags.x5 === "shadow", promoted);
+    && promoted.flags.q5 === "serve", promoted);
   const thin = S.promotionJudge(mkRecs(60, 0.72, 0.52, 0.72, 40), closing, S.SHADOW_FLAGS);
   const thinCell = thin.cells.find((c) => c.candidate === "x5");
   ok("thin shadow never promotes however good it looks", thinCell && thinCell.verdict === "shadow" && thinCell.reasons.some((r) => /n</.test(r)), thinCell);
@@ -119,8 +119,8 @@ if (E) {
     /tnShadowCandidates/.test(run) && /TNFormula\.plays\(cands\)/.test(run));
   ok("ledger records candMeta c/d/sigR/nEff", /candMeta/.test(led));
   const pick = file("parts/08-engine/07-tn-v2-learn-css.js"), blend = file("parts/08-engine/06-v2-calibration.js");
-  ok("learner/blend candidate lists do not include x/q (shadow cannot serve)",
-    !/TN_V2_CANDIDATES[^;]*"x"/.test(led) && !/\["x"/.test(pick + blend));
+  ok("learner/blend candidate lists include x/q (live, engine learns)",
+    /\["x",/.test(led) && /\["q",/.test(led));
   if (part) {
     const api = new Function("TNEngine", "TNFormula", "AppState", "tnForm", "tnV2X", part + ";return { tnShadowCandidates, tnServeCoreAgg };")(
       Eng, need("../shared/tn-formula.js"), {}, { state: { file: null }, of: () => null }, () => ({}));

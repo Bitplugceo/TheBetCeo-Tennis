@@ -1,6 +1,6 @@
 /* PART of index.html. */
 function tnV2BlendWeights() {
-  const w = TN_V2.window, keys = [TN_V2_FIRST].concat(TN_V2_CANDIDATES.filter(([p]) => p !== "b").map(([p]) => p + w)), eta = 0.5;
+  const w = TN_V2.window, keys = [TN_V2_FIRST].concat(TN_V2_CANDIDATES.filter(([p]) => !["b", "v", "t", "l", "y", "z"].includes(p)).map(([p]) => p + w)), eta = 0.5;
   const W = Object.fromEntries(keys.map((k) => [k, 1 / keys.length])), seen = Object.fromEntries(keys.map((k) => [k, 0])); let n = 0;
   tnV2SettledCases().forEach((c) => {
     const ks = keys.filter((k) => c.probs[k] !== undefined); if (ks.length < 2) return;

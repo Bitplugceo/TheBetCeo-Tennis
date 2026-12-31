@@ -31,7 +31,7 @@ function tnV2LedgerRecord(lg, A, B, m, rows, inputs, fin) {
   const rec = { eventId: String(f.eventId), start: Number(f.start), at: Date.now(), build: TN_V2.build, league: lg.name, cat: lg.cat, gender: m.C.gender, surface: (AppState.historyContext || {}).surface || "", ground: (AppState.serve && AppState.serve.ground && AppState.serve.ground.g) || "", indoor: AppState.serve && AppState.serve.ground ? /indoor/i.test(AppState.serve.ground.g) : null, model: m.use, bo: AppState.bo, format: m.format.mix, players: [A, B], conf: m.conf.level, src: m.st.src,
     markets: rows.map((r) => [r, r.playedAs || r]).map(([r, q]) => ({ k: r.marketKey, line: r.line, chosenLine: Number(q.line) !== Number(r.line) ? q.line : undefined, s1: r.eval.model ? r.eval.model.s1 : null, qLo: q.qLo > 0 ? q.qLo : null, qHi: q.qHi > 0 ? q.qHi : null, nEff: q.nEff === undefined ? null : q.nEff, push: r.eval.model ? r.eval.model.push : null, proj: r.proj, paid: q.paid && Number(q.line) === Number(r.line) ? q.paid : undefined, pick: q.pick, side: r.side, heldPick: q.heldPick || null,
       d: Number.isFinite(Number(r.diff)) ? Number(r.diff) : null, me: Number.isFinite(Number(r.minEdge)) ? Number(r.minEdge) : null, xb: (q.xb || (q.pick === "NO PLAY" && !q.heldPick && q.blockedPick)) ? 1 : 0 })),     windows: Object.fromEntries(Object.entries(m.byWindow).map(([w, x]) => [w, x.probs])),
-    candMeta: Object.fromEntries(Object.entries(m.byWindow).map(([w, x]) => [w, { c: x.c, d: x.d, sigR: x.sigR, nEff: x.nEff }])), result: null };
+    candMeta: Object.fromEntries(Object.entries(m.byWindow).map(([w, x]) => [w, { c: x.c, d: x.d, sigR: x.sigR, nEff: x.nEff }])), context: m.context || null, chosenModel: m.use || null, result: null };
   if (fin) rec.fin = fin;
   if (typeof window !== "undefined" && window.TN_SHADOW) rec.bg = 1; /* made by the background run, which always has the newest page */
   const recR = tnV2Round(rec);
@@ -73,7 +73,7 @@ if (typeof document !== "undefined") { if (document.readyState === "loading") do
 
 /* the way that plays: the player ratings (proven on past matches); where a player has none, the last five matches. The others have to beat it */
 const TN_V2_FIRST = "p" + TN_V2.window, TN_V2_FIRST_NAME = "Player ratings";
-const TN_V2_CANDIDATES = [["", "Game share, last 5"], ["s", "Serve & return points"], ["f", "Surface-weighted game share"], ["r", "Recency-weighted game share"], ["h", "Service games held / broken"], ["e", "Pool Elo"], ["u", "Overall + surface Elo"], ["k", "Elo with fatigue"], ["b", "Blend of all models"]];
+const TN_V2_CANDIDATES = [["", "Game share, last 5"], ["s", "Serve & return points"], ["f", "Surface-weighted game share"], ["r", "Recency-weighted game share"], ["h", "Service games held / broken"], ["e", "Pool Elo"], ["u", "Overall + surface Elo"], ["k", "Elo with fatigue"], ["b", "Blend of all models"], ["x", "Serve/return core (live)"], ["q", "Bridge/repaired ratings (live)"], ["v", "Venue/court-speed (live)"], ["t", "Weather/altitude (live)"], ["l", "Load/rest/absence (live)"], ["y", "Bio/style/H2H (live)"], ["z", "Tournament/tie (live)"]];
 let g_tnV2Cases = { raw: null, out: null };
 function tnV2SettledCases() {
   let raw = null; try { raw = localStorage.getItem(TN_V2_LEDGER_KEY); } catch (_e) { raw = null; }
