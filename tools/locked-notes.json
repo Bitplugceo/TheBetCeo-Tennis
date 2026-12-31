@@ -46,12 +46,12 @@
  },
  {
   "n": 5,
-  "title": "Home-screen name is TheBetCeo 🎾",
+  "title": "Home-screen name is TheBetCeo \ud83c\udfbe",
   "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🎾\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfbe\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
   "file": "index.html",
   "has": [
-   "content=\"TheBetCeo 🎾\""
+   "content=\"TheBetCeo \ud83c\udfbe\""
   ]
  },
  {
@@ -164,7 +164,7 @@
   "now": "Owner's design of 28 December 2026: wherever a value is missing, the display shows \"NaN\". This is a design choice, not a fault: no audit may report it as an issue or change it back to a dash. Only the owner can open this note.",
   "file": "shared/table-view.js",
   "has": [
-   "return !t || /^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t;"
+   "return !t || /^(?:nan%?|[\u2014\u2013-]+|--:--|\\?)$/i.test(t) ? NONE : t;"
   ],
   "test": "tests/table-view.test.mjs"
  },
@@ -376,7 +376,7 @@
   "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
   "file": "index.html",
   "has": [
-   "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
    "--k:min(20.5vw,10.2vh,120px)"
   ],
   "test": "tests/look-page.test.mjs"
@@ -410,7 +410,7 @@
   "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
   "file": "index.html",
   "has": [
-   "▶ Predict</button>"
+   "\u25b6 Predict</button>"
   ],
   "test": "tests/look-page.test.mjs"
  },
@@ -544,5 +544,16 @@
    "bankroll"
   ],
   "test": "tests/no-staking.test.mjs"
+ },
+ {
+  "n": 48,
+  "title": "SportyBet-first, bookable only (owner, 31 Dec 2026)",
+  "was": "Picks could land on Bangbet/Superbet markets SportyBet does not offer, so they could not be played where she plays.",
+  "now": "Owner plays only on SportyBet. SportyBet markets are seen first from the existing snapshot; prediction universe is SportyBet-offered market+line only. Bangbet/Superbet only complete lines/confirm prices inside that universe, never introduce a market. Non-offered pick/backup/alternate/parlay leg is NO PLAY. Winner still never played.",
+  "file": "parts/08-engine/11-sportybet-first.js",
+  "has": [
+   "SportyBet-first (owner order 31 Dec 2026)"
+  ],
+  "test": "tests/sportybet-first.test.mjs"
  }
 ]

@@ -284,3 +284,9 @@ Before: The measuring tool of the value levels held empty places for a bankroll,
 Now: Owner's ruling of 31 December 2026: "Staking: delete it permanently. I will not give staking amounts. Remove it entirely, not just switched off." No engine has a place for an amount, works one out or advises one. The least price a pick may have stays: it is a rule about the price, not about money. The word "stake limit" stays only where SportyBet itself refuses a slip for that reason.  
 Where: `tests/no-staking.test.mjs`  
 Behaviour test: `tests/no-staking.test.mjs`
+
+**#48 SportyBet-first, bookable only (owner, 31 Dec 2026)**  
+Before: Picks could land on Bangbet/Superbet markets SportyBet does not offer, so they could not be played where she plays.  
+Now: Owner plays only on SportyBet. SportyBet markets are seen first from the existing snapshot; prediction universe is SportyBet-offered market+line only. Bangbet/Superbet only complete lines/confirm prices inside that universe, never introduce a market. Non-offered pick/backup/alternate/parlay leg is NO PLAY. Winner still never played.  
+Where: `parts/08-engine/11-sportybet-first.js`  
+Behaviour test: `tests/sportybet-first.test.mjs`

@@ -13,7 +13,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 6 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 4 |
 | 06 | **Last matches (form) and head to head** | [`parts/06-form-and-meetings`](parts/06-form-and-meetings) | 3 |
-| 08 | **The engine: the numbers behind a prediction** | [`parts/08-engine`](parts/08-engine) | 17 |
+| 08 | **The engine: the numbers behind a prediction** | [`parts/08-engine`](parts/08-engine) | 18 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 9 |
 | 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 11 |
 | 11 | **Settling picks: win, loss, push** | [`parts/11-settle-picks`](parts/11-settle-picks) | 3 |
@@ -82,7 +82,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>08. The engine: the numbers behind a prediction</b> (17)</summary>
+<summary><b>08. The engine: the numbers behind a prediction</b> (18)</summary>
 
 - [parts/08-engine/01-form-02.js](parts/08-engine/01-form-02.js)
 - [parts/08-engine/01-form.js](parts/08-engine/01-form.js)
@@ -101,6 +101,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [parts/08-engine/10-live-learn-02.js](parts/08-engine/10-live-learn-02.js)
 - [parts/08-engine/10-live-learn-03.js](parts/08-engine/10-live-learn-03.js)
 - [parts/08-engine/10-live-learn.js](parts/08-engine/10-live-learn.js)
+- [parts/08-engine/11-sportybet-first.js](parts/08-engine/11-sportybet-first.js)
 
 </details>
 
