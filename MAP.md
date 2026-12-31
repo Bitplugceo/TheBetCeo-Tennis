@@ -198,7 +198,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 101 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 4, 11, 12, 29, 50, 59, 61, 72, 97 | open |
 | 102 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 7, 10, 11, 12, 15, 101, 111 | open |
 | 103 | `shared/match-open.js` | 64 | name, link, say, wait, open, choose, dayOf, start and 1 more | 38, 53, 58, 99, 101 | open |
-| 104 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 59, 98, 105 | open |
+| 104 | `shared/one-rule.js` | 57 | num, need, count, form, agree, reach, hard, paint and 2 more | 59, 98, 105 | open |
 | 105 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 12, 15, 18, 20, 21, 26, 29, 32, 65, 99 | open |
 | 106 | `shared/price-rule.js` | 27 | price, shut, keeps, key, list, of, PriceRule | 9, 19, 20, 49, 59, 92 | open |
 | 107 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 70, 99, 101 | open |
