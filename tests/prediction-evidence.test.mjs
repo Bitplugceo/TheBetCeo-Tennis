@@ -9,7 +9,7 @@ const rec={eventId:"sr:match:42",start:now+3600e3,at:now,rx:now+1000,build:"tn-t
  windows:{p5:[{k:"tg",s1:0.58}],"5":[{k:"tg",s1:0.55}]}};
 const row=predictionEvidenceRow(rec);
 ok("predId content-addressed and stable",row.predId===predictionEvidenceRow(rec).predId&&row.predId.length>=8,row.predId);
-same("markets recorded without any price value",row.markets,[{key:"tg",line:22.5,side:"OVER",q:0.58,qLo:null,qHi:null,push:0.02,proj:22.1,pick:"OVER",reason:null}]);
+same("markets recorded without any price value",row.markets,[{key:"tg",line:22.5,chosenLine:null,side:"OVER",q:0.58,qLo:null,qHi:null,nEff:null,push:0.02,proj:22.1,pick:"OVER",reason:null}]);
 ok("no price value anywhere in evidence row",!/1\.91|1\.88/.test(JSON.stringify(row)),row);
 same("candidates recorded, unproven fields null",row.candidates,[{key:"5",c:null,d:null,sigR:null,nEff:null},{key:"p5",c:null,d:null,sigR:null,nEff:null}]);
 same("players provisional pids from names",[row.players.a.pid,row.players.a.provisional],["name:al alpha",true]);

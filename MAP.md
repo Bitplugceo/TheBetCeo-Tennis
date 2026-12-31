@@ -56,8 +56,8 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 16 | `parts/08-engine/01-form.js` | 117 | tnV2Num, tnV2CatGender, tnV2Pool, tnV2Category, take, pull, of, tnV2ReadInputs and 13 more | 11, 13, 17, 18, 20, 21, 27, 44, 61, 113 | open |
-| 17 | `parts/08-engine/02-v2-evaluate.js` | 124 | tnV2Evaluate, tnV2LineText, tnHalfLine, tnMainLadder, tnHonestRows, tnReceipt, tnLineVerified, tnPriceRows and 7 more | 8, 11, 16, 18, 19, 27, 61, 92, 99, 113 | open |
-| 18 | `parts/08-engine/03-saved-rows.js` | 96 | tnPullSaved, tnSavedOf, tnDqOf, tnSavedRows, tnH2HRequired, tnH2HFinal, tnH2HQualify, tnFormCheck and 7 more | 7, 8, 9, 16, 17, 19, 32, 41, 49, 61 | open |
+| 17 | `parts/08-engine/02-v2-evaluate.js` | 202 | tnV2Evaluate, tnV2LineText, tnHalfLine, tnMainLadder, tnHonestRows, tnReceipt, tnLineVerified, tnPriceRows and 11 more | 11, 16, 18, 19, 27, 61, 92, 99, 110, 113 | open |
+| 18 | `parts/08-engine/03-saved-rows.js` | 98 | tnPullSaved, tnSavedOf, tnDqOf, tnSavedRows, tnH2HRequired, tnH2HFinal, tnH2HQualify, tnFormCheck and 7 more | 7, 8, 9, 16, 17, 19, 32, 41, 49, 61 | open |
 | 19 | `parts/08-engine/04-min-edge-html.js` | 46 | tnTakeMinEdge, tnLoadMinEdge, tnLiveEdges, tnMinEdgeFor, tnEdgePts, tnEdgeBelow, tnMinEdgeHtml, tnV2ApplyRules and 5 more | 17, 18, 22, 27, 32, 41, 44, 61, 63, 105 | open |
 | 20 | `parts/08-engine/05-v2-bind-inputs.js` | 42 | tnTypedLine, tnV2SetSrc, tnV2BindInputs, tnV2Actual, tnV2Grade | 4, 7, 8, 10, 11, 13, 16, 18, 25, 33 | open |
 | 21 | `parts/08-engine/06-v2-calibration.js` | 79 | tnV2BlendWeights, tnV2FitPlatt, tnV2Calibration, tnV2UnderdogLean, tnV2Paired, TN_COIN_LL | 13, 16, 22, 27, 42, 44, 45, 92, 113 | open |
@@ -71,7 +71,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 24 | `parts/09-predict/02-page-b-xt-section.html` | 143 | #bGWon, #bGLost, #bSWonAway, #bSLostAway, #bXtSection, #bXtTbLabel, #bXtTb, #bXtTot and 28 more | 101, 105 | open |
 | 25 | `parts/09-predict/03-clear-inputs.js` | 62 | makeSectionsCollapsible, openSection, closeSection, accordionOpen, tnFreshCapture, tnFreshRestore, clearInputs, g_tnFresh and 2 more | 4, 8, 9, 10, 16, 20, 26, 61, 101, 112 | open |
 | 26 | `parts/09-predict/04-fast-apply.js` 🔒 | 51 | tnGamesUsed, tnShowGames, tnFastIds, tnFastCapture, tnFastRows, tnFastUsable, tnFastApply, fetchLines and 2 more | 4, 6, 7, 8, 9, 10, 11, 25, 49, 61 | open |
-| 27 | `parts/09-predict/05-v2-run-engine.js` | 133 | tnV2RunEngine, tnLockHistory, tnLockOldChoose, tnLockRankChoose, tnV2RenderRows, tnV2Explain, TN_V2_SHORT, __tnLastModel and 1 more | 8, 10, 13, 16, 17, 30, 61, 92, 112, 113 | open |
+| 27 | `parts/09-predict/05-v2-run-engine.js` | 147 | tnV2RunEngine, tnLockHistory, tnLockOldChoose, tnLockRankChoose, tnV2RenderRows, tnV2Explain, TN_V2_SHORT, __tnLastModel and 1 more | 8, 10, 13, 16, 17, 30, 61, 92, 112, 113 | open |
 | 28 | `parts/09-predict/06-boxes-are-read-only.js` | 5 | go | 102 | open |
 
 ## 10. Tracked Picks page
@@ -186,7 +186,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 92 | `engine/tn-engine.js` | 363 | wide, bisect, getFormat, holdProb, holdFrom, pointFromHold, tbServerIsFirst, tiebreakProb and 29 more | 13, 17, 21, 27, 44, 88, 113, 143, 166, 186 | open |
+| 92 | `engine/tn-engine.js` | 363 | wide, bisect, getFormat, holdProb, holdFrom, pointFromHold, tbServerIsFirst, tiebreakProb and 29 more | 13, 17, 21, 27, 44, 113, 122, 143, 166, 186 | open |
 | 93 | `shared/brain-watch.js` | 36 | pull, rows, BRAIN_WATCH_CFG, engineBrain | 1, 44, 98, 99 | open |
 | 94 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 18, 36, 47, 51, 96, 97 | open |
 | 95 | `shared/decided.js` | 65 | num, grade, sure, forget, again, wait, game, Decided | 38, 62, 110 | open |
@@ -204,7 +204,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 107 | `shared/price-rule.js` | 30 | price, shut, least, stops, key, list, of, PriceRule | 7, 17, 18, 47, 52, 57, 90 | open |
 | 108 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 68, 99, 101 | open |
 | 109 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 38, 63, 112 | open |
-| 110 | `shared/slip-book.js` | 159 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 13 more | 5, 22, 33, 40, 51, 52, 53, 90, 99, 112 | open |
+| 110 | `shared/slip-book.js` | 159 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 13 more | 5, 17, 22, 33, 40, 52, 53, 90, 99, 112 | open |
 | 111 | `shared/slip-mix.js` | 54 | num, ev, allows, worth, pick, table, take, said and 5 more | 47, 50, 51, 56, 96, 99, 101 | open |
 | 112 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 4, 14, 22, 25, 27, 36, 51, 59, 65 | open |
 | 113 | `shared/tn-formula.js` | 225 | surfaceKey, category, calibrate, format, par, share, strength, serveSide and 32 more | 16, 92, 143, 144, 165, 168, 171, 172, 173, 174 | open |
@@ -221,7 +221,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 119 | `worker/config-lab.js` | 14 | configLab, LAB, range, ruleName |  | open |
 | 120 | `worker/edge-learn.js` | 106 | edgeRowsOfRecord, scoreAt, erfc, pairedGain, edgeGrid, tuneEdge, tuneAll, edgePublic and 7 more | 131 | open |
 | 121 | `worker/engine-lock.js` | 119 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, createEngineLock, key and 7 more | 127 | open |
-| 122 | `worker/evidence.js` | 168 | fieldInventory, serveValueIds, coverageCounters, mergeCounters, validateReceipt, predictionEvidenceRow, writeEvidenceRows, replayEvidence and 6 more | 128, 130, 134 | open |
+| 122 | `worker/evidence.js` | 200 | fieldInventory, serveValueIds, coverageCounters, mergeCounters, validateReceipt, predictionEvidenceRow, writeEvidenceRows, replayEvidence and 7 more | 92, 128, 130, 134 | open |
 | 123 | `worker/gate.js` 🔒 | 168 | limitedAnswer, cleanState, gateMode, sbGate, gateStatus, _resetLocalGate, sbJson, GAP_MS and 14 more | 135, 138 | open |
 | 124 | `worker/league-trust.js` | 72 | wilson, tally, leagueStats, evaluateLeagues, leaguePaused, LEAGUE_TRUST_RULES, R, r3 |  | open |
 | 125 | `worker/lines-sport.js` | 16 | PREFIX, BLOCKED, SPORTY, SIDED, ENDED, OLD | 126, 156, 158, 159, 165, 174, 180 | open |

@@ -61,7 +61,9 @@ function tnHonestRows(rows, cat) {
   const H = tnForm.honest(); if (!H || H.state !== "LIVE") return rows;
   (rows || []).forEach((row) => { if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1)) return;
     const first = row.side === "OVER" || row.side === "A", of = (p) => (first ? p : 1 - p), main = row.midDiff !== undefined && Number.isFinite(Number(row.midDiff)) ? 0.5 + Number(row.midDiff) : row.pSide, h1 = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(row.pSide)); if (h1 === null || !Number.isFinite(h1)) return; const h = first ? h1 : 1 - h1;
-    row.pModel = row.pSide; row.pSide = h; row.honestFrom = TNFormula.HONEST_FROM; if (row.pick === "NO PLAY") { row.reason = String(row.reason || "") + ` Honest chance ${(h * 100).toFixed(1)}%.`; return; } row.grade = tnGradeOf(h); row.reason += ` Honest chance ${(h * 100).toFixed(1)}%.`;
+    /* the interval ends go through the same honest turn, so the range stays honest too */
+    if (row.qLo > 0 && row.qHi > 0) { const end = (q) => { const e = TNFormula.honest(H, TNFormula.ID, row.marketKey, cat || "?", of(main), of(q)); return e === null || !Number.isFinite(e) ? q : first ? e : 1 - e; }; const a = end(row.qLo), b = end(row.qHi); row.qLo = Math.max(0.001, Math.min(h, a, b)); row.qHi = Math.min(0.999, Math.max(h, a, b)); }
+    row.pModel = row.pSide; row.pSide = h; row.honestFrom = TNFormula.HONEST_FROM; if (row.pick === "NO PLAY") { row.reason = String(row.reason || "") + ` Honest chance ${(h * 100).toFixed(1)}%.`; return; } row.grade = tnGradeOf(row.qLo > 0 ? row.qLo : h); row.reason += ` Honest chance ${(h * 100).toFixed(1)}%.`;
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
@@ -93,6 +95,82 @@ function tnPriceRows(rows) {
     const push = Number.isFinite(Number(row.push)) ? Number(row.push) : 0, ev = row.paid && push >= 0 && push < 1 ? (1 - push) * (row.pSide * row.paid - 1) : null;
     const why = !row.paid ? PriceRule.NO_PRICE : ev === null || ev <= (stale ? STALE_MARGIN : 0) ? (stale && ev !== null && ev > 0 ? "The price for this pick was read a while ago and the edge is too small for a price of that age." : PriceRule.WHY) : "";
     if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
+  return rows;
+}
+/* Batch 3 (owner decisions 10 + 18, 31 Dec 2026): every row carries an 80% interval.
+   The gap uncertainty sigR (posterior for ratings, last-5 + tau otherwise, widened for a
+   thin category in the run) is propagated through the match distribution itself: the
+   caller evaluates the same lines at d - 1.2816*sig and d + 1.2816*sig (the 10th/90th
+   points of a normal gap) and hands those rows here. No logit-normal shortcut. The grade
+   is on the lower bound qLo, same A/B cuts. Evidence counts stand on the row. */
+function tnSideChance(row, shifted) {
+  const m = shifted && shifted.eval && shifted.eval.model; if (!m || !row.side) return null;
+  const nv = 1 - (Number(m.push) || 0); if (!(nv > 0)) return null;
+  const s1 = Math.min(1, Math.max(0, Number(m.s1) / nv));
+  return row.side === "OVER" || row.side === "A" ? s1 : 1 - s1;
+}
+function tnAttachIntervals(rows, loRows, hiRows, evidence) {
+  const byKey = (list) => Object.fromEntries((list || []).map((r) => [r.marketKey, r]));
+  const lo = byKey(loRows), hi = byKey(hiRows);
+  (rows || []).forEach((row) => {
+    if (!row || !row.side || !(row.pSide > 0 && row.pSide < 1)) return;
+    const a = tnSideChance(row, lo[row.marketKey]), b = tnSideChance(row, hi[row.marketKey]);
+    if (a === null || b === null) return;
+    row.qLo = Math.max(0.001, Math.min(row.pSide, a, b));
+    row.qHi = Math.min(0.999, Math.max(row.pSide, a, b));
+    if (evidence) {
+      row.evidence = evidence;
+      const n = Array.isArray(evidence.n) ? evidence.n.map(Number).filter(Number.isFinite) : [];
+      row.nEff = n.length ? Math.min(...n) : null;
+    }
+    if (row.pick !== "NO PLAY") row.grade = tnGradeOf(row.qLo);
+  });
+  return rows;
+}
+/* plain words for the why surface: chance, range, evidence. Never a price. */
+function tnIntervalLabel(row) {
+  if (!row || !(row.qLo > 0) || !(row.qHi > 0) || !(row.pSide > 0)) return "";
+  const pc = (x) => (x * 100).toFixed(1) + "%", ev = row.evidence || {};
+  const n = Array.isArray(ev.n) && ev.n.length === 2 ? `, evidence ${ev.n[0]}/${ev.n[1]} matches` : "";
+  const cat = Number(ev.categoryN) > 0 ? `, category ${ev.categoryN}` : "";
+  const thin = row.qHi - row.qLo >= 0.25 ? " — thin evidence, wide range" : "";
+  return `Chance ${pc(row.pSide)} (range ${pc(row.qLo)}–${pc(row.qHi)})${n}${cat}${thin}. Grade is on the low end of the range.`;
+}
+/* Batch 3 (owner decision 16): when the main/played line fails on price or edge, the other
+   LISTED lines of the same market in the same book set are evaluated at their own prices.
+   A line that is not listed is never played. Same side only, one row per game+market
+   (locked #40), the chosen line and its own receipt stand on the row. Freshness and push
+   rules are the price gate's own. Best paying EV wins, nearest line breaks a tie. */
+function tnAltListedRows(rows, atLine) {
+  const raw = window.__bbSportyRaw, f = AppState.fixture, now = Date.now(), STALE_MARGIN = 0.02;
+  if (!raw || !f || String(raw.eventId) !== String(f.eventId) || typeof atLine !== "function") return rows;
+  (rows || []).forEach((row, idx) => {
+    if (!row || row.pick !== "NO PLAY" || !row.side || !isFiniteVal(row.line)) return;
+    const at = Number(row.meta && row.meta.at) || 0, age = at ? now - at : Infinity;
+    if (!(age <= 90 * 60e3 && age >= -5 * 60e3)) return; /* stale read: no price at any line */
+    const stale = age > 30 * 60e3;
+    let best = null;
+    (raw.sbAll || []).forEach((L) => {
+      if (!L || L.tnKey !== row.marketKey || L.suspended || Number(L.line) === Number(row.line)) return;
+      const s = row.side === "OVER" || row.side === "A" ? L.s1 : L.s2;
+      if (!s || !s.open || !(Number(s.paid) > 1)) return;
+      const cand = atLine(row.marketKey, Number(L.line));
+      if (!cand || cand.pick === "NO PLAY" || cand.side !== row.side) return;
+      const push = Number.isFinite(Number(cand.push)) ? Number(cand.push) : 0;
+      if (!(push >= 0 && push < 1) || !(cand.pSide > 0 && cand.pSide < 1)) return;
+      const ev = (1 - push) * (cand.pSide * Number(s.paid) - 1);
+      if (!(ev > (stale ? STALE_MARGIN : 0))) return;
+      const dist = Math.abs(Number(L.line) - Number(row.line));
+      if (!best || ev > best.ev + 1e-12 || (Math.abs(ev - best.ev) <= 1e-12 && dist < best.dist)) best = { cand, L, paid: Number(s.paid), ev, dist };
+    });
+    if (!best) return;
+    const keep = {};
+    ["midLine", "midPick", "midDiff", "bufferSb", "bufferSteps", "bufferVersion"].forEach((k) => { if (row[k] !== undefined) keep[k] = row[k]; });
+    const next = Object.assign(best.cand, keep, { altFromLine: row.line, altListed: true, paid: best.paid });
+    next.priceReceipt = tnReceipt(next, best.L, best.paid);
+    next.reason = String(next.reason || "") + ` Played at the listed line ${next.line}: the main line had no paying price or edge.`;
+    rows[idx] = next;
+  });
   return rows;
 }
 function tnV2HalfRows(rows, M, inputs, conf, calib) {

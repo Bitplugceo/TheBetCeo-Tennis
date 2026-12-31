@@ -30,8 +30,21 @@ function tnV2RunEngine() {
   const CB = tnV2Calibration(use), rows = tnV2Evaluate(M, inputs, conf, CB.use);
   const rowsMain = rows.slice();
   try { tnV2HalfRows(rows, M, inputs, conf, CB.use); } catch (_halfE) { console.warn("half-point line:", _halfE); }
-  tnHonestRows(rows, lg.cat);
   tnPriceRows(rows);
+  /* Batch 3: a main line that fails price/edge may still play at another LISTED line (decision 16) */
+  try { tnAltListedRows(rows, (key, line) => tnV2Evaluate(M, Object.assign({}, inputs, { [key]: Object.assign({}, inputs[key], { line, half: true }) }), conf, CB.use).find((x) => x.marketKey === key)); } catch (_altE) { console.warn("alternate listed line:", _altE); }
+  /* Batch 3: 80% interval by propagating the gap uncertainty through the distribution at
+     d +/- 1.2816*sig. sig is widened for a thin category: (1 - n/(n+300)) * 0.10^2 added
+     in quadrature — 0.10 is a PLACEHOLDER (simulated, not measured) until interval
+     coverage counters fit it. A blend propagates its averaged c/d. */
+  try {
+    const catW = C.n > 0 ? C.n / (C.n + TN_V2.priorN) : 0, sigEff = Math.sqrt(sigR * sigR + (1 - catW) * 0.01);
+    const atLines = Object.assign({}, inputs); rows.forEach((r) => { if (isFiniteVal(r.line)) atLines[r.marketKey] = Object.assign({}, inputs[r.marketKey], { line: r.line, half: true }); });
+    const shifted = (sgn) => tnV2Evaluate(TNEngine.marginals(tnV2Distribution(Object.assign({}, cal, { c: sel.c }), sel.d + sgn * 1.2816 * sigEff, 0, format)), atLines, conf, CB.use);
+    tnAttachIntervals(rows, shifted(-1), shifted(1), { model: use, n: Array.isArray(sel.n) ? sel.n.slice() : null, categoryN: C.n, serveN: cands["s" + TN_V2.window] && cands["s" + TN_V2.window].serve ? cands["s" + TN_V2.window].serve.n : null, sigR: Math.round(sigEff * 1e4) / 1e4 });
+  } catch (_intE) { console.warn("interval:", _intE); }
+  tnHonestRows(rows, lg.cat);
+  tnPriceRows(rows); /* re-asked at the honest chance / alternate line; a NO PLAY row is untouched */
   const pts = sel.pts || TNEngine.pointsFromGap(sel.c, sel.d);
   const byWindow = {};
   const probsOf = (Dx) => tnV2Evaluate(TNEngine.marginals(Dx), inputs, conf).map((r) => ({ k: r.marketKey, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj }));
@@ -79,7 +92,7 @@ function tnLockRankChoose(rows, oldLock, lg) {
   if (!oldLock || !window.LockRankV1) return oldLock;
   try {
     const hist = tnLockHistory(), lgKey = lg && (lg.key || lg.name) || "";
-    const cands = elig.map((p) => ({ p: Number(p.pSide), grade: p.grade, market: p.marketKey, league: lgKey }));
+    const cands = elig.map((p) => ({ p: Number(p.qLo > 0 ? p.qLo : p.pSide), grade: p.grade, market: p.marketKey, league: lgKey })); /* LOCK ranks on the lower bound, like the grade */
     const res = window.LockRankV1.choose(cands, elig.indexOf(oldLock), hist.rows, { sig: hist.sig, oldChoose: tnLockOldChoose, gameMs: 4 * 3600e3 });
     elig.forEach((p, i) => { p.lockNew = i === res.newIdx; p.lockRule = res.rule; });
     const chosen = res.idx >= 0 ? elig[res.idx] : oldLock;
@@ -91,7 +104,7 @@ function tnV2RenderRows(table, rows, lg, nameA, nameB, model, showOnly) {
   table.style.display = "table";
   table.innerHTML = "<tr><th>Pick</th><th>Projection</th><th>Edge</th><th>Model Grade</th><th>Prediction</th></tr>";
   const toTrack = [], sA = AppState.nameA || "Player A", sB = AppState.nameB || "Player B";
-  let lock = null; rows.forEach((p) => { if (p.pick !== "NO PLAY" && Number.isFinite(p.pSide) && (!lock || p.pSide > lock.pSide)) lock = p; });
+  let lock = null; const lockP = (p) => Number(p.qLo > 0 ? p.qLo : p.pSide); rows.forEach((p) => { if (p.pick !== "NO PLAY" && Number.isFinite(p.pSide) && (!lock || lockP(p) > lockP(lock))) lock = p; }); /* LOCK on the lower bound (decision 18) */
   lock = showOnly && rows.some((p) => p.isLock === true) ? rows.find((p) => p.isLock === true) : tnLockRankChoose(rows, lock, lg); /* a saved prediction keeps its own LOCK */
   rows.forEach((p) => {
     const e = p.eval, tr = table.insertRow(), isNo = p.pick === "NO PLAY"; p.isLock = p === lock;
@@ -124,6 +137,7 @@ function tnV2Explain(p, m) {
   const pr = isFiniteVal(p.eval && p.eval.projection) ? Number(p.eval.projection) : NaNv, ed = isFiniteVal(p.edge) ? Number(p.edge) : NaNv, ab = p.marketKey === "gh" || p.marketKey === "sh" || p.marketKey === "fh", ln = isFiniteVal(p.line) ? Number(p.line) : NaNv;
   const need = Math.max(isFiniteVal(p.minEdge) ? Number(p.minEdge) : TN_V2.minEdge, Number(p.honestFrom) > 0 ? Number(p.honestFrom) - 0.5 : 0); /* with the honest chance live, the higher of the two is what a pick needs */
   if (!window.TN_SHADOW && AppState.fixture && AppState.fixture.eventId) { let l1 = ""; try { l1 = tnOnePick.boxLine(p, [AppState.fixture.eventId]); } catch (_ln) {} if (l1) more.push(l1); }
+  const intLab = typeof tnIntervalLabel === "function" ? tnIntervalLabel(p) : ""; if (intLab) more.push(intLab); /* chance + range + evidence, plain words, no price */
   const facts = TableView.why({ lockWhy: p.isLock && !isNo ? p.lockWhy : "", grade: isNo ? "" : p.grade || "NaN", noPlay: p.reason, chance: p.pSide,
     h2h: !q ? "OFF" : q.status === "GAP" ? "GAP" : q.status === "UNAVAILABLE" ? "NONE" : { hits: q.hits, used: q.decided, need: q.required, result: q.status === "PASS" ? "passed" : "failed" }, form: q && q.form && q.form.text ? { text: q.form.text.replace(/Team /g, "Player "), status: q.form.status } : null, games: "matches",
     projection: !Number.isFinite(pr) ? "" : ab ? TableView.margin(pr, A, B) : TableView.num(pr), line: !Number.isFinite(ln) ? "" : ab ? TableView.hcpPick(p.side === "B" || !p.side && ed < 0 ? "away" : "home", A, B, ln) : String(ln), edge: TableView.edge(ed), unit: p.marketKey === "sh" ? " sets" : " games",

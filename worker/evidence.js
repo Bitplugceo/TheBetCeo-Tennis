@@ -77,6 +77,7 @@ export function mergeCounters(a, b) {
 /* ---- B2.5 immutable prediction evidence + B2.7 report/replay (31 Dec 2026) ---- */
 import { writeRows } from "./shards.js";
 import { hashOf, pidOf, EVIDENCE_FLAGS, EVIDENCE_RETENTION_DAYS } from "./registry.js";
+import TNEngine from "../engine/tn-engine.js";
 
 const numOrNull = (v) => (v === null || v === undefined || v === "" || typeof v === "boolean" || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -101,12 +102,14 @@ export function validateReceipt(r) {
 
 /* One immutable evidence row beside the mutable ledger record. Candidates, flag state,
    registry ids and input hash are recorded; price values are not copied here (the receipt
-   itself stays with the pick; receiptRef is identity/status only). qLo/qHi are reserved
-   null until intervals exist. */
+   itself stays with the pick; receiptRef is identity/status only). Batch 3: the 80%
+   interval qLo/qHi, effective-n and the chosen (alternate listed) line stand here. */
 export function predictionEvidenceRow(rec) {
   if (!rec || !rec.eventId) return null;
   const markets = (Array.isArray(rec.markets) ? rec.markets : []).map((m) => ({ key: String(m.k || ""), line: numOrNull(m.line),
-    side: m.side || null, q: numOrNull(m.s1), qLo: null, qHi: null, push: numOrNull(m.push), proj: numOrNull(m.proj),
+    chosenLine: numOrNull(m.chosenLine), side: m.side || null, q: numOrNull(m.s1),
+    qLo: numOrNull(m.qLo), qHi: numOrNull(m.qHi), nEff: numOrNull(m.nEff),
+    push: numOrNull(m.push), proj: numOrNull(m.proj),
     pick: m.pick || null, reason: m.heldPick || null }));
   const candidates = Object.keys(rec.windows || {}).sort().map((key) => ({ key, c: null, d: null, sigR: null, nEff: null }));
   const players = (rec.players || []).map((name, i) => { const id = i === 0 ? rec.hid : rec.aid;
@@ -165,4 +168,33 @@ export function dailyCoverageReport(input) {
     predictions: pr, closing: cl, closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
       (cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) + (cl.bySlot.missed || 0) : 0)),
     puts };
+}
+
+/* Batch 3 interval coverage (owner decision 18): settled shadow/ledger records only,
+   pushes and void/retired out, counted by category|market. Counts and sums only.
+   An 80% interval is covering when the outcome rate of the cell stands between the
+   mean lower and mean upper bound; the cell n says how much that is worth. */
+export function intervalCoverageCounters(records) {
+  const byCell = {};
+  for (const rec of Array.isArray(records) ? records : []) {
+    const sets = rec && rec.result && Array.isArray(rec.result.sets) ? rec.result.sets : null;
+    if (!sets || !sets.length) continue;
+    const finalSets = sets.map((s, i) => [s[0], s[1], rec.result.mtb && i === sets.length - 1 ? "mtb" : ""]);
+    for (const m of Array.isArray(rec.markets) ? rec.markets : []) {
+      const qLo = numOrNull(m.qLo), qHi = numOrNull(m.qHi), line = numOrNull(m.chosenLine !== undefined && m.chosenLine !== null ? m.chosenLine : m.line);
+      if (qLo === null || qHi === null || line === null || !m.side || !m.k) continue;
+      let g; try { g = TNEngine.gradeMarket(m.k, m.side, line, finalSets); } catch (_e) { continue; }
+      if (g !== "win" && g !== "loss") continue;
+      const key = String(rec.cat || rec.league || "unknown") + "|" + m.k;
+      const c = byCell[key] || (byCell[key] = { n: 0, wins: 0, sumLo: 0, sumHi: 0 });
+      c.n++; if (g === "win") c.wins++; c.sumLo += qLo; c.sumHi += qHi;
+    }
+  }
+  for (const c of Object.values(byCell)) {
+    c.meanLo = c.n ? c.sumLo / c.n : null; c.meanHi = c.n ? c.sumHi / c.n : null;
+    c.outcomeRate = c.n ? c.wins / c.n : null;
+    c.covered = c.n ? c.outcomeRate >= c.meanLo && c.outcomeRate <= c.meanHi : null;
+    delete c.sumLo; delete c.sumHi;
+  }
+  return { v: 1, byCell };
 }
