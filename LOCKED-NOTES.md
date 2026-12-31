@@ -106,8 +106,8 @@ Where: `index.html`
 Behaviour test: `tests/order2.test.mjs`
 
 **#18 The recent form counts games of this season and the last one, nothing older**  
-Before: The recent matches of a player could be of any year.  
-Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves. The recent form itself is the last five matches only (#46).  
+Before: The last ten matches of a player could be of any year.  
+Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
 Where: `index.html`  
 Behaviour test: `tests/order2.test.mjs`
 
@@ -272,9 +272,3 @@ Before: The page counted the live changes in one of its boxes; what the last cha
 Now: Owner's order of 31 December 2026 ("fix / implement everything 100%", Part 13 of the owner's document): the first lines of the Learning page say whether anything learned plays now (TESTING, LIVE or OFF), how many learned changes are applied, and the last one with its day and its number of games. The count is the same as in the box below. Nothing is rounded up: 0 stays 0, a day or a number that was not recorded is said to be so, a count that could not be read is NaN. It shows only; no learner changes anything it did not change before. The same text in all six engines (shared/learner-honest.js).  
 Where: `index.html`  
 Behaviour test: `tests/learner-honest.test.mjs`
-
-**#46 All six engines stripped to last 5 only (owner, 31 Dec 2026)**  
-Before: Form, meetings and inputs used a wider window in places.  
-Now: Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.  
-Where: `shared/one-rule.js`  
-Behaviour test: `tests/shared-same.test.mjs`
