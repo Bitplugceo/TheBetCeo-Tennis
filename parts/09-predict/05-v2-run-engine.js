@@ -71,6 +71,7 @@ function tnV2RunEngine() {
   window.__tnLastModel = { league: lg.name, bo, model, C };
   rows.forEach((r) => { r.model = model; });
   tnV2ApplyRules(rows, rowsMain, lg);
+  if (typeof tnSportyFirstRows === "function") tnSportyFirstRows(rows); /* SportyBet-first: non-offered = NO PLAY */
   { const h = rows.find((r) => /^LEAGUE (TRUST NOT LOADED|PAUSED)/.test(String(r.reason || ""))); window.__tnHeld = h && AppState.fixture ? { f: AppState.fixture, lg: lg.name, why: String(h.reason) } : null; }
   /* the learners judge the pick that is shown, not the row before the half point and the honest chance */
   rowsMain.forEach((r) => { const q = rows.find((x) => x.marketKey === r.marketKey); if (q && q !== r) r.playedAs = q; });

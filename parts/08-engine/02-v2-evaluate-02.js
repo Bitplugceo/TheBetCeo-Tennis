@@ -2,7 +2,7 @@
 function tnPriceRows(rows) {
   const raw = window.__bbSportyRaw, f = AppState.fixture, mine = !!raw && !!f && String(raw.eventId) === String(f.eventId), now = Date.now(), STALE_MARGIN = 0.02;
   (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
-    const L = !mine ? null : (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
+    const catK = mine && typeof TN_SPORTY_FIRST !== "undefined" ? TN_SPORTY_FIRST.catalogue(raw) : null, L = !mine ? null : (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line) && (!catK || !catK.known || x.sporty === true)) /* SportyBet-first: price only from a SportyBet-offered line */, s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
     const at = Number(row.meta && row.meta.at) || 0, age = at ? now - at : Infinity, stale = age > 30 * 60e3;
     row.paid = s && age <= 90 * 60e3 && age >= -5 * 60e3 ? s.paid || null : null; row.priceReceipt = tnReceipt(row, L, row.paid);
     if (row.pick === "NO PLAY") return;
@@ -72,7 +72,7 @@ function tnAltListedRows(rows, atLine) {
     const stale = age > 30 * 60e3;
     let best = null;
     (raw.sbAll || []).forEach((L) => {
-      if (!L || L.tnKey !== row.marketKey || L.suspended || Number(L.line) === Number(row.line)) return;
+      if (!L || L.tnKey !== row.marketKey || L.suspended || Number(L.line) === Number(row.line)) return; if (typeof TN_SPORTY_FIRST !== "undefined" && TN_SPORTY_FIRST.catalogue(raw).known && L.sporty !== true) return; /* alternate only inside SportyBet universe */
       const s = row.side === "OVER" || row.side === "A" ? L.s1 : L.s2;
       if (!s || !s.open || !(Number(s.paid) > 1)) return;
       const cand = atLine(row.marketKey, Number(L.line));

@@ -285,7 +285,13 @@ Now: Owner's ruling of 31 December 2026: "Staking: delete it permanently. I will
 Where: `tests/no-staking.test.mjs`  
 Behaviour test: `tests/no-staking.test.mjs`
 
-**#48 Every slip gets a Bangbet code as a backup (owner, 31 Dec 2026)**  
+**#48 SportyBet-first, bookable only (owner, 31 Dec 2026)**  
+Before: Picks could land on Bangbet/Superbet markets SportyBet does not offer, so they could not be played where she plays.  
+Now: Owner plays only on SportyBet. SportyBet markets are seen first from the existing snapshot; prediction universe is SportyBet-offered market+line only. Bangbet/Superbet only complete lines/confirm prices inside that universe, never introduce a market. Non-offered pick/backup/alternate/parlay leg is NO PLAY. Winner still never played.  
+Where: `parts/08-engine/11-sportybet-first.js`  
+Behaviour test: `tests/sportybet-first.test.mjs`
+
+**#49 Every slip gets a Bangbet code as a backup (owner, 31 Dec 2026)**  
 Before: Auto Parlay booked at SportyBet only; when SportyBet paused or refused there was no code at all.  
 Now: Owner's order of 31 December 2026: "there should be a backup. It should book on bang bet too and I will convert with the app I showed you". One tap makes both codes: the SportyBet code as before, and beside it a Bangbet code out of the same games, also for Split and Random codes. The page asks Bangbet itself, so the code comes also when SportyBet pauses, refuses or does not answer. It carries Bangbet's own lines and prices of now; a game or a line Bangbet does not have is left out and named, never made up. No account and no money.  
 Where: `shared/slip-bangbet.js`  
