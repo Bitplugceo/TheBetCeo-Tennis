@@ -3,7 +3,8 @@
    prior, EV margin learning, league monitor, parlay joint model, drift/
    rollback, court-speed feed-back, profile inventory. No price shown. */
 import fs from "node:fs";
-const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+import { readSplit } from "../tools/split-text.mjs";
+const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 let L = null; try { L = await import("../worker/live-learn.js"); } catch (e) { console.log("  FAIL live-learn imports | " + e.message); fail++; }
 

@@ -1,12 +1,13 @@
 /* Phase 5 cross-engine fixes, tennis, basketball audit issues 244-296 (the ones present here).
    Made-up data only. Run: node tests/phase5-tn-f.test.mjs */
 import fs from "fs";
+import { readSplit } from "../tools/split-text.mjs";
 import { WAYS } from "../tools/settings-core.mjs";
 let pass = 0, fail = 0;
 const ok = (name, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + name + (x === undefined ? "" : " — " + JSON.stringify(x).slice(0, 300))); } };
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const raid = fs.readFileSync(new URL("../shared/raid.js", import.meta.url), "utf8");
-const settings = fs.readFileSync(new URL("../tools/settings-core.mjs", import.meta.url), "utf8");
+const settings = readSplit("tools/settings-core.mjs");
 const honest = fs.readFileSync(new URL("../tools/honest-core.mjs", import.meta.url), "utf8");
 
 /* no injury-box colour left behind (there are no injury boxes in tennis) */

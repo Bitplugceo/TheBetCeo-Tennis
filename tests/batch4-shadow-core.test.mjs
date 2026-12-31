@@ -2,8 +2,9 @@
    cross-level bridge + rating repairs IN SHADOW, promotion judge, interval
    coverage in daily report. Nothing serves. Made-up answers only. */
 import fs from "node:fs"; import { createRequire } from "node:module";
+import { readSplit } from "../tools/split-text.mjs";
 const need = createRequire(import.meta.url), Eng = need("../engine/tn-engine.js");
-const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 let S = null, E = null;
 try { S = await import("../worker/shadow-core.js"); } catch (e) { console.log("  FAIL shadow-core imports | " + e.message); fail++; }

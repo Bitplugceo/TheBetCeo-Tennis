@@ -1,0 +1,68 @@
+<!-- PART of index.html. -->
+
+  <div class="section" id="marketSection">
+    <h3>Market Lines <span class="autofill-indicator" id="mAutoTag">✅ Auto-filled</span></h3>
+    <div id="marketAutoStatus" style="font-size: 10px; min-height: 12px; margin: -4px 0 6px"></div>
+    <!-- Design: Four line boxes only: Total Games, 1st Set Total Games, Player A Games, Player B Games. -->
+    <div
+      id="marketCoreGrid"
+      style="display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: &quot;tg ft&quot; &quot;pa pb&quot;; gap: 8px; margin-top: 0"
+    >
+      <div id="tgMarketCell" style="grid-area:tg">
+        <label id="tgMarketLabel" for="tgMarket">Total Games</label><input id="tgMarket" placeholder="e.g. 21.5" aria-label="Total Games line" inputmode="decimal" />
+        <div id="tgSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="ftMarketCell" style="grid-area:ft">
+        <label id="ftMarketLabel" for="ftMarket">1st Set Total Games</label><input id="ftMarket" placeholder="e.g. 9.5" aria-label="1st Set Total Games line" inputmode="decimal" />
+        <div id="ftSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="paMarketCell" style="grid-area:pa">
+        <label id="paMarketLabel" for="paMarket">Player A Games</label><input id="paMarket" placeholder="e.g. 11.5" aria-label="Player A Games line" inputmode="decimal" />
+        <div id="paSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="pbMarketCell" style="grid-area:pb">
+        <label id="pbMarketLabel" for="pbMarket">Player B Games</label><input id="pbMarket" placeholder="e.g. 10.5" aria-label="Player B Games line" inputmode="decimal" />
+        <div id="pbSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="ghMarketCell" style="grid-area:gh">
+        <label id="ghMarketLabel" for="ghMarket">Game Handicap (Player A)</label><input id="ghMarket" placeholder="e.g. -2.5" aria-label="Game Handicap (Player A) line" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+        <div id="ghSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="shMarketCell" style="grid-area:sh">
+        <label id="shMarketLabel" for="shMarket">Set Handicap (Player A)</label><input id="shMarket" placeholder="e.g. -1.5" aria-label="Set Handicap (Player A) line" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+        <div id="shSrc" class="tn-mk-src"></div>
+      </div>
+      <div id="fhMarketCell" style="grid-area:fh">
+        <label id="fhMarketLabel" for="fhMarket">1st Set Handicap (Player A)</label><input id="fhMarket" placeholder="e.g. -1.5" aria-label="1st Set Handicap (Player A) line" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+        <div id="fhSrc" class="tn-mk-src"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="teamASection">
+    <h3>Player A - Overall <span class="autofill-indicator" id="aAutoTag">✅ Auto-filled</span><span class="autofill-indicator" id="aIntegrityTag" style="margin-left:4px"></span></h3>
+    <div class="market-history-block">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div><label for="aGWon">Games Won <span class="last5-label-note" data-count-for="aGWon" data-required="5">(Last 5)</span></label><input id="aGWon" placeholder="12,9,13,7,12" aria-label="Player A Games Won (Last 5)" /></div>
+        <div><label for="aGLost">Games Lost <span class="last5-label-note" data-count-for="aGLost" data-required="5">(Last 5)</span></label><input id="aGLost" placeholder="7,12,9,12,5" aria-label="Player A Games Lost (Last 5)" /></div>
+        <div><label for="aSWonHome">Sets Won <span class="last5-label-note" data-count-for="aSWonHome" data-required="5">(Last 5)</span></label><input id="aSWonHome" placeholder="2,1,2,0,2" aria-label="Player A Sets Won (Last 5)" /></div>
+        <div><label for="aSLostHome">Sets Lost <span class="last5-label-note" data-count-for="aSLostHome" data-required="5">(Last 5)</span></label><input id="aSLostHome" placeholder="0,2,1,2,0" aria-label="Player A Sets Lost (Last 5)" /></div>
+      </div>
+    </div>
+    <div id="aXtSection">
+      <div class="market-history-block">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+          <div style="display:none"><label id="aXtTbLabel" for="aXtTb">Tiebreaks</label><input id="aXtTb" placeholder="0,1,0,2,0" aria-label="Player A Tiebreaks" /></div>
+          <div><label for="aXtTot">Total Games <span class="last5-label-note" data-count-for="aXtTot" data-required="5">(Last 5)</span></label><input id="aXtTot" placeholder="19,21,22,19,17" aria-label="Player A Total Games (Last 5)" /></div>
+          <div style="display:none"><label for="aXtMtbHome">Match Tiebreaks</label><input id="aXtMtbHome" placeholder="0,0,1,0,0" aria-label="Player A Match Tiebreaks" /></div>
+          <div><label for="aXtDaysHome">Days Ago <span class="last5-label-note" data-count-for="aXtDaysHome" data-required="5">(Last 5)</span></label><input id="aXtDaysHome" placeholder="0,2,4,6,9" aria-label="Player A Days Ago (Last 5)" /></div>
+        </div>
+      </div>
+    </div>
+    <div class="venue-role-opposite" hidden aria-hidden="true">
+      <input type="hidden" id="aSWonAway" /><input type="hidden" id="aSLostAway" /><input type="hidden" id="aXtMtbAway" /><input type="hidden" id="aXtDaysAway" />
+    </div>
+  </div>
+
+  <div class="section" id="teamBSection">
+    <h3>Player B - Overall <span class="autofill-indicator" id="bAutoTag">✅ Auto-filled</span><span class="autofill-indicator" id="bIntegrityTag" style="margin-left:4px"></span></h3>

@@ -1,0 +1,32 @@
+/* PART of index.html. */
+@media (max-width: 560px) {
+  .tracker-analytics-table.tracker-gods-eye-table {
+    font-size: 11px;
+  }
+  .tracker-analytics-table.tracker-gods-eye-table th,
+  .tracker-analytics-table.tracker-gods-eye-table td {
+    padding: 5px 4px;
+  }
+  .tracker-analytics-table.tracker-gods-eye-table .ge-col-matchup {
+    width: 39%;
+  }
+  .tracker-gods-eye-table .ge-col-pick {
+    width: 18%;
+  }
+  .tracker-gods-eye-table .ge-col-result {
+    width: 18%;
+  }
+  .tracker-gods-eye-table .ge-col-context {
+    width: 25%;
+  }
+}
+
+
+.tracker-line-list {
+  display: grid;
+  gap: 8px;
+}
+.tracker-line-row {
+  display: grid;
+  gap: 6px;
+}

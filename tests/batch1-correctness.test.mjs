@@ -2,9 +2,10 @@
    qualifying flagged, first-set markets set 1 only, one line-sanity rule for all three books,
    price freshness + push counted at the price gate, earned verified. Made-up answers only. */
 import fs from "node:fs"; import { createRequire } from "node:module";
+import { readSplit } from "../tools/split-text.mjs";
 import * as L from "../worker/sb-lines.js"; import * as F from "../worker/match-list.js";
 const need = createRequire(import.meta.url), P = need("../shared/price-rule.js"), R = need("../shared/price-receipt.js");
-const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 const M = 60e3, T = Date.now();
 

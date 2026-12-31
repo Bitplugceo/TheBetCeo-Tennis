@@ -2,8 +2,9 @@
    signals IN SHADOW, serve only proven. Incumbent unchanged, no price shown.
    Fixtures only — no live network. */
 import fs from "node:fs"; import { createRequire } from "node:module";
+import { readSplit } from "../tools/split-text.mjs";
 const need = createRequire(import.meta.url), Eng = need("../engine/tn-engine.js");
-const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 let X = null, R = null, S = null, E = null;
 try { X = await import("../worker/context.js"); } catch (e) { console.log("  FAIL context imports | " + e.message); fail++; }

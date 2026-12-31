@@ -62,7 +62,7 @@ function tnShadowBridgeRating(cal, C, X) {
      floored; a player with no rating gets a bridge prior from their last-5 share
      (cross-level evidence, level-shifted, wide variance) instead of a family switch. */
   const R = TNFormula.RATING, now = X.now || Date.now();
-  const F = tnForm.of(X.fixture);
+  const F0 = tnForm.of(X.fixture), F = F0 && F0.id === TNFormula.RATING_ID ? F0 : null; /* ratings of another version count for nothing, as in rated() */
   const ground = X.serve && X.serve.ground, text = ground ? ground.g || ground.main || "" : "";
   const k = TNFormula.groundKind(TNFormula.surfaceKey(text));
   const shareM = (list) => { const s = TNFormula.share(X, list, 5); return s.n ? { m: TNEngine.util.logit(s.s) * 0.7 + TN_SHADOW.bridgeStep, v: 0.16, n: s.n } : null; };
@@ -90,14 +90,4 @@ function tnShadowBridgeRating(cal, C, X) {
   const sigR = TNEngine.util.clamp(Math.sqrt(v + (sex === 2 ? R.tauW : R.tau)) / Math.max(0.2, TNEngine.shareSlope(c, d)), 0.03, 1.5);
   return { c, d, sigR, n: [A.p.n, B.p.n], nEff: Math.min(A.p.n, B.p.n), shadow: true,
     src: `LIVE bridge/repaired ratings (${A.p.n} / ${B.p.n} matches${A.bridged || B.bridged ? ", bridge prior" : ""})` };
-}
-function tnShadowCandidates(cal, C, cands) {
-  const out = {};
-  try { const X = Object.assign({}, tnV2X(), { form: tnForm.of(tnV2X().fixture) });
-    const x5 = tnShadowServeCore(cal, X); if (x5) { x5.live = true; out.x5 = x5; }
-    const q5 = tnShadowBridgeRating(cal, C, X); if (q5) { q5.live = true; out.q5 = q5; }
-    if (typeof tnContextCandidates === "function") { const cc = tnContextCandidates(cal, C, Object.assign({}, cands, out));
-      window.__tnContext = cc.__ctx || null; delete cc.__ctx; Object.assign(out, cc); }
-  } catch (_e) { /* shadow recording never breaks a prediction */ }
-  return out;
 }

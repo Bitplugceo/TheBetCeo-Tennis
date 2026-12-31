@@ -2,9 +2,10 @@
    grade/LOCK on the lower bound, plain why labels, alternate LISTED lines only,
    interval recorded in ledger/evidence, coverage counters. Made-up answers only. */
 import fs from "node:fs"; import { createRequire } from "node:module";
+import { readSplit } from "../tools/split-text.mjs";
 import { predictionEvidenceRow, intervalCoverageCounters } from "../worker/evidence.js";
 const need = createRequire(import.meta.url), P = need("../shared/price-rule.js"), R = need("../shared/price-receipt.js");
-const file = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 const M = 60e3, T = Date.now();
 const src = file("parts/08-engine/02-v2-evaluate.js");
