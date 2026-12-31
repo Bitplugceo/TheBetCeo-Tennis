@@ -49,6 +49,7 @@ function share(X, hist, win, wf) {
   return { s, n: g.length, games: w + l, v: 1 / ((w + l + n0 * 12) * s * (1 - s)) };
 }
 function strength(X, win, cal, wf) {
+  win = Math.min(Number(win) || CFG.window, CFG.window); /* never wider than the last five, whatever a caller asks */
   const H = X.histFull || X.hist || {}, a = share(X, H.A, win, wf), b = share(X, H.B, win, wf);
   let x = logit(a.s) - logit(b.s), src = `game share, last ${win} (not opponent-adjusted)`;
   const seX = Math.sqrt(a.v + b.v);
@@ -59,7 +60,7 @@ function strength(X, win, cal, wf) {
   }
   let h2hTerm = 0, h2hN = 0;
   if (Array.isArray(X.h2h) && X.h2h.length) {
-    const res = X.h2h.filter(played).map((m) => Math.log((Number(m.gW) + 0.5) / (Number(m.gL) + 0.5)) - x);
+    const res = X.h2h.slice(0, CFG.window).filter(played).map((m) => Math.log((Number(m.gW) + 0.5) / (Number(m.gL) + 0.5)) - x);
     h2hN = res.length; h2hTerm = res.reduce((s, y) => s + y, 0) / (res.length + par(X, "h2hK")); x += h2hTerm;
   }
   const c = cal && Number.isFinite(cal.c) ? cal.c : 1.2, d = Eng.gapForShareLogit(c, x), seD = seX / Math.max(0.2, Eng.shareSlope(c, d));
@@ -123,7 +124,7 @@ function surfaceElo(X, cal, sigR, fmt) {
   const rA = (oA + sA) / 2, rB = (oB + sB) / 2, p = Eng.eloExpected(rA, rB), d = gapForWin(cal, p, sigR, fmt); if (d === null) return null;
   return { c: cal.c, d, n: [nsA, nsB], p, rA, rB, surface: sk === "carpet" ? "hard" : sk };
 }
-function load(list, t) { let g7 = 0, m3 = 0; (list || []).forEach((v) => { if (!v) return; const x = Number(v.t); if (!(x < t)) return; if (t - x <= 7 * 864e5) g7 += (Number(v.gW) || 0) + (Number(v.gL) || 0); if (t - x <= 3 * 864e5) m3++; }); return { g7, m3 }; }
+function load(list, t) { let g7 = 0, m3 = 0; (list || []).slice(0, CFG.window).forEach((v) => { if (!v) return; const x = Number(v.t); if (!(x < t)) return; if (t - x <= 7 * 864e5) g7 += (Number(v.gW) || 0) + (Number(v.gL) || 0); if (t - x <= 3 * 864e5) m3++; }); return { g7, m3 }; }
 function fatigueModel(X, cal, sigR, fmt) {
   const F = X.fatigue, el = eloModel(X, cal, sigR, fmt); if (!F || !el) return null;
   const useG = F.g && F.g.use === true && Number.isFinite(F.g.b), useM = F.m && F.m.use === true && Number.isFinite(F.m.b); if (!useG && !useM) return null;
@@ -208,8 +209,8 @@ function rated(X, C) {
 }
 
 /* the version of the formula: any change of a setting gives another id. A change of a rule in the code gives none by itself: then MARK goes up by one */
-/* 1: the last five matches; 2: 23 Dec 2026, the player ratings */
-const MARK = "3", ID = (function () { let h = 2166136261, i; const s = JSON.stringify([MARK, CFG, RATING, RATED, LEVEL]); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return MARK + "." + (h >>> 0).toString(36); })();
+/* 1: the last five matches; 2: 23 Dec 2026, the player ratings; 4: 31 Dec 2026, meetings and recent load are cut to five inside the formula itself */
+const MARK = "4", ID = (function () { let h = 2166136261, i; const s = JSON.stringify([MARK, CFG, RATING, RATED, LEVEL]); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return MARK + "." + (h >>> 0).toString(36); })();
 /* Design: The honest win chance (tools/honest-core.mjs on the server). H: the state of its test and the trust learnt from finished games. While it is still
    being tested nothing changes and this gives null. Once it is live it gives the honest chance for the first side (over, home, player A): the main line is
    an even bet, and only the proven share of our own difference moves it. main: our chance at the main line, here: our chance at the line that is played */

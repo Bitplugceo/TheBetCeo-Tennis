@@ -3,7 +3,7 @@
    for the engine's own predictions, and every rule of the engine is judged on the same matches: its two modes, the meetings, the last five matches, each market, early and late.
    SportyBet's line counts, another bookmaker's where SportyBet had none. A stake that comes back (a whole number hit exactly) counts for nothing. */
 import { createRequire } from "module"; import { look } from "./lines-core.mjs"; import { RATING, follow } from "./ratings-core.mjs"; import { knownAt, actual, MARKETS } from "./backtest-core.mjs"; import { table, over, WIN, ALL } from "./tn-fast.mjs"; import { AB, tally } from "./own-core.mjs";
-const need = createRequire(import.meta.url), F = need("../shared/tn-formula.js"); need("../parts/01-start/04-one-rule-last5.js"); const RULE = globalThis.engineRule;
+const need = createRequire(import.meta.url), F = need("../shared/tn-formula.js"); need("../shared/one-rule.js"); const RULE = globalThis.engineRule;
 export const NUMBER = { tg: "189", gh: "187", pa: "190", pb: "191", sh: "188", ft: "204.1", fh: "203.1" }, WHEN = ["first", "last"], EDGE = F.CFG.minEdge, FEW = 300, BREAK_EVEN = 0.524;
 /* one match of the recorder: { first: { market: { at, line, q, prices, book } }, last: {...} }; q: the bookmaker's own chance for the first side */
 /* the lines of one market at one bookmaker: which of the two ends can be read */

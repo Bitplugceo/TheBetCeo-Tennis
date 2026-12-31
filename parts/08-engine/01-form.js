@@ -3,24 +3,7 @@
    Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
-/* Tennis last-5 only: shared/tn-formula.js is not changed, so its inputs are cut to five here and its model names say five. */
-(function () {
-  const cut = (h) => h && typeof h === "object" ? { A: Array.isArray(h.A) ? h.A.slice(0, 5) : h.A, B: Array.isArray(h.B) ? h.B.slice(0, 5) : h.B } : h;
-  const cutX = (X) => Object.assign({}, X, { hist: cut(X && X.hist), histFull: cut(X && X.histFull), h2h: Array.isArray(X && X.h2h) ? X.h2h.slice(0, 5) : X && X.h2h });
-  const candidates = TNFormula.candidates;
-  TNFormula.CFG = Object.freeze(Object.assign({}, TNFormula.CFG, { window: 5, lowConfMatches: 4 }));
-  TNFormula.candidates = (X, cal, format, C) => {
-    const out = {};
-    Object.entries(candidates(cutX(X), cal, format, C)).forEach(([k, v]) => {
-      const key = k.replace(/10$/, "5");
-      out[key] = v && typeof v === "object" ? Object.assign({}, v, { src: typeof v.src === "string" ? v.src.replace(/last 1[0]/g, "last 5") : v.src, st: v.st && typeof v.st.src === "string" ? Object.assign({}, v.st, { src: v.st.src.replace(/last 1[0]/g, "last 5") }) : v.st }) : v;
-    });
-    return out;
-  };
-  TNFormula.plays = (cands) => ["p5", "5"].find((k) => cands && cands[k]);
-  const strength = TNFormula.strength;
-  TNFormula.strength = (X, win, cal, wf) => strength(cutX(X), Math.min(Number(win) || 5, 5), cal, wf);
-})();
+/* Tennis last-5 only: shared/tn-formula.js itself reads the last five matches, meetings and recent load; no wrapper rewrites its names or words. */
 const TN_V2 = Object.freeze({ /* the settings of the formula itself stand in shared/tn-formula.js (TNFormula.CFG), nowhere else */
   build: "tn-engine-v2.3.0-last5-" + TNFormula.ID,   /* the version of the formula stands in the name, so predictions, records and learnt settings of two formulas never mix */
   cbUrl: TN_WORKER_URL,
