@@ -25,7 +25,8 @@ function tnV2LearningHtml() {
   const meLive = tnLiveEdges().length;
   const settlerTxt = !sync ? ["arming…", "arms itself on the next sync"] : sync.err ? ["error", tnV2Esc(sync.err)] : ["running", "last sync " + fmtDT(sync.at)];
   /* one count and one last change, from the change log below (shared/learner-honest.js) */
-  const HC = tnForm.honest(), honestTop = LearnerHonest.html({ live: changes + meLive, changes: learnLog.map((x) => ({ what: x.t, at: x.at, n: x.n })), parts: [["Honest win chance", HC ? (HC.state === "LIVE" ? "LIVE" : "TESTING, the shown chance is the model's own") : "not read yet"], LearnerHonest.brain()] });
+  /* everything learned that plays now; NaN as long as the learned minimum edges could not be read */
+  const HC = tnForm.honest(), liveNow = g_tnMinEdge ? changes + meLive + (HC && HC.state === "LIVE" ? 1 : 0) : NaN, honestTop = LearnerHonest.html({ live: liveNow, changes: learnLog.map((x) => ({ what: x.t, at: x.at, n: x.n })), parts: [["Honest win chance", HC ? (HC.state === "LIVE" ? "LIVE" : "TESTING, the shown chance is the model's own") : "not read yet"], LearnerHonest.brain()] });
   const glance = `<div id="bbLearnGlance">${honestTop}<div class="bbg-h">At a glance</div><div class="bbg-g">
     <div class="bbg-t"><span>Predictions saved</span><b>${L.length}</b><i>${lineN} market lines predicted</i></div>
     <div class="bbg-t"><span>Settled</span><b>${settled.length}</b><i>graded from the official final · ${voided.length} void / retired kept apart</i></div>
@@ -33,7 +34,7 @@ function tnV2LearningHtml() {
     <div class="bbg-t"><span>Upcoming</span><b>${upcoming.length}</b><i>not started or still playing</i></div>
     <div class="bbg-t"><span>24/7 server settler</span><b>${settlerTxt[0]}</b><i>${settlerTxt[1]}</i></div>
     <div class="bbg-t"><span>Strength model in use</span><b>${modelName}</b><i>${W.use === TN_V2_FIRST ? "all stored matches" : "last " + W.window} · ${tnV2Esc(W.why)}</i></div>
-    <div class="bbg-t"><span>Live learned changes</span><b>${changes + meLive}</b><i>strength-model switch ${changes} · league + market minimum edges ${meLive}; the calibration can change predictions too</i></div>
+    <div class="bbg-t"><span>Live learned changes</span><b>${liveNow}</b><i>strength-model switch ${changes} · league + market minimum edges ${meLive}${g_tnMinEdge ? "" : " (NaN: not read yet)"} · honest win chance ${HC && HC.state === "LIVE" ? 1 : 0}; the calibration can change predictions too</i></div>
   </div><div class="bbg-n">Everything here runs automatically: recording, settlement, the 24/7 worker sync and the strength-model choice. Nothing needs your permission. Tap any box below to open it.</div></div>`;
   const hero = `<section class="hero">${info("overview", "Forward test")}<div class="eyebrow">Tennis intelligence · forward test</div><h2>Forward test of engine ${tnV2Esc(TN_V2.build)}</h2>
     <p class="muted">Every prematch prediction from this device is saved with every strength model (the player ratings from all stored matches, ${tnV2ModelNames()}), then graded from the official final. The model choice and the per-market calibration change predictions, each only after its own held-out test passes. The confidence threshold stays at its starting value; the minimum edge is learnt per league and market.</p>

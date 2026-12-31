@@ -103,7 +103,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 41 | `parts/12-learner/01-league-trust-html.js` | 61 | tnLoadLeagueTrust, tnTrustReady, tnHoldOver, tnTrustCame, tnLeaguePausedWhy, tnLeaguePauseRows, configLabHtml, tnLeagueTrustHtml and 1 more | 8, 18, 19, 22, 30, 32, 44, 47, 48, 61 | open |
 | 42 | `parts/12-learner/02-learn-note.js` | 31 | tnLearnState, tnLearnLogLoad, tnMore, tnLearnNote, TN_LEARN_SNAP_KEY | 13, 21, 22, 27, 44, 61 | open |
 | 43 | `parts/12-learner/03-past-rows.js` | 30 | tnV2ModelNames, tnV2LearnInfo, tnV2LearnInfoClose, tnPastRows, TN_V2_LEARN_INFO, g_tnInfoBack | 13, 16, 22, 44, 95, 98, 112 | open |
-| 44 | `parts/12-learner/04-v2-learning-html.js` | 71 | tnV2LearningHtml | 13, 14, 16, 18, 19, 22, 42, 43, 45, 95 | open |
+| 44 | `parts/12-learner/04-v2-learning-html.js` | 72 | tnV2LearningHtml | 13, 14, 16, 18, 19, 22, 42, 43, 45, 95 | open |
 | 45 | `parts/12-learner/05-v2-upgrades-html.js` | 38 | tnV2UpgradesHtml, tnV2Names, tnV2LearningPageText, tnV2ExportLedger, tnV2LedgerHealth, tnV2SyncText | 4, 13, 14, 16, 21, 22, 44, 61, 64, 66 | open |
 
 ## 14. Auto Parlay
@@ -204,7 +204,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 107 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 68, 98, 100 | open |
 | 108 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 38, 63, 111 | open |
 | 109 | `shared/slip-book.js` | 159 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 13 more | 5, 22, 33, 40, 51, 52, 53, 90, 98, 111 | open |
-| 110 | `shared/slip-mix.js` | 52 | num, ev, allows, worth, pick, table, take, said and 5 more | 47, 50, 51, 56, 95, 100 | open |
+| 110 | `shared/slip-mix.js` | 54 | num, ev, allows, worth, pick, table, take, said and 5 more | 47, 50, 51, 56, 95, 98, 100 | open |
 | 111 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 4, 14, 22, 25, 27, 36, 51, 59, 65 | open |
 | 112 | `shared/tn-formula.js` | 225 | surfaceKey, category, calibrate, format, par, share, strength, serveSide and 32 more | 16, 91, 139, 140, 161, 164, 167, 168, 169, 170 | open |
 
