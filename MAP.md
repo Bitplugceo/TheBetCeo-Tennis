@@ -56,7 +56,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 16 | `parts/08-engine/01-form.js` | 117 | tnV2Num, tnV2CatGender, tnV2Pool, tnV2Category, take, pull, of, tnV2ReadInputs and 13 more | 11, 13, 17, 18, 20, 21, 27, 44, 61, 112 | open |
-| 17 | `parts/08-engine/02-v2-evaluate.js` | 108 | tnV2Evaluate, tnV2LineText, tnHalfLine, tnMainLadder, tnHonestRows, tnReceipt, tnPriceRows, tnV2HalfRows and 6 more | 8, 10, 11, 16, 18, 19, 27, 61, 91, 112 | open |
+| 17 | `parts/08-engine/02-v2-evaluate.js` | 124 | tnV2Evaluate, tnV2LineText, tnHalfLine, tnMainLadder, tnHonestRows, tnReceipt, tnLineVerified, tnPriceRows and 7 more | 8, 11, 16, 18, 19, 27, 61, 91, 98, 112 | open |
 | 18 | `parts/08-engine/03-saved-rows.js` | 96 | tnPullSaved, tnSavedOf, tnDqOf, tnSavedRows, tnH2HRequired, tnH2HFinal, tnH2HQualify, tnFormCheck and 7 more | 7, 8, 9, 16, 17, 19, 32, 41, 49, 61 | open |
 | 19 | `parts/08-engine/04-min-edge-html.js` | 46 | tnTakeMinEdge, tnLoadMinEdge, tnLiveEdges, tnMinEdgeFor, tnEdgePts, tnEdgeBelow, tnMinEdgeHtml, tnV2ApplyRules and 5 more | 17, 18, 22, 27, 32, 41, 44, 61, 63, 104 | open |
 | 20 | `parts/08-engine/05-v2-bind-inputs.js` | 42 | tnTypedLine, tnV2SetSrc, tnV2BindInputs, tnV2Actual, tnV2Grade | 4, 7, 8, 10, 11, 13, 16, 18, 25, 33 | open |
@@ -135,7 +135,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 61 | `parts/16-debug/01-tn-data.js` | 88 | isFiniteVal, tnUsageFmt, tnUsageBadgeHtml, tnUsageRefresh, trackerDebug, engineDebug, withErrorBoundary, reportSoftFailure and 30 more | 4, 6, 7, 8, 9, 10, 30, 31, 64, 66 | open |
+| 61 | `parts/16-debug/01-tn-data.js` | 95 | isFiniteVal, tnUsageFmt, tnUsageBadgeHtml, tnUsageRefresh, trackerDebug, engineDebug, withErrorBoundary, reportSoftFailure and 31 more | 4, 6, 7, 8, 9, 10, 30, 31, 64, 66 | open |
 | 62 | `parts/16-debug/02-count-now.js` | 47 | finalizeEarly, tnCountNow, tnSettleLiveDecided | 16, 33, 34, 35, 38, 61, 94, 98, 111 | open |
 | 63 | `parts/16-debug/03-trigger-tracker-military-raid.js` | 43 | tnLiveBlockHtml, raidLog, tnReconcileBuckets, tnPurgeZombieKeys, triggerTrackerMilitaryRaid | 13, 14, 18, 19, 30, 31, 33, 36, 38, 61 | open |
 | 64 | `parts/16-debug/04-debug-panel.js` | 150 | log, clear, toggleFilter, copy, _render, open, close, runTestFetch and 2 more | 1, 7, 8, 16, 30, 33, 38, 45, 61, 112 | open |
@@ -192,7 +192,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 95 | `shared/edge-lab.js` | 150 | num, miss, pct, sgn, time, played, tally, clv and 30 more | 1, 6, 22, 30, 31, 32, 43, 44, 98, 100 | open |
 | 96 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 8, 9, 16, 26, 48, 57, 58, 64, 93, 112 | open |
 | 97 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 44, 92, 111, 112 | open |
-| 98 | `shared/line-watch.js` | 209 | hard, half, noWhole, judge, open, stand, text, firstOf and 31 more | 2, 16, 27, 32, 36, 49, 84, 95, 104, 109 | open |
+| 98 | `shared/line-watch.js` | 209 | hard, half, noWhole, judge, open, stand, text, firstOf and 31 more | 2, 16, 17, 27, 32, 36, 49, 95, 104, 109 | open |
 | 99 | `shared/look.css` | 87 |  | 109, 111 | open |
 | 100 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 4, 9, 10, 27, 48, 57, 59, 70, 95 | open |
 | 101 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 1, 3, 4, 5, 8, 9, 10, 13, 100, 111 | open |
@@ -224,10 +224,10 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 122 | `worker/lines-sport.js` | 16 | PREFIX, BLOCKED, SPORTY, SIDED, ENDED, OLD | 123, 152, 154, 155, 161, 170, 176 | open |
 | 123 | `worker/lines.js` | 21 | linesPage, linesBooks, JSON_TYPE, piece, whole, BOOK_SRC | 122, 134 | open |
 | 124 | `worker/lock-instance.js` | 3 | lockDO, TN_LOCK | 119, 134 | open |
-| 125 | `worker/match-list.js` | 66 | snapshotAgeMs, rowOf, matchOf, servedList, matchNow, SERVED_KEY, KEYS, num and 4 more | 114, 116, 128 | open |
+| 125 | `worker/match-list.js` | 77 | snapshotAgeMs, rowOf, matchOf, servedList, matchNow, SERVED_KEY, KEYS, num and 6 more | 114, 116, 128 | open |
 | 126 | `worker/push.js` | 194 | pushBucket, pushB64u, pushUnb64u, pushCat, pushHmac, pushLoad, pushChange, pushKeysOk and 22 more | 134 | open |
 | 127 | `worker/results.js` | 208 | normName, nameKey, genderOf, compactEvent, finalOf, actualOf, scoreOf, gradeOf and 23 more | 118, 132, 139, 160, 162, 176 | open |
-| 128 | `worker/sb-lines.js` 🔒 | 181 | lineSane, leagueBlockReason, parseSpec, outcomeOf, sideOf, mapMarket, pickMain, compactSbEvent and 27 more | 113, 125, 131, 162, 176 | open |
+| 128 | `worker/sb-lines.js` 🔒 | 189 | lineSane, leagueBlockReason, parseSpec, outcomeOf, sideOf, mapMarket, pickMain, compactSbEvent and 29 more | 113, 125, 131, 162, 176 | open |
 | 129 | `worker/serve.js` 🔒 | 84 | wonOf, parseDetails, fetchDetails, groundOfInfo, fetchGround, serveStats, GISMO, SERVE_FIELDS and 3 more | 133 | open |
 | 130 | `worker/shards.js` | 69 | dayKeys, readRange, writeRows, migrateLegacy, pruneShards, purgeRows, DAY, dayOf and 3 more | 133 | open |
 | 131 | `worker/sporty.js` 🔒 | 117 | refreshSnapshot, loadSnapshotText, loadSnapshot, cleanSelections, bookReason, bookSelections, edgeGetText, edgePutText and 6 more | 113, 120, 128, 133 | open |
@@ -304,7 +304,7 @@ The big files `index.html`, `worker/backend.js` are joined from the parts by `no
 | 187 | `.github/workflows/deploy-tennis-worker.yml` | 159 |  | 144 | open |
 | 188 | `.github/workflows/locked-inputs.yml` | 19 |  | 144 | open |
 | 189 | `.github/workflows/shadow-run.yml` | 95 |  | 144, 145, 147, 150, 180, 181 | open |
-| 190 | `.github/workflows/tests.yml` | 149 |  | 144 | open |
+| 190 | `.github/workflows/tests.yml` | 150 |  | 144 | open |
 
 ## The paths between the files
 

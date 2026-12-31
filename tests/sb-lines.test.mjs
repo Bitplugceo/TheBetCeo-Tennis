@@ -64,7 +64,7 @@ ok("BET_GENIUS feed blocked as ITF", B("Other", "Something", "A", "B", "BET_GENI
 ok("doubles by tournament name", B("Challenger", "ATP Challenger La Paz 2, Bolivia Men Doubles") === "doubles");
 ok("doubles by slash in names", B("ATP", "Cup", "Covato M / Voelzke G", "Brown P / Cooper S") === "doubles");
 ok("Simulated Reality blocked", B("Simulated Reality Men", "SRL Doha") === "simulated");
-ok("ATP / WTA / Challenger / WTA 125K / UTR / exhibitions allowed", ["ATP", "WTA", "Challenger", "WTA 125K", "UTR", "Exhibition", "Davis Cup", "Billie Jean King Cup"].every((c) => L.leagueAllowed(c, c + " Event Singles", "A, B", "C, D")));
+ok("ATP / WTA / Challenger / WTA 125K / UTR / team cups allowed, exhibitions blocked (owner 31 Dec 2026)", ["ATP", "WTA", "Challenger", "WTA 125K", "UTR", "Davis Cup", "Billie Jean King Cup"].every((c) => L.leagueAllowed(c, c + " Event Singles", "A, B", "C, D")) && !L.leagueAllowed("Exhibition", "Exhibition Event Singles", "A, B", "C, D"));
 
 /* ---- the real list page -> snapshot ---- */
 const snap = L.buildSnapshot([LIST], { pages: 1, totalNum: 200 });

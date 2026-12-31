@@ -60,16 +60,23 @@ const logit = (p) => Math.log(p / (1 - p));
 function normLeagueName(n) { return String(n || "").replace(/\s+/g, " ").trim(); }
 function leagueKeyOf(name) { return normLeagueName(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); }
 const TN_LEAGUES = Object.create(null);
+/* Owner decisions 1-3 (31 Dec 2026), the same words as worker/sb-lines.js: only ATP, WTA, Challenger, WTA 125, UTR,
+   Davis Cup and Billie Jean King Cup may play; exhibition/juniors blocked; unknown category is NO PLAY.
+   Qualifying may play and is flagged, not blocked. */
+function tnQualifying(cat, tn) { return /qualif/i.test(String(cat || "") + " " + String(tn || "")); }
 function tnLeagueBlock(cat, tn, home, away, source) {
-  const c = String(cat || "").trim(), t = String(tn || "").trim();
+  const c = String(cat || "").trim(), t = String(tn || "").trim(), known = /^(atp|wta|challenger|utr|davis cup|billie jean king cup)\b/i;
   if (/^itf\b/i.test(c) || /^itf\b/i.test(t)) return "itf";
   if (/simulated|^srl\b|\bsrl\b/i.test(c) || /simulated|^srl\b|\bsrl\b/i.test(t)) return "simulated";
+  if (/exhibition/i.test(c) || /exhibition/i.test(t)) return "exhibition";
+  if (/\b(junior|juniors|boys|girls|youth)\b/i.test(c) || /\b(junior|juniors|boys|girls|youth)\b/i.test(t)) return "junior";
   if (/doubles/i.test(t) || /doubles/i.test(c) || /\//.test(String(home || "") + String(away || ""))) return "doubles";
   if (String(source || "").trim().toUpperCase() === "BET_GENIUS") return "itf";
+  if (!known.test(c) && !known.test(t)) return "unknown";
   return "";
 }
 function addLeague(id, name, cat) { name = normLeagueName(name); const k = leagueKeyOf(name); if (!k) return null;
-  { const parts = name.split(" - "); if (tnLeagueBlock(cat || parts[0], parts.length > 1 ? parts.slice(1).join(" - ") : name)) return null; } if (!TN_LEAGUES[k]) TN_LEAGUES[k] = { key: k, name, cat: String(cat || name.split(" - ")[0]), tids: [] }; if (id && !TN_LEAGUES[k].tids.includes(id)) TN_LEAGUES[k].tids.push(id); return TN_LEAGUES[k]; }
+  { const parts = name.split(" - "); if (tnLeagueBlock(cat || parts[0], parts.length > 1 ? parts.slice(1).join(" - ") : name)) return null; } if (!TN_LEAGUES[k]) TN_LEAGUES[k] = { key: k, name, cat: String(cat || name.split(" - ")[0]), tids: [], qual: tnQualifying(cat, name) }; if (id && !TN_LEAGUES[k].tids.includes(id)) TN_LEAGUES[k].tids.push(id); return TN_LEAGUES[k]; }
 TN_DATA.tours.forEach((t) => addLeague(t.id, t.name, t.cat));
 const isDoubles = (name) => /doubles/i.test(String(name || ""));
 function curLeague() { const v = (document.getElementById("leagueSelect") || {}).value || ""; return TN_LEAGUES[v] || null; }

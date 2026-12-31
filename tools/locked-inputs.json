@@ -23,7 +23,7 @@
   "fetchLines": "459fe1f7f4c51466445a",
   "tnLinesNow": "aa5342c08095be7802ea",
   "tnV2FetchLines": "7e349f1880ee2e3e96f9",
-  "tnShowLines": "00660bafc6342957e230",
+  "tnShowLines": "092963549472f335eef9",
   "ensureFixtures": "9a8a44ae3c9d7bc81119",
   "fetchEvent": "537c008a793ed03bff47",
   "ensureMarketLines": "68e4b2f8d392e443ddbf"
@@ -32,7 +32,7 @@
   "whole file": "28869c10a334b5623f3c"
  },
  "worker/sb-lines.js": {
-  "whole file": "e9d2d216c7d82e997e10"
+  "whole file": "688087b3e189e4f09538"
  },
  "worker/serve.js": {
   "whole file": "2d70faeca7d13b9da6b7"

@@ -4,7 +4,7 @@
    One match: { id, t: start, cat, catId, tid, tn, h, a, hid, aid, src: the bookmaker most of its lines are of, nm, L: lines (packLine in sb-lines.js), M: main lines, la: when src was read,
      lm: when a market was read, lb: whose line it is, both only where that is another one than src; ot: the main lines the others show;
      ask: 1 when a bookmaker lists the match and its lines have not been read lately } */
-import { booksMeta, booksNow, booksRead, MAX_AGE_MS } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { leagueBlockReason, lineSane, lineOnlyEvent } from "./sb-lines.js";
+import { booksMeta, booksNow, booksRead, MAX_AGE_MS } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { leagueBlockReason, lineSane, lineOnlyEvent, qualifyingOf } from "./sb-lines.js";
 export const SERVED_KEY = "sb/served.json", SKEW_MS = 5 * 60e3, GRACE_MS = 60 * 60e3; /* a page read in this same pass is a little later than its beginning */
 const KEYS = { 187: "gh", 188: "sh", 189: "tg", 190: "pa", 191: "pb", "203:1": "fh", "204:1": "ft" }, HCP = ["gh", "sh", "fh"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet", superbet: "Superbet" }, MANY = 8;
 const num = (v) => (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || "";
@@ -26,14 +26,25 @@ function rowOf(m) {
   return [k, line, String(m.id), m.sporty ? m.specifier : (set ? "setnr=" + set + "|" : "") + (HCP.includes(k) ? "hcp=" : "total=") + line, String(a.id), price(a) ? 1 : 0, String(b.id), price(b) ? 1 : 0, m.favourite ? 1 : 0, null, price(a), price(b), m.sporty ? 1 : 0];
 }
 /* g: the match as joinGames has it; own: SportyBet's stored copy or null; copies: what is kept of it; name: the words for its tournament; known: Bangbet's note of the match */
+/* One line-sanity rule for all three books, before the join (owner decision 16, 31 Dec 2026): first-set markets
+   203/204 accept set 1 only, and every line must be a whole/half line a match can reach (lineSane). A quarter or
+   set-2 line from any bookmaker neither serves nor confirms another book's main line. */
+const saneKey = (key) => { const [box, rest] = String(key).split("|"), [id, part] = box.split(":");
+  if ((id === "203" || id === "204") && part !== "1") return false;
+  const k = KEYS[part ? id + ":" + part : id] || (id === "314" ? "ts" : null);
+  return !k || lineSane(k, Number(rest)); };
+const cleanCopy = (c) => { if (!c || typeof c !== "object") return c;
+  const pick = (o) => o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter(([k]) => saneKey(k))) : o;
+  return Object.assign({}, c, { p: pick(c.p), ...(c.shut ? { shut: pick(c.shut) } : {}) }); };
 export function matchOf(g, own, copies, name, known, now) {
-  const J = joinLines(copies, { home: g.home, away: g.away }, now, true), L = [], M = {}, lm = {}, lb = {}, ot = {}, even = {};
+  const J = joinLines((copies || []).map(cleanCopy), { home: g.home, away: g.away }, now, true), L = [], M = {}, lm = {}, lb = {}, ot = {}, even = {};
   for (const m of J ? J.markets : []) { const x = rowOf(m); if (!x) continue; const k = x[0], open = x[5] && x[7], gap = m.favourite ? -1 : open ? Math.abs(1 / x[10] - 1 / x[11]) : 9; L.push(x);
     if (!(even[k] <= gap)) { even[k] = gap; M[k] = [L.length - 1, open ? "main" : "suspended"]; if (m.others) ot[k] = m.others; else delete ot[k]; } if (m.book !== J.lead) { lm[k] = m.at; lb[k] = TITLE[m.book] || m.book; } }
   for (const k of Object.keys(M)) for (const x of L) if (x[0] === k) x[8] = x === L[M[k][0]] ? 1 : 0;
   const e = { id: "sr:match:" + g.id, t: g.at, cat: own && own.cat || g.cn, catId: own && own.catId || (g.c ? "sr:category:" + g.c : ""), tid: own && own.tid || (g.t ? "sr:tournament:" + g.t : ""), tn: own && own.tn || g.tn, h: g.home, a: g.away,
     hid: own && own.hid || (g.hi ? "sr:competitor:" + g.hi : null), aid: own && own.aid || (g.ai ? "sr:competitor:" + g.ai : null), src: J ? J.leadName : own ? "SportyBet" : "Bangbet", nm: own && own.nm || null, L, M, la: J ? J.at : 0 };
   if (Object.keys(lb).length) Object.assign(e, { lm, lb }); if (Object.keys(ot).length) e.ot = ot;
+  if (qualifyingOf(e.cat, e.tn)) e.ql = 1; /* qualifying flagged, not blocked (owner decision 2) */
   /* nothing kept: it is asked for when it is opened. A match Bangbet was read for and showed no more than a winner has nothing to ask for */
   if (!L.length && !(known && known.k > 0 && Number(known.n) <= 1)) e.ask = 1;
   return Object.assign(e, name);

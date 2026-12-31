@@ -70,13 +70,29 @@ function tnReceipt(row, L, paid) {
   const first = row.side === "OVER" || row.side === "A", o = L && (first ? L.s2 : L.s1), m = row.meta || {}, sb = m.sb || {};
   return PriceReceipt.make({ marketKey: row.marketKey, side: row.side, line: row.line, price: paid, oppositePrice: o && o.open !== false ? o.paid : null, book: m.source, quoteAt: m.at, marketId: L && L.marketId || sb.marketId, specifier: L && L.specifier || sb.specifier, outcomeId: L && (first ? L.s1 : L.s2).outcomeId, eventId: sb.eventId || (AppState.fixture || {}).eventId, mainLine: row.midLine === undefined, sourceRoute: "lines", reason: L ? "PRICE_NOT_PUBLISHED" : "MARKET_NOT_IN_STASH" });
 }
-/* the price of each pick at its own line; without a price, or when the price does not pay, it is NO PLAY (shared/price-rule.js) */
+/* Earned verified (not hardcoded): a main line is verified when no other bookmaker disagrees with it by more
+   than one game. others: the other books' main lines for this market (ot), or null when this book stands alone —
+   alone still counts under the three-books rule; active far disagreement is what is not verified. */
+function tnLineVerified(others, line) {
+  const vals = others && typeof others === "object" ? Object.values(others).map(Number).filter(Number.isFinite) : [];
+  return !vals.length || vals.some((v) => Math.abs(v - Number(line)) <= 1);
+}
+/* the price of each pick at its own line; without a price, or when the price does not pay, it is NO PLAY (shared/price-rule.js).
+   Freshness (owner decision 16, 31 Dec 2026): the quote/read time already carried in row.meta.at decides — older than
+   90 minutes, missing, or from the future is no price; 30-90 minutes must clear a bigger edge. Push is counted:
+   EV = (1-push) * (pSide * price - 1), pSide being the no-push chance; fresh margin stays the locked zero.
+   STALE_MARGIN 0.02 is a PLACEHOLDER (simulated, not measured): 2% EV demanded of a 30-90 minute old quote to pay
+   for line movement since it was read, until shadow closing-line evidence fits a real number. */
 function tnPriceRows(rows) {
-  const raw = window.__bbSportyRaw, f = AppState.fixture, mine = !!raw && !!f && String(raw.eventId) === String(f.eventId);
+  const raw = window.__bbSportyRaw, f = AppState.fixture, mine = !!raw && !!f && String(raw.eventId) === String(f.eventId), now = Date.now(), STALE_MARGIN = 0.02;
   (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
     const L = !mine ? null : (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
-    row.paid = s ? s.paid || null : null; row.priceReceipt = tnReceipt(row, L, row.paid);
-    const why = row.pick === "NO PLAY" ? "" : PriceRule.stops(row.pSide, row.paid); if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
+    const at = Number(row.meta && row.meta.at) || 0, age = at ? now - at : Infinity, stale = age > 30 * 60e3;
+    row.paid = s && age <= 90 * 60e3 && age >= -5 * 60e3 ? s.paid || null : null; row.priceReceipt = tnReceipt(row, L, row.paid);
+    if (row.pick === "NO PLAY") return;
+    const push = Number.isFinite(Number(row.push)) ? Number(row.push) : 0, ev = row.paid && push >= 0 && push < 1 ? (1 - push) * (row.pSide * row.paid - 1) : null;
+    const why = !row.paid ? PriceRule.NO_PRICE : ev === null || ev <= (stale ? STALE_MARGIN : 0) ? (stale && ev !== null && ev > 0 ? "The price for this pick was read a while ago and the edge is too small for a price of that age." : PriceRule.WHY) : "";
+    if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
   return rows;
 }
 function tnV2HalfRows(rows, M, inputs, conf, calib) {

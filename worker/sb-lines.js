@@ -12,12 +12,20 @@ export function lineSane(tnKey, line) {
 }
 export const TN_KEYS = ["tg", "gh", "pa", "pb", "sh", "ft", "fh"];
 
+/* Owner decisions 1-3 (31 Dec 2026): only ATP, WTA, Challenger, WTA 125, UTR, Davis Cup and Billie Jean King Cup
+   may play. Exhibition and juniors are blocked by name; a category nobody can identify is NO PLAY, never a guess.
+   Qualifying may play and is flagged (qualifyingOf), not blocked. */
+const KNOWN_CAT = /^(atp|wta|challenger|utr|davis cup|billie jean king cup)\b/i;
+export const qualifyingOf = (cat, tn) => /qualif/i.test(String(cat || "") + " " + String(tn || ""));
 export function leagueBlockReason(cat, tn, home, away, source) {
   const c = String(cat || "").trim(), t = String(tn || "").trim();
   if (/^itf\b/i.test(c) || /^itf\b/i.test(t)) return "itf";
   if (/simulated|^srl\b|\bsrl\b/i.test(c) || /simulated|^srl\b|\bsrl\b/i.test(t)) return "simulated";
+  if (/exhibition/i.test(c) || /exhibition/i.test(t)) return "exhibition";
+  if (/\b(junior|juniors|boys|girls|youth)\b/i.test(c) || /\b(junior|juniors|boys|girls|youth)\b/i.test(t)) return "junior";
   if (/doubles/i.test(t) || /doubles/i.test(c) || /\//.test(String(home || "") + String(away || ""))) return "doubles";
   if (String(source || "").trim().toUpperCase() === "BET_GENIUS") return "itf";
+  if (!KNOWN_CAT.test(c) && !KNOWN_CAT.test(t)) return "unknown";
   return "";
 }
 export const leagueAllowed = (cat, tn, home, away, source) => !leagueBlockReason(cat, tn, home, away, source);
@@ -92,7 +100,7 @@ export function compactSbEvent(e, t) {
   return { ev: {
     eventId: String(e.eventId), start: Number(e.estimateStartTime) || 0, cat, catId: String(c.id || (t && t.categoryId) || ""), tid: String(tour.id || (t && t.id) || ""), tn,
     league: cat + " - " + tn, h: String(e.homeTeamName || ""), a: String(e.awayTeamName || ""), hid: e.homeTeamId || null, aid: e.awayTeamId || null,
-    src: src || "", nMarkets: Number(e.totalMarketSize) || null, main: pickMain(once), all: once, issues,
+    src: src || "", qual: qualifyingOf(cat, tn), nMarkets: Number(e.totalMarketSize) || null, main: pickMain(once), all: once, issues,
   } };
 }
 
@@ -114,12 +122,12 @@ function onceEach(lines) { const by = new Map(); lines.forEach((l) => { const ha
 export function packEvent(ev) {
   const all = onceEach(ev.all), L = all.map(packLine), idx = new Map(all.map((l, i) => [lineKey(l), i])), M = {};
   Object.entries(ev.main).forEach(([k, m]) => { M[k] = [idx.get(lineKey(m)), MAIN_BY[m.mainBy] || "main"]; });
-  return { id: ev.eventId, t: ev.start, cat: ev.cat, catId: ev.catId, tid: ev.tid, tn: ev.tn, h: ev.h, a: ev.a, hid: ev.hid, aid: ev.aid, src: ev.src, nm: ev.nMarkets, L, M };
+  return { id: ev.eventId, t: ev.start, cat: ev.cat, catId: ev.catId, tid: ev.tid, tn: ev.tn, h: ev.h, a: ev.a, hid: ev.hid, aid: ev.aid, src: ev.src, nm: ev.nMarkets, L, M, ...(ev.qual ? { ql: 1 } : {}) };
 }
 export function unpackEvent(c) {
   const all = (Array.isArray(c.L) ? c.L : []).map((x) => (soundLine(x) ? unpackLine(x) : null)), main = {}; /* a broken line is left out, and the others keep their place */
   Object.entries(c.M || {}).forEach(([k, v]) => { if (Array.isArray(v) && all[v[0]] && all[v[0]].tnKey === k) main[k] = Object.assign({}, all[v[0]], { mainBy: MAIN_BY_TEXT[v[1]] || v[1] }); });
-  return { eventId: c.id, start: c.t, cat: c.cat, catId: c.catId, tid: c.tid, tn: c.tn, league: c.cat + " - " + c.tn, h: c.h, a: c.a, hid: c.hid, aid: c.aid, src: c.src, nMarkets: c.nm, main, all: all.filter(Boolean) };
+  return { eventId: c.id, start: c.t, cat: c.cat, catId: c.catId, tid: c.tid, tn: c.tn, league: c.cat + " - " + c.tn, h: c.h, a: c.a, hid: c.hid, aid: c.aid, src: c.src, nMarkets: c.nm, qual: c.ql === 1 || qualifyingOf(c.cat, c.tn), main, all: all.filter(Boolean) };
 }
 
 /* the matches of these pages that are no longer to be played: one that stands in the answer twice, once started, is out */
