@@ -13,7 +13,7 @@ ok("7 and 7 are enough, 6 of either are not", has(7, 7) && !has(6, 7) && !has(7,
 const m = (gW, gL, days) => ({ gW, gL, t: now - days * 864e5 }), same = { A: [m(60, 60, 1)], B: [m(60, 60, 1)] }, h = F.strength({ histFull: same, h2h: [m(12, 6, 9), m(12, 6, 9)] }, 10, { c: 1.2 });
 ok("meetings: 2 x ln(12.5 / 6.5) / (2 + 8)", near(h.h2hTerm, 2 * Math.log(12.5 / 6.5) / 10), h.h2hTerm);
 /* a match of 90 days ago counts half: A won 12:0 today and lost 0:12 then, so 12 + 24 of 12 + 6 + 48 games */
-const r = F.candidates({ now, histFull: { A: [m(12, 0, 0), m(0, 12, 90)], B: [m(60, 60, 0)] } }, { c: 1.2 }, { mix: [{ fmt: "bo3-tb7", w: 1 }] }, null).r10;
+const r = F.candidates({ now, histFull: { A: [m(12, 0, 0), m(0, 12, 90)], B: [m(60, 60, 0)] } }, { c: 1.2 }, { mix: [{ fmt: "bo3-tb7", w: 1 }] }, null).r5;
 ok("90 days ago counts half: (12 + 24) / (12 + 6 + 48)", near(r.st.a.s, 36 / 66), r.st.a.s);
 /* the honest chance: trust 0.5 of (logit of 0.6 less the lean 0.1) */
 const L = Math.log(0.6 / 0.4), y = F.honest({ state: "LIVE", id: "H1/x", par: { trust: { "*": 0.5 }, lean: { tg: 0.1 } } }, "x", "tg", "ATP", 0.6, 0.6); ok("honest chance", near(y, 1 / (1 + Math.exp(-0.5 * (L - 0.1)))), y);
