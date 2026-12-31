@@ -48,11 +48,18 @@ export function matchOf(g, own, copies, name, known, now) {
      the alternate-line rule could never play them. Merge SportyBet's own packed
      lines back in flagged sporty=1 (offered universe); fill lines stay sporty=0.
      No new request: own is the stored SportyBet copy already read. */
+  const ownPgAt = Number(own && own.pgAt) || 0;
   for (const x of (own && Array.isArray(own.L) ? own.L : [])) { if (!Array.isArray(x)) continue;
+    /* a future-dated SportyBet reading is no reading (locked-lines): its lines
+       must not re-enter through the alternate merge. A stale/future quote on
+       the line itself is likewise refused; unknown quote time stays unknown. */
+    if (ownPgAt > now + SKEW_MS) break;
+    const qAt = Number(x[9]) || 0;
+    if (qAt > now + SKEW_MS || (qAt > 0 && now - qAt > MAX_AGE_MS)) continue;
     const setnr = (/(?:^|\|)setnr=(\d+)/.exec(String(x[3] || "")) || [])[1];
     if (KEYS[setnr ? x[2] + ":" + setnr : x[2]] !== x[0] || !lineSane(x[0], Number(x[1]))) continue;
     const had = L.find((y) => y[0] === x[0] && Number(y[1]) === Number(x[1]));
-    if (had) { had[12] = 1; if (Number(x[9]) > 0) had[9] = Number(x[9]); }
+    if (had) had[12] = 1; /* offered flag only: a fill price keeps its own (null) quote time */
     else L.push(Object.assign(x.slice(), { 12: 1 })); }
   for (const k of Object.keys(M)) for (const x of L) if (x[0] === k) x[8] = x === L[M[k][0]] ? 1 : 0;
   const e = { id: "sr:match:" + g.id, t: g.at, cat: own && own.cat || g.cn, catId: own && own.catId || (g.c ? "sr:category:" + g.c : ""), tid: own && own.tid || (g.t ? "sr:tournament:" + g.t : ""), tn: own && own.tn || g.tn, h: g.home, a: g.away,

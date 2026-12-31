@@ -131,7 +131,7 @@ if (E) {
 {
   const part = (() => { try { return file("parts/08-engine/09-shadow-context.js"); } catch (_e) { return ""; } })();
   ok("page context part exists, in ORDER, shadow only", part.length > 500 && /09-shadow-context/.test(file("parts/ORDER-index.html"))
-    && /shadow/.test(part) && !/paid|price/i.test(part.replace(/never[^.]*price|no price/gi, "")));
+    && /shadow/.test(part) && !/paid|price/i.test(part.replace(/never[^.]*(?:price|paid)|no price/gi, "")));
   const run = file("parts/09-predict/05-v2-run-engine.js");
   ok("run-engine selection unchanged (plays incumbent)", /TNFormula\.plays\(cands\)/.test(run));
   if (part) {
