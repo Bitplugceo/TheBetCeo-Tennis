@@ -106,8 +106,8 @@ Where: `index.html`
 Behaviour test: `tests/order2.test.mjs`
 
 **#18 The recent form counts games of this season and the last one, nothing older**  
-Before: The recent matches of a player could be of any year.  
-Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves. The recent form itself is the last five matches only (#44).  
+Before: The last ten matches of a player could be of any year.  
+Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
 Where: `index.html`  
 Behaviour test: `tests/order2.test.mjs`
 
@@ -260,9 +260,3 @@ Before: The slip took the games with the highest chance, whatever league or mark
 Now: Owner's order of 30 December 2026: "I wand it to show the Ev settings too" and "If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. EV (chance times price, less 1) stands in the settings: Off, 0, 3, 5 or 10 percent and more; it begins at Off. On, only picks with a known price that bring at least that much go on the slip, best value first; no price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).  
 Where: `index.html`  
 Behaviour test: `tests/slip-mix.test.mjs`
-
-**#44 Tennis reads the last five matches only (owner, 31 Dec 2026)**  
-Before: Each player brought a longer recent-form sample, and the meetings could run longer too.  
-Now: Owner strip order of 31 December 2026: tennis is stripped to the last 5 matches only. Each player's form, the boxes, the strength models and the form gate read five matches at most, with four deciding matches needed; the meetings read five at most. No winner market is added by this: #3 stands.  
-Where: `index.html`  
-Behaviour test: `tests/last5.test.mjs`
