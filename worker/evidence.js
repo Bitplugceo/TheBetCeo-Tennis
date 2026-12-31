@@ -73,3 +73,96 @@ export function mergeCounters(a, b) {
   }
   return out;
 }
+
+/* ---- B2.5 immutable prediction evidence + B2.7 report/replay (31 Dec 2026) ---- */
+import { writeRows } from "./shards.js";
+import { hashOf, pidOf, EVIDENCE_FLAGS, EVIDENCE_RETENTION_DAYS } from "./registry.js";
+
+const numOrNull = (v) => (v === null || v === undefined || v === "" || typeof v === "boolean" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/* Server-side receipt validation: the clean() semantics of shared/price-receipt.js
+   reimplemented tennis-side so the hash-locked shared file is untouched. A phone's
+   receipt is rebuilt field by field; an impossible price becomes PRICE_MISSING. */
+const RECEIPT_WHY = ["PRICE_NOT_PUBLISHED", "LINE_MISSING", "SIDE_UNKNOWN", "MARKET_NOT_IN_STASH", "LINE_NOT_IN_LADDER", "NO_PRICE_PASS_RECEIPT", "NO_RECEIPT_RECORDED"];
+export function validateReceipt(r) {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+  const capturedAt = numOrNull(r.capturedAt); if (!(capturedAt > 0)) return null;
+  const price = (v) => { const n = numOrNull(v); return n !== null && n > 1 && n < 1000 ? n : null; };
+  const text = (v, n) => (v === null || v === undefined || String(v) === "" ? null : String(v).slice(0, n));
+  const p = price(r.price), quoteAt = numOrNull(r.quoteAt);
+  return { v: 1, status: p !== null ? "PRICED" : "PRICE_MISSING", reason: p !== null ? null : (RECEIPT_WHY.includes(r.reason) ? r.reason : RECEIPT_WHY[0]),
+    book: /sporty/i.test(String(r.book || "")) ? "sportybet" : String(r.book || "unknown").toLowerCase().slice(0, 40) || "unknown",
+    marketKey: String(r.marketKey || "").toLowerCase().slice(0, 24), marketId: text(r.marketId, 24), specifier: text(r.specifier, 80),
+    outcomeId: text(r.outcomeId, 24), side: String(r.side || "").toLowerCase().slice(0, 16), line: numOrNull(r.line),
+    price: p, oppositePrice: price(r.oppositePrice), mainLine: typeof r.mainLine === "boolean" ? r.mainLine : null,
+    quoteAt: quoteAt > 0 ? quoteAt : null, capturedAt, snapshotAgeMs: quoteAt > 0 ? Math.max(0, capturedAt - quoteAt) : null,
+    sourceRoute: text(r.sourceRoute, 40) || "line-stash", eventId: text(r.eventId, 90) || "" };
+}
+
+/* One immutable evidence row beside the mutable ledger record. Candidates, flag state,
+   registry ids and input hash are recorded; price values are not copied here (the receipt
+   itself stays with the pick; receiptRef is identity/status only). qLo/qHi are reserved
+   null until intervals exist. */
+export function predictionEvidenceRow(rec) {
+  if (!rec || !rec.eventId) return null;
+  const markets = (Array.isArray(rec.markets) ? rec.markets : []).map((m) => ({ key: String(m.k || ""), line: numOrNull(m.line),
+    side: m.side || null, q: numOrNull(m.s1), qLo: null, qHi: null, push: numOrNull(m.push), proj: numOrNull(m.proj),
+    pick: m.pick || null, reason: m.heldPick || null }));
+  const candidates = Object.keys(rec.windows || {}).sort().map((key) => ({ key, c: null, d: null, sigR: null, nEff: null }));
+  const players = (rec.players || []).map((name, i) => { const id = i === 0 ? rec.hid : rec.aid;
+    return { name: String(name || ""), pid: pidOf(id, name), provisional: !/^sr:competitor:\d+$/.test(String(id || "")) }; });
+  const priced = (rec.markets || []).find((m) => Number(m.paid) > 1);
+  const shadow = (rec.markets || []).find((m) => m.shadowPrice && m.shadowPrice.status === "PRICED");
+  const receipt = validateReceipt(rec.priceReceipt);
+  const receiptRef = receipt ? { status: receipt.status, book: receipt.book, marketKey: receipt.marketKey, line: receipt.line, capturedAt: receipt.capturedAt, quoteAt: receipt.quoteAt }
+    : priced ? { status: "PRICED", book: "own", marketKey: String(priced.k || ""), line: numOrNull(priced.line), capturedAt: Number(rec.at) || null, quoteAt: null }
+    : shadow ? { status: "PRICED", book: String(shadow.shadowPrice.book || "unknown"), marketKey: String(shadow.k || ""), line: numOrNull(shadow.line), capturedAt: Number(rec.at) || null, quoteAt: numOrNull(shadow.shadowPrice.quoteAt) }
+    : { status: "PRICE_MISSING", book: null, marketKey: null, line: null, capturedAt: Number(rec.at) || null, quoteAt: null };
+  const core = { fixtureId: String(rec.eventId), madeAt: Number(rec.at) || null, build: String(rec.build || ""),
+    modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS),
+    players: { a: players[0] || null, b: players[1] || null },
+    tournament: { tid: rec.tid || null, cat: rec.cat || null, league: rec.league || null, surface: rec.surface || "unknown", indoor: typeof rec.indoor === "boolean" ? rec.indoor : "unknown", bo: numOrNull(rec.bo) },
+    candidates, markets, receiptRef, startAt: Number(rec.start) || null,
+    observedAt: Number(rec.at) || null, knownAt: Number(rec.at) || null, fetchedAt: Number(rec.rx) || null,
+    qualityFlags: [rec.bg ? "background" : null, players.some((p) => p.provisional) ? "provisional_identity" : null].filter(Boolean) };
+  core.inputsHash = hashOf([core.fixtureId, core.startAt, core.players, core.markets, candidates.map((c) => c.key)]);
+  core.predId = "pred-" + hashOf([core.fixtureId, core.madeAt, core.build, core.inputsHash]);
+  return Object.assign({ v: 1 }, core);
+}
+
+/* append-only day shards via CAS: an existing predId/closeId is refused, never replaced */
+export async function writeEvidenceRows(env, rows, kind) {
+  const list = (Array.isArray(rows) ? rows : []).filter(Boolean);
+  if (!list.length) return { written: 0, refused: 0 };
+  let written = 0, refused = 0;
+  const keyOf = (r) => r.predId || r.closeId;
+  await writeRows(env, kind || "evidence/predictions", list, keyOf, (r) => Number(r.madeAt || r.capturedAt) || Date.now(),
+    (ex, r) => { if (ex) { refused++; return undefined; } written++; return r; });
+  return { written, refused };
+}
+
+/* replay proof: a stored row verifies its own hash and reproduces its markets exactly */
+export function replayEvidence(row) {
+  if (!row || !row.predId) return { ok: false, reason: "no_row", markets: [] };
+  const inputsHash = hashOf([row.fixtureId, row.startAt, row.players, row.markets, (row.candidates || []).map((c) => c.key)]);
+  const predId = "pred-" + hashOf([row.fixtureId, row.madeAt, row.build, inputsHash]);
+  const ok = inputsHash === row.inputsHash && predId === row.predId;
+  return { ok, reason: ok ? null : "hash_mismatch", markets: JSON.parse(JSON.stringify(row.markets || [])), predId: row.predId };
+}
+
+const pct = (a, b) => (b > 0 ? Math.round((100 * a) / b) : null);
+/* B2.7 daily coverage report: counts and percents only, never a price value */
+export function dailyCoverageReport(input) {
+  const cov = (input && input.coverage) || {}, id = (input && input.identity) || {}, tn = (input && input.tournaments) || {},
+    pr = (input && input.predictions) || {}, cl = (input && input.closing) || {}, puts = (input && input.puts) || {};
+  return { v: 1, day: (input && input.day) || null, flags: Object.assign({}, EVIDENCE_FLAGS), retentionDays: Object.assign({}, EVIDENCE_RETENTION_DAYS),
+    fixtures: cov.fixtures || 0, withLines: cov.withLines || 0, lines: cov.lines || 0,
+    pricesPresent: cov.pricesPresent || 0, pricesMissing: cov.pricesMissing || 0,
+    quoteAtPresent: cov.quoteAtPresent || 0, quoteAtMissing: cov.quoteAtMissing || 0, quoteAge: cov.quoteAge || {},
+    surfaceKnownPct: pct(cov.surfaceKnown || 0, cov.fixtures || 0), byCat: cov.byCat || {}, byMarket: cov.byMarket || {},
+    identity: id, identityResolvedPct: pct(id.resolved || 0, id.players || 0),
+    tournaments: tn, registrySurfaceKnownPct: pct(tn.surfaceKnown || 0, tn.editions || 0), registryFormatKnownPct: pct(tn.formatKnown || 0, tn.editions || 0),
+    predictions: pr, closing: cl, closeCapturedPct: pct((cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) : 0),
+      (cl.bySlot ? (cl.bySlot["T-60"] || 0) + (cl.bySlot["T-15"] || 0) + (cl.bySlot.last || 0) + (cl.bySlot.missed || 0) : 0)),
+    puts };
+}

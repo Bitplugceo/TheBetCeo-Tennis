@@ -5,3 +5,4 @@
 @@ parts/19-server/05-rebuild-derived.js
 @@ parts/19-server/06-pool-route.js
 @@ parts/19-server/07-backend-route.js
+@@ parts/19-server/08-evidence-pass.js

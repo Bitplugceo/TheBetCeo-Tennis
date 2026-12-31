@@ -23,9 +23,9 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 6 |
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
-| 19 | **Server** | [`parts/19-server`](parts/19-server) | 8 |
+| 19 | **Server** | [`parts/19-server`](parts/19-server) | 9 |
 | 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 22 |
-| 21 | **Server: its other files** | [`worker`](worker) | 24 |
+| 21 | **Server: its other files** | [`worker`](worker) | 26 |
 | 22 | **App: service worker and small pages** | front folder | 2 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 45 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 8 |
@@ -205,7 +205,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>19. Server</b> (8)</summary>
+<summary><b>19. Server</b> (9)</summary>
 
 - [parts/ORDER-worker-backend.js](parts/ORDER-worker-backend.js)
 - [parts/19-server/01-sporty-route.js](parts/19-server/01-sporty-route.js)
@@ -215,6 +215,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [parts/19-server/05-rebuild-derived.js](parts/19-server/05-rebuild-derived.js)
 - [parts/19-server/06-pool-route.js](parts/19-server/06-pool-route.js)
 - [parts/19-server/07-backend-route.js](parts/19-server/07-backend-route.js)
+- [parts/19-server/08-evidence-pass.js](parts/19-server/08-evidence-pass.js)
 
 </details>
 
@@ -247,12 +248,13 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (24)</summary>
+<summary><b>21. Server: its other files</b> (26)</summary>
 
 - [worker/aim.js](worker/aim.js)
 - [worker/book-lines.js](worker/book-lines.js)
 - [worker/books-sport.js](worker/books-sport.js)
 - [worker/books.js](worker/books.js)
+- [worker/closing.js](worker/closing.js)
 - [worker/config-lab.js](worker/config-lab.js)
 - [worker/edge-learn.js](worker/edge-learn.js)
 - [worker/engine-lock.js](worker/engine-lock.js)
@@ -264,6 +266,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [worker/lock-instance.js](worker/lock-instance.js)
 - [worker/match-list.js](worker/match-list.js)
 - [worker/push.js](worker/push.js)
+- [worker/registry.js](worker/registry.js)
 - [worker/results.js](worker/results.js)
 - [worker/sb-lines.js](worker/sb-lines.js)
 - [worker/serve.js](worker/serve.js)

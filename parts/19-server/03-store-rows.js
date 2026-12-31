@@ -59,7 +59,8 @@ async function ledgerRoute(request, url, env, json) {
     }
     stored.add(clean); return clean;
   });
-  return json({ ok: true, stored: stored.size, newer: [...newer.values()] });
+  let evidence = { written: 0, refused: 0 }; try { evidence = await recordPredictionEvidence(env, clean1); } catch (_e) { evidence = { written: 0, refused: 0, failed: 1 }; } /* immutable evidence beside the mutable ledger; counts only */
+  return json({ ok: true, stored: stored.size, newer: [...newer.values()], evidence });
 }
 
 async function predictionsRoute(env, json) {
