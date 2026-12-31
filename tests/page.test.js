@@ -127,7 +127,7 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const src = (AppState.lineMeta.gh || {}).source || "";
     /* a line typed by hand has no price: NO PLAY. The same line with a price of the bookmaker can be played */
     runEngine(); const bare = window.__lastRunFinalPicks.filter((p) => p.marketKey === "gh").map((p) => p.pick);
-    const mine = { tnKey: "gh", line: -1.5, suspended: false, s1: { paid: 1.95, open: true }, s2: { paid: 1.95, open: true } }; window.__bbSportyRaw.sbAll.push(mine); g_tracker.picks = g_tracker.picks.filter((p) => p.marketKey !== "gh");
+    const mine = { tnKey: "gh", line: -1.5, suspended: false, sporty: true /* SportyBet lists it: other lines are no pick (LOCKED #48) */, s1: { paid: 1.95, open: true }, s2: { paid: 1.95, open: true } }; window.__bbSportyRaw.sbAll.push(mine); g_tracker.picks = g_tracker.picks.filter((p) => p.marketKey !== "gh");
     runEngine(); engineRule.setMode("hard"); window.__bbSportyRaw.sbAll.splice(window.__bbSportyRaw.sbAll.indexOf(mine), 1);
     const picks = window.__lastRunFinalPicks.filter((p) => p.pick !== "NO PLAY" && p.marketKey === "gh");
     const tracked = g_tracker.picks.filter((p) => p.eventId === "sr:match:77651972" && p.lineSrc === "Manual");
@@ -185,11 +185,11 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     AppState.elo = null;
     const auto = mk({ marketKey: "tg", side: "OVER", line: 20.5, auto: true, signature: "auto|sr:match:78|tg", eventDate: Date.now() + 3600e3, eventId: "sr:match:78" });
     g_tracker.picks.unshift(auto);
-    document.getElementById("trackerToggleBtn").click(); setTrackerModalView("picks"); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
+    document.getElementById("trackerToggleBtn").click(); setTrackerModalView("picks"); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 400) /* the rows are drawn piece by piece */));
     const allRows = document.querySelectorAll("#trackedPicksBody tr").length;
-    document.querySelector('[data-tn-src="auto"]').click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
+    document.querySelector('[data-tn-src="auto"]').click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 400) /* the rows are drawn piece by piece */));
     const autoRows = document.querySelectorAll("#trackedPicksBody tr").length, badge = !!document.querySelector("#trackedPicksBody .bb-auto-badge");
-    document.querySelector('[data-tn-src="my"]').click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
+    document.querySelector('[data-tn-src="my"]').click(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 400) /* the rows are drawn piece by piece */));
     const myRows = document.querySelectorAll("#trackedPicksBody tr").length, myBadge = !!document.querySelector("#trackedPicksBody .bb-auto-badge"); window.__tnTrkSrc = "all";
     document.getElementById("trackerCloseBtn").click(); g_tracker.picks = g_tracker.picks.filter((p) => p !== auto);
     /* PIN gate: locked worker -> gate shown -> right PIN stores the token -> writes carry it */
