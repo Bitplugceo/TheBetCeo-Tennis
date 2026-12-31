@@ -21,6 +21,9 @@ export function compactEvent(e, t) {
     id: String(e.eventId || ""), t: Number(e.estimateStartTime) || 0, cat, tn, tid: String(tour.id || (t && t.id) || ""),
     h: String(e.homeTeamName || ""), a: String(e.awayTeamName || ""), hid: e.homeTeamId || null, aid: e.awayTeamId || null,
     st: String(e.matchStatus || ""), code: Number(e.status), ss: String(e.setScore || ""),
+    ground: String((e.ground && (e.ground.name || e.ground)) || (tour.ground && (tour.ground.name || tour.ground)) || ""),
+    indoor: typeof e.indoor === "boolean" ? e.indoor : /indoor/i.test(String((e.ground && (e.ground.name || e.ground)) || "")) ? true : (e.ground ? false : null),
+    level: String(tour.level || e.competitionLevel || ""),
     g: (Array.isArray(e.gameScore) ? e.gameScore : []).map((x) => String(x).split(":").map(Number)),
   };
 }
@@ -161,7 +164,10 @@ export function ledgerResultOf(row) {
 
 export function historyRow(row) {
   const f = finalOf(row); if (!f) return null;
-  return { id: row.id, t: row.t, lg: row.cat + " - " + row.tn, category: row.cat, h: row.h, a: row.a, hid: row.hid || null, aid: row.aid || null, s: f.sets, gender: genderOf(row.cat, row.tn), bestOf: f.bestOf };
+  const ground = String(row.ground || "");
+  return { id: row.id, t: row.t, lg: row.cat + " - " + row.tn, category: row.cat, h: row.h, a: row.a, hid: row.hid || null, aid: row.aid || null, s: f.sets, gender: genderOf(row.cat, row.tn), bestOf: f.bestOf,
+    surface: /clay|terre battue/i.test(ground) ? "clay" : /grass|lawn/i.test(ground) ? "grass" : /carpet/i.test(ground) ? "carpet" : /hard|acrylic|plexi|decoturf|laykold/i.test(ground) ? "hard" : null,
+    indoor: typeof row.indoor === "boolean" ? row.indoor : ground ? /indoor/i.test(ground) : null, tid: String(row.tid || ""), level: String(row.level || "") };
 }
 
 export function catStats(rows, minN) {

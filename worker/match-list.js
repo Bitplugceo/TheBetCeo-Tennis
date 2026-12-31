@@ -4,7 +4,7 @@
    One match: { id, t: start, cat, catId, tid, tn, h, a, hid, aid, src: the bookmaker most of its lines are of, nm, L: lines (packLine in sb-lines.js), M: main lines, la: when src was read,
      lm: when a market was read, lb: whose line it is, both only where that is another one than src; ot: the main lines the others show;
      ask: 1 when a bookmaker lists the match and its lines have not been read lately } */
-import { booksMeta, booksNow, booksRead, MAX_AGE_MS } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { leagueBlockReason, lineSane, lineOnlyEvent, qualifyingOf } from "./sb-lines.js";
+import { booksMeta, booksNow, booksRead, MAX_AGE_MS } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { leagueBlockReason, lineSane, lineOnlyEvent, qualifyingOf } from "./sb-lines.js"; import { coverageCounters } from "./evidence.js";
 export const SERVED_KEY = "sb/served.json", SKEW_MS = 5 * 60e3, GRACE_MS = 60 * 60e3; /* a page read in this same pass is a little later than its beginning */
 const KEYS = { 187: "gh", 188: "sh", 189: "tg", 190: "pa", 191: "pb", "203:1": "fh", "204:1": "ft" }, HCP = ["gh", "sh", "fh"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet", superbet: "Superbet" }, MANY = 8;
 const num = (v) => (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || "";
@@ -38,7 +38,10 @@ const cleanCopy = (c) => { if (!c || typeof c !== "object") return c;
   return Object.assign({}, c, { p: pick(c.p), ...(c.shut ? { shut: pick(c.shut) } : {}) }); };
 export function matchOf(g, own, copies, name, known, now) {
   const J = joinLines((copies || []).map(cleanCopy), { home: g.home, away: g.away }, now, true), L = [], M = {}, lm = {}, lb = {}, ot = {}, even = {};
-  for (const m of J ? J.markets : []) { const x = rowOf(m); if (!x) continue; const k = x[0], open = x[5] && x[7], gap = m.favourite ? -1 : open ? Math.abs(1 / x[10] - 1 / x[11]) : 9; L.push(x);
+  /* Batch 2 keep-field: SportyBet's own quote time (packed index 9) was dropped by the join. It is kept
+     only on the very line SportyBet showed (same market and specifier); another book's line keeps null. */
+  const quoteAt = new Map(((own && own.L) || []).filter(Array.isArray).map((x) => [String(x[2]) + "|" + String(x[3]), Number(x[9]) || null]));
+  for (const m of J ? J.markets : []) { const x = rowOf(m); if (!x) continue; if (m.book === "sportybet") x[9] = quoteAt.get(String(m.id) + "|" + String(m.specifier)) || null; const k = x[0], open = x[5] && x[7], gap = m.favourite ? -1 : open ? Math.abs(1 / x[10] - 1 / x[11]) : 9; L.push(x);
     if (!(even[k] <= gap)) { even[k] = gap; M[k] = [L.length - 1, open ? "main" : "suspended"]; if (m.others) ot[k] = m.others; else delete ot[k]; } if (m.book !== J.lead) { lm[k] = m.at; lb[k] = TITLE[m.book] || m.book; } }
   for (const k of Object.keys(M)) for (const x of L) if (x[0] === k) x[8] = x === L[M[k][0]] ? 1 : 0;
   const e = { id: "sr:match:" + g.id, t: g.at, cat: own && own.cat || g.cn, catId: own && own.catId || (g.c ? "sr:category:" + g.c : ""), tid: own && own.tid || (g.t ? "sr:tournament:" + g.t : ""), tn: own && own.tn || g.tn, h: g.home, a: g.away,
@@ -67,7 +70,7 @@ export async function servedList(bucket, snap, now, memo = new Map()) {
   const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of ["pages", "nPages", "pageSize", "totalNum", "pageAt", "partial", "partialReason", "next", "newestAt", "soonAt", "skippedBy"]) { if (k in rest) sporty[k] = rest[k]; delete rest[k]; }
   /* the number of this very list stands in front, where the route finds it without reading it all: it is another one whenever a match, a line or a time in it is */
   const at = Math.max(Number(snap && snap.at) || 0, ...events.map((e) => Number(e.la) || 0)), text = JSON.stringify(events); let ver = 2166136261; for (let i = 0; i < text.length; i++) ver = Math.imul(ver ^ text.charCodeAt(i), 16777619); ver = (ver >>> 0) || 1;
-  return Object.assign({ ok: true, v: 2, ver, at }, rest, { ver, at, sporty, sportyAt: snap && snap.at || null, events, n: events.length, provider: "three-books", withLines: events.filter((e) => e.L.length).length });
+  return Object.assign({ ok: true, v: 2, ver, at }, rest, { ver, at, sporty, sportyAt: snap && snap.at || null, events, n: events.length, provider: "three-books", withLines: events.filter((e) => e.L.length).length, coverage: coverageCounters(events, now) });
 }
 /* one match that is opened: the bookmakers are asked now, a copy younger than a minute is good enough. null: nobody lists it */
 export async function matchNow(bucket, snap, rawId, now, fresh, ask = (u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(7000) }, o))) {

@@ -68,7 +68,7 @@ function tnHonestRows(rows, cat) {
 /* what a pick was made against, for the engine only (shared/price-receipt.js). L: its line as the list has it */
 function tnReceipt(row, L, paid) {
   const first = row.side === "OVER" || row.side === "A", o = L && (first ? L.s2 : L.s1), m = row.meta || {}, sb = m.sb || {};
-  return PriceReceipt.make({ marketKey: row.marketKey, side: row.side, line: row.line, price: paid, oppositePrice: o && o.open !== false ? o.paid : null, book: m.source, quoteAt: m.at, marketId: L && L.marketId || sb.marketId, specifier: L && L.specifier || sb.specifier, outcomeId: L && (first ? L.s1 : L.s2).outcomeId, eventId: sb.eventId || (AppState.fixture || {}).eventId, mainLine: row.midLine === undefined, sourceRoute: "lines", reason: L ? "PRICE_NOT_PUBLISHED" : "MARKET_NOT_IN_STASH" });
+  return PriceReceipt.make({ marketKey: row.marketKey, side: row.side, line: row.line, price: paid, oppositePrice: o && o.open !== false ? o.paid : null, book: m.source, quoteAt: (L && L.changedAt) || m.at, marketId: L && L.marketId || sb.marketId, specifier: L && L.specifier || sb.specifier, outcomeId: L && (first ? L.s1 : L.s2).outcomeId, eventId: sb.eventId || (AppState.fixture || {}).eventId, mainLine: row.midLine === undefined, sourceRoute: "lines", reason: L ? "PRICE_NOT_PUBLISHED" : "MARKET_NOT_IN_STASH" });
 }
 /* Earned verified (not hardcoded): a main line is verified when no other bookmaker disagrees with it by more
    than one game. others: the other books' main lines for this market (ot), or null when this book stands alone —

@@ -34,7 +34,7 @@ async function loadFixtures(dayOffset) {
     if (lg && !g_leagueDay.has(lg.key)) errs.push(lg.name + " has no matches " + (dayOffset ? "tomorrow" : "today"));
     tnSbDay(snap, dayOffset, TN_START_GRACE).forEach((c) => {
       const nm = tnSbLeagueName(c), lgi = TN_LEAGUES[leagueKeyOf(nm)]; if (!lgi || (lg && lgi.key !== lg.key)) return;
-      out.set(c.id, { eventId: c.id, home: c.h, away: c.a, hid: c.hid, aid: c.aid, start: c.t, ev: c, src: "SportyBet", lkey: lgi.key, surface: tnSurfaceKey(""), ground: "", competitionLevel: "", gender: String(tnGenderKeyFromLabel(nm, c.cat) || "").toLowerCase(), bestOf: tnBestOfValue(undefined) });
+      out.set(c.id, { eventId: c.id, home: c.h, away: c.a, hid: c.hid, aid: c.aid, start: c.t, ev: c, src: "SportyBet", lkey: lgi.key, surface: tnSurfaceKey(""), ground: "", competitionLevel: "", gender: String(tnGenderKeyFromLabel(nm, c.cat) || "").toLowerCase(), bestOf: tnBestOfValue(undefined), kept: { surface: tnSurfaceKey(c.surface || c.ground || ""), ground: String(c.ground || ""), indoor: typeof c.indoor === "boolean" ? c.indoor : null, competitionLevel: String(c.competitionLevel || ""), bestOf: tnBestOfValue(c.bestOf) || null, qual: c.ql === 1, tid: c.tid || "" } });
     });
   }
   if (seq !== g_fxSeq) return "__superseded__";

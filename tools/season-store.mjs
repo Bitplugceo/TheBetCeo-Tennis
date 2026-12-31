@@ -46,23 +46,23 @@ export function packMatch(m) {
   if (!(h > 0) || !(a > 0) || h === a || !(t >= SINCE) || t > Date.now() / 1000 + DAY /* played tomorrow: a wrong clock */ || !(Number(m._id) > 0) || !Number.isSafeInteger(Number(m._id)) || /\//.test(names) || !m.result) return null; const stopped = m.retired || code === 92 || /retire|default/i.test(String((m.status && m.status.name) || "")); if (!m.result.winner && !stopped) return null; /* who gives up may leave a match without a winner in the list */ if ([70, 80, 90, 91, 93].includes(code)) return null;
   const A = [], B = []; for (let i = 1; i <= 5; i++) { const p = (m.periods || {})["p" + i]; if (!p) { for (let j = i + 1; j <= 5; j++) if ((m.periods || {})["p" + j]) return null; /* a set is missing in between: such a match is not kept */ break; } if (!whole(p.home) || !whole(p.away)) return null; A.push(Number(p.home)); B.push(Number(p.away)); }
   if (!A.length) return null; const base = [Number(m._id), t, Number(m._tid) || 0, h, a, A, B];
-  if (stopped) return A.some((x, i) => Math.max(x, B[i]) > (i === A.length - 1 && (i === 2 || i === 4) ? 80 : 7)) /* no set ends like that; only the last one can be long */ ? null : [...base, 1];
+  if (stopped) return A.some((x, i) => Math.max(x, B[i]) > (i === A.length - 1 && (i === 2 || i === 4) ? 80 : 7)) /* no set ends like that; only the last one can be long */ ? null : [...base, 1, surfaceOf(m.ground)]; /* index 8: ground code of this match (0 unknown), appended, earlier indices unchanged */
   const ft = (m.periods || {}).ft, sets = ft && whole(ft.home) && whole(ft.away) ? [Number(ft.home), Number(ft.away)] : whole(m.result.home) && whole(m.result.away) ? [Number(m.result.home), Number(m.result.away)] : null;
-  return finalOf(scoreRow(base, sets)) ? [...base, 0] : null;
+  return finalOf(scoreRow(base, sets)) ? [...base, 0, surfaceOf(m.ground)] : null;
 }
 /* the shape worker/results.js reads */
 export const scoreRow = (r, sets) => ({ st: "Ended", g: r[5].map((x, i) => [x, r[6][i]]), ss: (sets || [r[5].filter((x, i) => x > r[6][i]).length, r[5].filter((x, i) => x < r[6][i]).length]).join(":") });
 
 /* one answer about a player: { rows, tours, names } */
 export function readPlayer(d) {
-  const D = (d && d.data) || {}, T = D.tournaments || {}, U = D.uniquetournaments || {}, C = D.realcategories || {}, out = { rows: [], tours: {}, names: {} };
-  for (const m of list(D.matches)) { const r = packMatch(m); if (!r) continue; const t = T[m._tid] || {}, u = U[m._utid || t._utid] || {}, c = C[m._rcid || t._rcid] || {}; if (BLOCKED.test([c.name, u.name, t.name].join(" ").replace(/\//g, " "))) continue; out.rows.push(r); { const own = packTour(t, c.name, u.name || t.name), had = out.tours[r[2]]; out.tours[r[2]] = own[2] || !m.ground ? (had && !own[2] ? had : own) : had && had[2] ? had : packTour(Object.assign({}, t, { ground: m.ground }), c.name, u.name || t.name); } /* the ground of one match never changes that of the whole tournament */ for (const k of ["home", "away"]) if (m.teams[k].name) out.names[Number(m.teams[k].uid)] = String(m.teams[k].name); }
+  const D = (d && d.data) || {}, T = D.tournaments || {}, U = D.uniquetournaments || {}, C = D.realcategories || {}, out = { rows: [], tours: {}, names: {}, counts: { listed: 0, kept: 0, dropped: 0, blocked: 0 } };
+  for (const m of list(D.matches)) { out.counts.listed++; const r = packMatch(m); if (!r) { out.counts.dropped++; continue; } const t = T[m._tid] || {}, u = U[m._utid || t._utid] || {}, c = C[m._rcid || t._rcid] || {}; if (BLOCKED.test([c.name, u.name, t.name].join(" ").replace(/\//g, " "))) { out.counts.blocked++; out.counts.dropped++; continue; } out.counts.kept++; out.rows.push(r); { const own = packTour(t, c.name, u.name || t.name), had = out.tours[r[2]]; out.tours[r[2]] = own[2] || !m.ground ? (had && !own[2] ? had : own) : had && had[2] ? had : packTour(Object.assign({}, t, { ground: m.ground }), c.name, u.name || t.name); } /* the ground of one match never changes that of the whole tournament */ for (const k of ["home", "away"]) if (m.teams[k].name) out.names[Number(m.teams[k].uid)] = String(m.teams[k].name); }
   return out;
 }
 /* one day list, in the same shape */
 export function readDay(d) {
-  const out = { rows: [], tours: {}, names: {}, listed: 0 };
-  for (const c of (d && d.data && d.data.sport && d.data.sport.realcategories) || []) for (const t of ((c && c.tournaments) || []).filter(Boolean)) for (const m of (t.matches || []).filter(Boolean)) { if (BLOCKED.test([c.name, t.name].join(" ").replace(/\//g, " "))) continue; out.listed++; const r = packMatch(Object.assign({ _tid: t._tid || t._id }, m)); if (!r) continue; out.rows.push(r); out.tours[r[2]] = packTour(t, c.name, t.name); for (const k of ["home", "away"]) if (m.teams[k].name) out.names[Number(m.teams[k].uid)] = String(m.teams[k].name); }
+  const out = { rows: [], tours: {}, names: {}, listed: 0, counts: { listed: 0, kept: 0, dropped: 0, blocked: 0 } };
+  for (const c of (d && d.data && d.data.sport && d.data.sport.realcategories) || []) for (const t of ((c && c.tournaments) || []).filter(Boolean)) for (const m of (t.matches || []).filter(Boolean)) { out.counts.listed++; if (BLOCKED.test([c.name, t.name].join(" ").replace(/\//g, " "))) { out.counts.blocked++; out.counts.dropped++; continue; } out.listed++; const r = packMatch(Object.assign({ _tid: t._tid || t._id }, m)); if (!r) { out.counts.dropped++; continue; } out.counts.kept++; out.rows.push(r); out.tours[r[2]] = packTour(t, c.name, t.name); for (const k of ["home", "away"]) if (m.teams[k].name) out.names[Number(m.teams[k].uid)] = String(m.teams[k].name); }
   return out;
 }
 export const offered = (tour) => !!tour && leagueAllowed(tour[0], tour[1], "", "") && !BLOCKED.test((tour[0] + " " + tour[1]).replace(/\//g, " "));

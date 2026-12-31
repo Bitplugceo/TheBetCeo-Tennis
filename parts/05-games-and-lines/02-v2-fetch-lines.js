@@ -38,7 +38,7 @@ function tnShowLines(f, c, snap, t0) {
     const L = main[m.k];
     if (!L) { take(m); return; }
     const mine = had(m.k), box = tnV2El(m.line); AppState.autoLines[m.k] = L.line;
-    const own = { source: c.lb && c.lb[m.k] || src, at: Number(c.lm && c.lm[m.k]) || at, verified: tnLineVerified(c.ot && c.ot[m.k], L.line), suspended: !!L.suspended, mainBy: L.mainBy, sb: { eventId: c.id, marketId: L.marketId, specifier: L.specifier, line: L.line, o1: L.s1.outcomeId, o2: L.s2.outcomeId } };
+    const own = { source: c.lb && c.lb[m.k] || src, at: Number(c.lm && c.lm[m.k]) || at, quoteAt: L.changedAt || null, verified: tnLineVerified(c.ot && c.ot[m.k], L.line), suspended: !!L.suspended, mainBy: L.mainBy, sb: { eventId: c.id, marketId: L.marketId, specifier: L.specifier, line: L.line, o1: L.s1.outcomeId, o2: L.s2.outcomeId } };
     if (L.suspended) susp.push(m.label);
     if (mine && Number(mine.at) >= t0 && tnV2Num(m.line, TN_V2_AB.has(m.k)) !== Number(L.line)) { if (box) box.__own = own; filled.push(m.label); return; } /* typed while the lines were on their way: it stays */
     setVal(m.line, L.line); AppState.lineMeta[m.k] = own;

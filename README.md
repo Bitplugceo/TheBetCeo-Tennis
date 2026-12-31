@@ -25,7 +25,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
 | 19 | **Server** | [`parts/19-server`](parts/19-server) | 8 |
 | 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 22 |
-| 21 | **Server: its other files** | [`worker`](worker) | 23 |
+| 21 | **Server: its other files** | [`worker`](worker) | 24 |
 | 22 | **App: service worker and small pages** | front folder | 2 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 45 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 8 |
@@ -247,7 +247,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (23)</summary>
+<summary><b>21. Server: its other files</b> (24)</summary>
 
 - [worker/aim.js](worker/aim.js)
 - [worker/book-lines.js](worker/book-lines.js)
@@ -256,6 +256,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [worker/config-lab.js](worker/config-lab.js)
 - [worker/edge-learn.js](worker/edge-learn.js)
 - [worker/engine-lock.js](worker/engine-lock.js)
+- [worker/evidence.js](worker/evidence.js)
 - [worker/gate.js](worker/gate.js)
 - [worker/league-trust.js](worker/league-trust.js)
 - [worker/lines-sport.js](worker/lines-sport.js)

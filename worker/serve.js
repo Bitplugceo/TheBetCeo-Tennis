@@ -28,7 +28,7 @@ export function parseDetails(data) {
   if (a[1] !== null && h[3] !== null && a[1] !== h[3]) return null;
   /* the first serves that were in are the points on the first serve; the points on the second serve are the rest */
   for (const s of [h, a]) { if (s[5] !== null && s[1] !== null && s[5] > s[1] || s[7] !== null && s[4] !== null && s[7] > s[4] || s[9] !== null && s[4] !== null && s[5] !== null && s[9] > s[5] - s[4]) return null; }
-  return { h, a };
+  return { h, a, valueIds: Object.keys(v).sort() }; /* Batch 2 inventory: which value ids stood in the answer, keys only; an unproven id is recorded, never interpreted */
 }
 
 async function fetchDetails(id) {
@@ -43,7 +43,7 @@ async function fetchDetails(id) {
 
 export function groundOfInfo(data) {
   const g = data && data.tournament && data.tournament.ground;
-  return g && typeof g.name === "string" && g.name.trim() ? { g: g.name.trim(), main: typeof g.main === "string" ? g.main.trim() : "" } : null;
+  return g && typeof g.name === "string" && g.name.trim() ? { g: g.name.trim(), main: typeof g.main === "string" ? g.main.trim() : "", indoor: /indoor/i.test(g.name + " " + (g.main || "")) } : null;
 }
 async function fetchGround(id) {
   try {
