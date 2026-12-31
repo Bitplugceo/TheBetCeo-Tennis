@@ -65,13 +65,18 @@ function tnHonestRows(rows, cat) {
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
-/* the price of each pick at its own line, when the bookmaker shows one; a pick it can not pay is NO PLAY (shared/price-rule.js) */
+/* what a pick was made against, for the engine only (shared/price-receipt.js). L: its line as the list has it */
+function tnReceipt(row, L, paid) {
+  const first = row.side === "OVER" || row.side === "A", o = L && (first ? L.s2 : L.s1), m = row.meta || {}, sb = m.sb || {};
+  return PriceReceipt.make({ marketKey: row.marketKey, side: row.side, line: row.line, price: paid, oppositePrice: o && o.open !== false ? o.paid : null, book: m.source, quoteAt: m.at, marketId: L && L.marketId || sb.marketId, specifier: L && L.specifier || sb.specifier, outcomeId: L && (first ? L.s1 : L.s2).outcomeId, eventId: sb.eventId || (AppState.fixture || {}).eventId, mainLine: row.midLine === undefined, sourceRoute: "lines", reason: L ? "PRICE_NOT_PUBLISHED" : "MARKET_NOT_IN_STASH" });
+}
+/* the price of each pick at its own line; without a price, or when the price does not pay, it is NO PLAY (shared/price-rule.js) */
 function tnPriceRows(rows) {
-  const raw = window.__bbSportyRaw, f = AppState.fixture; if (!raw || !f || String(raw.eventId) !== String(f.eventId)) return rows;
+  const raw = window.__bbSportyRaw, f = AppState.fixture, mine = !!raw && !!f && String(raw.eventId) === String(f.eventId);
   (rows || []).forEach((row) => { if (!row || !row.side || !isFiniteVal(row.line) || !(row.pSide > 0 && row.pSide < 1)) return;
-    const L = (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
-    row.paid = s ? s.paid || null : null;
-    if (row.pick !== "NO PLAY" && !PriceRule.keeps(row.pSide, row.paid)) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + PriceRule.WHY; } });
+    const L = !mine ? null : (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === Number(row.line)), s = L && (row.side === "OVER" || row.side === "A" ? L.s1 : L.s2);
+    row.paid = s ? s.paid || null : null; row.priceReceipt = tnReceipt(row, L, row.paid);
+    const why = row.pick === "NO PLAY" ? "" : PriceRule.stops(row.pSide, row.paid); if (why) { row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.reason += " No pick: " + why; } });
   return rows;
 }
 function tnV2HalfRows(rows, M, inputs, conf, calib) {

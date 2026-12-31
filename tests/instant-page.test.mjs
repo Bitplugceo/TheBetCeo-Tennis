@@ -82,6 +82,7 @@ ok("other mode: not used", await used(all("x.m = 'meetings-form-last5-1'")) === 
 ok("other model build: not used", await used(all("x.b = 'old'")) === false);
 ok("minimum edge changed: not used", await used(all("x.r.forEach((z) => { z.nd += 0.005; })")) === false);
 ok("league pause changed: not used", await used(all("x.p = 1")) === false);
+ok("a pick saved without its price: not used", await used(all("Object.assign(x.r.find((z) => z.k === 'tg'), { pk: 'OVER 22.5', g: 'B', pd: undefined })")) === false);
 ok("too old: not used", await used(all("x.at = Date.now() - TN_SAVED_MAX_AGE_MS - 1")) === false);
 ok("one listed market without a saved prediction: not used", await used(all("x.r = x.r.filter((z) => z.k !== 'gh')")) === false);
 
