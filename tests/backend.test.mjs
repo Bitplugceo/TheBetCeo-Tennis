@@ -212,6 +212,7 @@ r = await call("/sporty/live"); ok("live without ids: empty, no request", r.body
 const leg = (id, m, o, sp) => ({ eventId: id, marketId: m, outcomeId: o, specifier: sp });
 r = await post("/sporty/book", { selections: [leg("sr:match:77651972", "189", "12", "total=22.5"), leg("77651970", "186", "5", "")] });
 ok("booking: one POST, share code back", r.status === 200 && r.body.ok && r.body.data.shareCode === "TN7Q2X" && books.length === 1, JSON.stringify(r.body));
+{ const o = await BUCKET.get("tennis/v2/book-log.json"), L = o ? JSON.parse(typeof o.text === "function" ? await o.text() : JSON.stringify(await o.json())).list : []; ok("what SportyBet answered is kept with the market numbers only", L.length === 1 && L[0].ok === true && L[0].legs.every((x) => /^\d+$/.test(x)) && !/match|total/.test(JSON.stringify(L)), JSON.stringify(L)); }
 ok("booking: bare id gets sr:match: prefix, specifier kept", books[0].selections[1].eventId === "sr:match:77651970" && books[0].selections[0].specifier === "total=22.5");
 r = await post("/sporty/book", { selections: [] }); ok("booking: empty refused", r.status === 400 && books.length === 1);
 r = await post("/sporty/book", { selections: [leg("sr:match:1", "189", "12", "total=22.5"), leg("sr:match:1", "189", "13", "total=22.5")] }); ok("booking: both sides of one market refused", r.status === 400 && /duplicate/.test(r.body.error));

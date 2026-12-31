@@ -2,7 +2,7 @@
 import { soonMay } from "./aim.js";
 import TNEngine from "../engine/tn-engine.js";
 import { servedList, matchNow, snapshotAgeMs, SERVED_KEY } from "./match-list.js";
-import { refreshSnapshot, SNAPSHOT_KEY, loadSnapshot, loadSnapshotText, bookSelections, cleanSelections, edgePutText, SPORT } from "./sporty.js";
+import { refreshSnapshot, SNAPSHOT_KEY, loadSnapshot, loadSnapshotText, bookSelections, cleanSelections, edgePutText, SPORT } from "./sporty.js"; import { bookNote } from "./book-log.js";
 import { leagueAllowed, sportyShape } from "./sb-lines.js";
 import { gateStatus, gateMode } from "./gate.js";
 import { shadowPrices, booksMeta, booksHealth } from "./books.js";
@@ -93,6 +93,7 @@ async function sportyRoute(sub, request, url, env, ctx, json) {
     let body; try { const t = await request.text(); if (t.length > 65536) return json({ ok: false, error: "body_too_large" }, 413); body = JSON.parse(t); } catch (_e) { return json({ ok: false, error: "invalid_json" }, 400); }
     const c = cleanSelections(body && body.selections); if (c.error) return json({ ok: false, error: c.error }, 400);
     const r = await bookSelections(env, c.selections); const status = r.status; delete r.status;
+    if (r.bizCode != null) await bookNote(env.BRAIN_BUCKET, "tennis/v2/book-log.json", c.selections, r); /* what SportyBet said is kept, so a refusal can be explained; our own queue's no is not SportyBet's */
     return json(Object.assign(r, { selections: c.selections.length }), status);
   }
   return json({ ok: false, error: "not_found" }, 404);

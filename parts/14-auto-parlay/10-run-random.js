@@ -16,7 +16,8 @@ async function runRandom(allowPartial) {
     }
     var pick = shuffled(pool).slice(0, n);
     if (m.btn) m.btn.textContent = "Booking " + pick.length + " random leg" + (pick.length === 1 ? "" : "s") + "…";
-    var asked = pick.length, booked = await bookSafe(pick, skipped, m.out), code = booked.code; pick = booked.legs;
+    var bang = bangCode(pick, "Bangbet code (backup of a random code)", null).then(bangHtml);
+    var asked = pick.length, booked = await bookSafe(pick, skipped, m.out).catch(async function (e) { m.bang = await bang; throw e; }), code = booked.code; pick = booked.legs;
     if (!codesLost.rnd) rndLoad(); /* another tab may have booked since: its codes stay */
     pick.forEach(function (v) { RND.used[bookIdOf(v.game)] = Date.now(); if (v.game && v.game.key) RND.used[v.game.key] = Date.now(); });
     RND.codes.push({ code: code, ts: Date.now(), legs: pick.map(function (v) { return legLine(v.game); }), out: skipped.slice(0, 50), moved: (booked.moved || []).slice(0, 50), warn: warnsOf(pick).slice(0, 50) });
@@ -24,10 +25,10 @@ async function runRandom(allowPartial) {
     if (RND.codes.length > 60) RND.codes = RND.codes.slice(-60);
     rndSave(); renderRand();
     var left = pool.length - asked; /* a game that SportyBet refused is not left over */
-    m.out.innerHTML = '<div class="apMuted" style="padding:4px 0">Random code booked · ' + pick.length + ' game' + (pick.length === 1 ? "" : "s") + ' · ' + left + ' unused valid game' + (left === 1 ? "" : "s") + ' left' + (skipped.length ? " · " + skipped.length + " skipped" : "") + "</div>" + goneOn(m) + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(pick)) + skipHtmlOf(skipped);
+    m.out.innerHTML = '<div class="apMuted" style="padding:4px 0">Random code booked · ' + pick.length + ' game' + (pick.length === 1 ? "" : "s") + ' · ' + left + ' unused valid game' + (left === 1 ? "" : "s") + ' left' + (skipped.length ? " · " + skipped.length + " skipped" : "") + "</div>" + goneOn(m) + await bang + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(pick)) + skipHtmlOf(skipped);
     updateMultiHint();
   } catch (e) {
-    m.out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book random picks: ' + esc(e && e.message ? e.message : e) + "</div>" + skipHtmlOf(skipped);
+    m.out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book random picks: ' + esc(e && e.message ? e.message : e) + "</div>" + (m.bang || "") + skipHtmlOf(skipped);
   } finally { multiEnd(m); }
 }
 function bindMulti() {
