@@ -28,19 +28,17 @@
   }
 function tnBookName(s) { return typeof tnNameKey === "function" ? tnNameKey(s) : String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function tnValidateLiveSelection(g, data) {
-  if (!g || !g.best || !g.best.book || !data || typeof data !== "object") return { ok: false, reason: "not in the line list (started or taken off)" };
-  var b = g.best, k = b.book, wantId = String(k.eventId || "").replace(/^sr:match:/, "");
-  var gotId = String(data.eventId || data.id || "").replace(/^sr:match:/, "");
-  if (!wantId || !k.marketId || !k.outcomeId || k.specifier == null) return { ok: false, reason: "saved SportyBet selection identity is incomplete" };
-  if (gotId !== wantId) return { ok: false, reason: "SportyBet event id changed" };
+  /* market level only (owner, 1 Jan 2027): the Bangbet line may differ from
+     SportyBet's line; only a market SportyBet does not offer at all stops
+     this leg, and only this leg. Winner never. */
+  if (!g || !g.best || !data || typeof data !== "object") return { ok: false, reason: "not in the line list (started or taken off)" };
+  var b = g.best, k = b.book || {};
+  if (/^(mw|fw|ts|wt)$/.test(String(b.marketKey || ""))) return { ok: false, reason: "winner market is never played" };
   if (data.status != null && Number(data.status) !== 0) return { ok: false, reason: "match is no longer pre-match" };
-  var all = Array.isArray(data.sbAll) ? data.sbAll : [], L = null;
-  for (var i = 0; i < all.length; i++) { if (String(all[i].marketId) === String(k.marketId) && String(all[i].specifier || "") === String(k.specifier || "")) { L = all[i]; break; } }
-  if (!L) { var nowMain = data.sbMain && data.sbMain[b.marketKey]; return { ok: false, reason: "this exact line is no longer offered" + (nowMain && nowMain.line != null ? " (main line is now " + nowMain.line + "; re-predict to rebook)" : "") }; }
-  var side = String(k.outcomeId) === String(L.s1.outcomeId) ? L.s1 : String(k.outcomeId) === String(L.s2.outcomeId) ? L.s2 : null;
-  if (!side) return { ok: false, reason: "SportyBet outcome id changed" };
-  var warn = []; if (!side.open) warn.push("suspended at the moment");
-  return { ok: true, warn: warn.concat(tnNameWarn(g, data)) };
+  var all = Array.isArray(data.sbAll) ? data.sbAll : [], known = all.some(function (L) { return L && typeof L.sporty === "boolean"; });
+  if (known && !all.some(function (L) { return L && L.sporty === true && L.tnKey === b.marketKey; }))
+    return { ok: false, reason: "SportyBet does not offer this market" };
+  return { ok: true, warn: tnNameWarn(g, data) };
 }
 function tnNameWarn(g, data) { return data && (tnBookName(data.homeTeamName) !== tnBookName(g.home) || tnBookName(data.awayTeamName) !== tnBookName(g.away)) ? ["SportyBet now writes the names " + data.homeTeamName + " v " + data.awayTeamName] : []; }
 

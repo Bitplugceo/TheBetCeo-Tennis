@@ -31,7 +31,7 @@ export const PROMOTION_BAR = Object.freeze({
   minMatches: 300, minMatchesSmall: 150, smallGroups: ["davis", "bjk", "wta125"],
   minSpanDays: 28, minTournaments: 2, z: 2.77, minGain: 0.002,
   slope: [0.8, 1.25], interceptMax: 0.1, coverage: [0.75, 0.85],
-  clvLowerMin: -0.005, clvMinN: 30, harmZ: 2, demoteMinMatches: 100,
+  harmZ: 2, demoteMinMatches: 100,
   ownerPreapproved: true, /* decision 21 supersedes the §9.3.6 approval point */
 });
 

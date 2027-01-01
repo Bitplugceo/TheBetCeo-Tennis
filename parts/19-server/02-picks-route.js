@@ -7,18 +7,20 @@ const afterOf = (url) => { const a = Number(url.searchParams.get("after")); retu
 const STALE_PENDING_MS = 7 * DAY; /* Design: a pick with no result 7 days after its match is dropped, never left hanging */
 const sinceOf = (url, keepDays) => { const s = Number(url.searchParams.get("since")); const floor = Date.now() - keepDays * DAY; return Number.isFinite(s) && s > floor ? s : floor; };
 /* Design: Lines only; no price is stored. The removed markets are never accepted, served or settled. */
-const PRICE_FIELDS = ["odds", "marketPrice", "ev", "pFair", "noVig", "mEdge", "oddsUsed", "midOdds", "bufferPrice", "priced", "noPrice", "closeOdds", "closeFair", "closeAt", "closeNote", "closeCheckedAt", "o1", "o2", "fair1"];
+/* LOCKED NOTE #52: the price receipt is deleted entirely; an old one sent by a phone is dropped, never stored or served. */
+const PRICE_FIELDS = ["priceReceipt", "odds", "marketPrice", "ev", "pFair", "noVig", "mEdge", "oddsUsed", "midOdds", "bufferPrice", "priced", "noPrice", "closeOdds", "closeFair", "closeAt", "closeNote", "closeCheckedAt", "o1", "o2", "fair1"];
 const dropPrices = (o) => { if (o && typeof o === "object") PRICE_FIELDS.forEach((k) => { delete o[k]; }); return o; };
 const keptPick = (r) => !!(r && r.p && !r.del && !REMOVED_MARKETS.has(String(r.p.marketKey)));
 export function stripLedgerRow(r) {
   if (!r || typeof r !== "object") return r;
+  delete r.priceReceipt;
   const keep = (q) => !(q && REMOVED_MARKETS.has(String(q.k)));
   if (Array.isArray(r.markets)) r.markets = r.markets.filter(keep).map(dropPrices);
   if (r.windows && typeof r.windows === "object") Object.keys(r.windows).forEach((w) => { if (Array.isArray(r.windows[w])) r.windows[w] = r.windows[w].filter(keep).map(dropPrices); });
   if (r.fin && Array.isArray(r.fin.r)) r.fin.r = r.fin.r.filter(keep).map(dropPrices);
   return r;
 }
-export const PURGE_VERSION = "2026-12-26-no-prices";
+export const PURGE_VERSION = "2027-01-02-no-price-receipt";
 export async function purgeRemovedMarkets(env) {
   const picks = await purgeRows(env, PK.kind, (r) => (keptPick(r) ? Object.assign(r, { p: dropPrices(r.p) }) : r && r.del ? { sig: r.sig, del: true, at: r.at, p: { eventDate: r.p && r.p.eventDate } } /* of a deleted pick only the mark stays */ : null));
   const ledger = await purgeRows(env, LG.kind, stripLedgerRow);

@@ -10,7 +10,7 @@ function tnLinesRenewed(was, now) {
 }
 /* END LOCKED INPUT */
 /* LOCKED INPUT tnSbUnpackLine: owner order, do not change. */
-function tnSbUnpackLine(x) { return { tnKey: x[0], line: x[1], marketId: String(x[2]), specifier: String(x[3] || ""), s1: { outcomeId: String(x[4]), open: !!x[5], paid: x[5] ? PriceRule.price(x[10]) : null }, s2: { outcomeId: String(x[6]), open: !!x[7], paid: x[7] ? PriceRule.price(x[11]) : null }, suspended: !(x[5] && x[7]), favourite: x[8] === 1, changedAt: x[9] || null, sporty: x[12] === 1 }; }
+function tnSbUnpackLine(x) { return { tnKey: x[0], line: x[1], marketId: String(x[2]), specifier: String(x[3] || ""), s1: { outcomeId: String(x[4]), open: !!x[5] }, s2: { outcomeId: String(x[6]), open: !!x[7] } /* no odds carried (1 Jan 2027) */, suspended: !(x[5] && x[7]), favourite: x[8] === 1, changedAt: x[9] || null, sporty: x[12] === 1 }; }
 /* END LOCKED INPUT */
 /* LOCKED INPUT tnSbEvent: owner order, do not change. */
 function tnSbEvent(snap, eventId) { const id = String(eventId || ""); return ((snap && snap.events) || []).find((c) => c.id === id) || null; }
@@ -25,7 +25,7 @@ const TN_START_GRACE = 60 * 60000;
 /* Design: A match with only winner lines is never shown; it returns when any other line is listed. One a bookmaker lists while its lines have not been read lately (ask) is shown: they are asked for when it is opened. */
 /* LOCKED INPUT tnSbPlayable: owner order, do not change. */
 /* whose line it is. A stored list of SportyBet alone names its own source of the odds there */
-function tnBookOf(name) { return ["Bangbet", "SportyBet", "Superbet"].includes(name) ? name : "SportyBet"; }
+function tnBookOf(name) { return ["Bangbet", "SportyBet"].includes(name) ? name : "Bangbet"; }
 function tnSbPlayable(c) { return !!(c && c.ask === 1) || ((c && c.L) || []).some((l) => Array.isArray(l) && l[0] !== "mw" && l[0] !== "fw"); }
 /* END LOCKED INPUT */
 /* LOCKED INPUT tnSbDay: owner order, do not change. */

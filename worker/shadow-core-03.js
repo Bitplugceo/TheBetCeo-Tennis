@@ -48,18 +48,7 @@ export function promotionJudge(records, closingRows, flags) {
         let g; try { g = TNEngine.gradeMarket(qc.k, ["gh", "sh", "fh"].includes(qc.k) ? "A" : "OVER", mk.line, finalSets); } catch (_e) { continue; }
         if (g !== "win" && g !== "loss") continue;
         const y = g === "win" ? 1 : 0, p = noPush(qc);
-        /* CLV of the candidate's would-play rows only; taken price read, never output */
-        let clv = null;
-        const taken = num(mk.paid) > 1 ? num(mk.paid) : mk.shadowPrice && mk.shadowPrice.status === "PRICED" ? num(mk.shadowPrice.price) : null;
-        const sideFirst = mk.side === "A" || mk.side === "OVER";
-        const qSide = sideFirst ? p : 1 - p;
-        if (taken && qSide * taken > 1) {
-          const close = closeOf(closes.get(rec.eventId + "|" + qc.k + "|" + mk.line) || [], num(rec.start) || 0);
-          if (close && num(close.priceSide) > 1 && num(close.priceOther) > 1) {
-            const fairFirst = (1 / close.priceSide) / (1 / close.priceSide + 1 / close.priceOther);
-            clv = taken * (sideFirst ? fairFirst : 1 - fairFirst) - 1;
-          }
-        }
+        const clv = null; /* no CLV: odds out of decisions (1 Jan 2027) */
         const key = cand + "|" + group + "|" + qc.k;
         if (!cells.has(key)) cells.set(key, { candidate: cand, leagueGroup: group, market: qc.k, rows: [] });
         cells.get(key).rows.push({ match: rec.eventId, gain: llOf(noPush(qi), y) - llOf(p, y), p, y,
@@ -85,7 +74,6 @@ export function promotionJudge(records, closingRows, flags) {
       if (Math.abs(st.calibration.intercept) > bar.interceptMax) reasons.push("calibration intercept");
     }
     if (!st.coverage || !st.coverage.covered) reasons.push("interval coverage");
-    if (st.clv.n < bar.clvMinN || st.clv.lower95 === null || st.clv.lower95 <= bar.clvLowerMin) reasons.push("clv bar (n=" + st.clv.n + ")");
     const calibBreach = st.calibration && (st.calibration.slope < bar.slope[0] || st.calibration.slope > bar.slope[1] || Math.abs(st.calibration.intercept) > bar.interceptMax);
     const covBreach = st.coverage && st.coverage.n >= 100 && !st.coverage.covered;
     const harm = st.matches >= bar.demoteMinMatches && ((st.se !== null && st.gain < -bar.harmZ * st.se) || calibBreach || covBreach);

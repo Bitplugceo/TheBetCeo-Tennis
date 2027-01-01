@@ -6,8 +6,7 @@ export function rankJointLegs(legsIn, opt) {
   const minGrade = GRADE_RANK[String(opt && opt.minGrade || "B").toUpperCase()] || 2;
   const legs = (Array.isArray(legsIn) ? legsIn : []).filter((l) => l && num(l.p) !== null
     && (GRADE_RANK[String(l.grade || "").toUpperCase()] || 0) >= minGrade);
-  const evLoOf = (l) => { const q = clamp(num(l.qLo) !== null ? l.qLo : l.p, 0.001, 0.999);
-    return num(l.price) > 1 ? (1 - (num(l.push) || 0)) * (q * l.price - 1) : -Infinity; };
+  const evLoOf = (l) => clamp(num(l.qLo) !== null ? l.qLo : l.p, 0.001, 0.999); /* chance only */
   const sorted = legs.slice().sort((a, b) => evLoOf(b) - evLoOf(a));
   const out = [], games = new Set(), chosen = [];
   for (const l of sorted) {
@@ -22,8 +21,7 @@ export function rankJointLegs(legsIn, opt) {
     });
     const qLo = clamp(num(l.qLo) !== null ? l.qLo : l.p, 0.001, 0.999);
     /* evp is the marginal lower bound: correlation moves the joint chance,
-       not a leg's own EV, so the haircut lives in jointEvp only and can
-       never throw a paying leg off the slip (page mirror: tnJointAdjust) */
+       not a leg's own chance, so the haircut lives in jointEvp only (page mirror: tnJointAdjust) */
     const evp = qLo;
     const jointEvp = clamp(qLo * (1 - Math.min(0.6, hair)), 0.001, qLo);
     const row = Object.assign({}, l, { qLo, evp, jointEvp, evLo: evLoOf(l), jointHaircut: Math.round(hair * 1e4) / 1e4 });

@@ -383,9 +383,8 @@ three categories).
 8. **Gates** in firing order (§1.6) decide PLAY vs NO PLAY per market.
 9. **LOCK** labels the highest-chance surviving play (or a record-adjusted
    choice if LockRank has earned it); it does not change which rows play.
-10. **Recording.** Picks keep an immutable price receipt (book, market,
-    line, both prices, quote/capture times, or PRICE_MISSING + reason;
-    locked #44); prices are never displayed. Saved predictions ≤6 h old
+10. **Recording.** No price receipt is kept (deleted entirely, locked
+    #52); prices are never displayed. Saved predictions ≤6 h old
     are re-shown without re-predicting unless a player has played since
     (locked #13) or the price no longer pays. Every predicted game is
     re-looked-at every ten minutes for line moves (locked #41); one row
@@ -899,8 +898,7 @@ CLV and EV by league/market in shadow, §9.3.
 **Now.** Price gate needs a price at the exact shifted half-line; if the
 snapshot does not list it, the pick dies NO_PRICE even if the main line
 was priced (CONFIRMED; whether snapshots list shifted lines is UNPROVEN).
-No quote-age rejection: receipt records quote time, nothing rejects a
-stale quote by age. `changedAt` is packed then dropped by the client.
+No quote-age rejection: nothing rejects a stale quote by age. `changedAt` is packed then dropped by the client.
 `verified:true` is hardcoded; unknown book defaults to "SportyBet". Line
 sanity (whole/half, bounds) exists only on the SportyBet path;
 Bangbet/Superbet accept quarter lines and any finite line into the join.
@@ -2066,9 +2064,7 @@ event:      {event_id, kind, entity_id, source, source_id, observed_at,
              known_at, fetched_at, payload_hash, quality_flags[], version}
 prediction: {fixture_id, made_at, model_version, flag_state, candidates[],
              markets[{key,line,side,q,q_lo,q_hi,push,projection,proj_lo,
-             proj_hi,n_eff{rating,serve,category},reason}], receipt_id}
-receipt:    {book, market, line, side, price_side, price_other,
-             quote_at, captured_at, main_line, suspended}  (never displayed)
+             proj_hi,n_eff{rating,serve,category},reason}]}
 close:      {fixture_id, book, market, line, prices, quote_at,
              captured_at, minutes_before_start, suspended}
 settlement: {fixture_id, final_sets, retired, reason, duration_min,
@@ -2123,7 +2119,7 @@ never a made-up number.
   locked true (measured).
 - Markets/candidates/gates/learners/parlay/settlement: `engine/tn-engine.js`,
   `shared/tn-formula.js`, `parts/08-engine/*`, `parts/09-predict/*`,
-  `shared/one-rule.js`, `shared/price-rule.js`, `shared/price-receipt.js`,
+  `shared/one-rule.js`, `shared/price-rule.js`,
   `shared/decided.js`, `shared/data-quality.js`, `shared/games-used.js`,
   `shared/edge-lab.js`, `shared/learner-honest.js`, `parts/12-learner/*`,
   `worker/league-trust.js`, `worker/edge-learn.js`, `parts/14-auto-parlay/*`,

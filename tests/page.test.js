@@ -107,8 +107,8 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
   ok(!res.picks.some((p) => p.marketKey === "ts"), "no Total Sets pick");
   ok(res.rows[1][0] === "Total Games", "first row is Total Games: " + res.rows[1].join(" | "));
   ok(!res.picks.some((p) => p.marketKey === "mw" || p.marketKey === "fw"), "no plain winner pick is published or tracked");
-  ok(res.picks.every((p) => !Object.keys(p).some((k) => k !== "priceReceipt" && /odds|price|^ev$|vig/i.test(k))), "a pick carries its price in one place only, the receipt the engine keeps for itself (locked note 20)");
-  const played = res.picks.filter((p) => p.pick !== "NO PLAY"); { const odd = [], walk = (o, at) => { for (const [k, v] of Object.entries(o || {})) { if (k === "priceReceipt") continue; if (/odds|price|vig|fair|expected|kelly|stake|cloudbet|^ev$|^cb/i.test(k)) odd.push(at + k); if (v && typeof v === "object") walk(v, at + k + "."); } }; walk(res.picks, ""); ok(!odd.length && res.picks.every((p) => Object.keys(p.sportyBook || {}).sort().join() === "eventId,marketId,outcomeId,specifier"), "#1228 no price under any name, at any depth: " + odd); }
+  ok(res.picks.every((p) => !Object.keys(p).some((k) => /odds|price|^ev$|vig/i.test(k))), "a pick carries no price anywhere, and no price receipt (LOCKED #52)");
+  const played = res.picks.filter((p) => p.pick !== "NO PLAY"); { const odd = [], walk = (o, at) => { for (const [k, v] of Object.entries(o || {})) { if (/odds|price|vig|fair|expected|kelly|stake|cloudbet|^ev$|^cb/i.test(k)) odd.push(at + k); if (v && typeof v === "object") walk(v, at + k + "."); } }; walk(res.picks, ""); ok(!odd.length && res.picks.every((p) => Object.keys(p.sportyBook || {}).sort().join() === "eventId,marketId,outcomeId,specifier"), "#1228 no price under any name, at any depth: " + odd); }
   ok(res.picks.map((p) => p.marketKey).sort().join() === "fh,ft,gh,pa,pb,sh,tg", "#2340 all seven markets are among the picks: " + res.picks.map((p) => p.marketKey));
   ok(played.map((p) => p.marketKey + " " + p.pick).join() === "gh Fernandez +3.5,pa OVER 9.5,pb UNDER 12.5,sh Fernandez +1.5", "#633 #652 four of them are played, with the form of real sets behind them: " + played.map((p) => p.marketKey + " " + p.pick));
   ok(res.picks.every((p) => { const s = SEL[p.marketKey], b = p.sportyBook; return b.eventId === "sr:match:77651972" && b.marketId === s[0] && b.specifier === s[1] && b.outcomeId === (p.side === "OVER" || p.side === "A" ? s[3] : s[4]); }), "#1749 the choice at SportyBet that goes with each pick, by SportyBet's own list: " + JSON.stringify(res.picks.map((p) => [p.marketKey, p.side, p.sportyBook])));
@@ -151,7 +151,7 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
   /* basketball-parity pages: win-rate report, v2 learning page, health, error page, Auto Parlay grade C, 429 cool-down */
   const r5 = await page.evaluate(async () => {
     const gh = g_tracker.picks.find((p) => p.marketKey === "gh" && p.eventId === "sr:match:77651972" && p.lineSrc === "Manual");
-    const fields = gh ? [gh.lineSrc, gh.build === TN_BUILD, Object.keys(gh).some((k) => k !== "priceReceipt" && /odds|price|^ev$|pFair|cbId/i.test(k))] : null;
+    const fields = gh ? [gh.lineSrc, gh.build === TN_BUILD, Object.keys(gh).some((k) => /odds|price|^ev$|pFair|cbId/i.test(k))] : null;
     if (gh) gh.resultStatus = "win";
     const row = tnV2WinRow([gh, Object.assign({}, gh, { resultStatus: "win" }), Object.assign({}, gh, { resultStatus: "loss" }), Object.assign({}, gh, { resultStatus: "push" })]);
     document.getElementById("trackerToggleBtn").click();
@@ -164,7 +164,7 @@ process.env.TZ = "Africa/Lagos"; /* the app counts its days on Lagos time, so th
     const calm = () => { window.__tnRate429Until = 0; window.__tnRate429Ms = 0; window.__tnRate429At = 0; }; calm(); try { await fetchJson("https://other.example/busy", "t", 1, 5000); } catch (_e) {} pause.fromOther = window.__tnRate429Until; try { pause.after = JSON.stringify(await fetchJson("https://x.workers.dev/fine", "t", 1, 5000)); } catch (e) { pause.after = e.message; } calm();
     return { fields, row, rep, learn, health, pause, gradeC: !!document.querySelector('#apGradeSeg button[data-g="C"]'), god: typeof window.TennisGOD, e429 };
   });
-  ok(r5.fields && r5.fields[0] === "Manual" && r5.fields[1] && r5.fields[2] === false, "tracked pick keeps its source and build, and no price but in the receipt: " + JSON.stringify(r5.fields));
+  ok(r5.fields && r5.fields[0] === "Manual" && r5.fields[1] && r5.fields[2] === false, "tracked pick keeps its source and build, and no price at all: " + JSON.stringify(r5.fields));
   ok(r5.row.n === 4 && r5.row.w === 2 && r5.row.l === 1 && Math.abs(r5.row.winRate - 2 / 3) < 1e-9, "win rate leaves pushes out: " + JSON.stringify(r5.row));
   ok(/WIN RATE/i.test(r5.rep) && !/PROFIT|CLOSING|\bROI\b|\bodds\b|price/i.test(r5.rep), "report shows win rates and nothing about prices: " + (r5.rep.match(/PROFIT|CLOSING|\bROI\b|\bodds\b|price/i) || [""])[0]);
   ok(/Forward test of engine tn-engine-v2/.test(r5.learn) && /At a glance/i.test(r5.learn) && !/7\/10\/H2H/.test(r5.learn), "learning page is the v2 forward test");

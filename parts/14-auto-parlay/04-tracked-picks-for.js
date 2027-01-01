@@ -49,7 +49,7 @@
     if (isFinite(t0) && t0 <= Date.now()) return null;
     var picks = keys.map(function (k) {
       var t = byMk[k].p, txt = String(t.displayPick || t.pick || "").trim();
-      return Object.assign({}, t, { paidOf: function (line, side) { var L = (listed || []).filter(function (y) { return y.tnKey === t.marketKey && !y.suspended && Number(y.line) === line; })[0], s = L && (side === "OVER" || side === "A" ? L.s1 : L.s2); return s ? s.paid : null; }, dq: tnDqOf(t), name: t.marketName || t.market || t.name || String(t.marketKey || "").toUpperCase(), pick: txt, displayPick: txt,
+      return Object.assign({}, t, { dq: tnDqOf(t), name: t.marketName || t.market || t.name || String(t.marketKey || "").toUpperCase(), pick: txt, displayPick: txt,
         winProbability: fin(t.winProbability) ? Number(t.winProbability) : fin(t.prob) ? Number(t.prob) * (1 - (fin(t.pushProbability) ? Number(t.pushProbability) : 0)) : NaN,
         confidenceDisplay: t.confidenceDisplay || t.grade || t.confidence || "", fromTracked: true });
     });

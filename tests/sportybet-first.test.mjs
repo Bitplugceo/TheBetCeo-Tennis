@@ -1,6 +1,4 @@
-/* LOCKED #48 SportyBet-first bookable only. */
-/* SportyBet-first (owner order 31 Dec 2026): she only plays on SportyBet.
-   Other books fill lines/prices inside the SportyBet universe only, never expand it. */
+/* LOCKED #48 superseded by LOCKED #50 (1 Jan 2027). LOCKED #50 (supersedes #48): Bangbet lines, SportyBet market level only. */
 import fs from "node:fs";
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 300))); } };
 let src = ""; try { src = fs.readFileSync(new URL("../parts/08-engine/11-sportybet-first.js", import.meta.url), "utf8"); } catch (_e) {}
@@ -16,10 +14,10 @@ const rows = [
   { marketKey: "tg", side: "UNDER", line: 21.5, pick: "UNDER 21.5", grade: "A", reason: "x." },
   { marketKey: "pa", side: "OVER", line: 12.5, pick: "OVER 12.5", grade: "B", reason: "x." }];
 if (S) S.filterRows(rows, cat);
-ok("non-offered pick becomes NO PLAY with plain reason + label", rows[0].pick === "NO PLAY" && /not offered on SportyBet/.test(rows[0].reason) && rows[0].bookable === false && /Not offered/.test(rows[0].bookableLabel), rows[0]);
-ok("offered pick stays, labelled bookable", rows[1].pick === "UNDER 21.5" && rows[1].bookable === true && /Bookable on SportyBet/.test(rows[1].bookableLabel), rows[1]);
+ok("market not offered becomes NO PLAY, that market only", rows[0].pick === "NO PLAY" && /does not offer this market/.test(rows[0].reason) && rows[0].bookable === false && /not offered/.test(rows[0].bookableLabel), rows[0]);
+ok("offered market stays, labelled", rows[1].pick === "UNDER 21.5" && rows[1].bookable === true && /Market offered on SportyBet/.test(rows[1].bookableLabel), rows[1]);
 ok("backup/alternate non-offered also NO PLAY", rows[2].pick === "NO PLAY", rows[2]);
-ok("fill-only: other book may fill offered market, never introduce", S && S.fillAllowed(cat, "tg", 21.5) && !S.fillAllowed(cat, "gh", 5.5) && !S.fillAllowed(cat, "tg", 22.5));
+ok("market level: another line of an offered market plays, an unoffered market never", S && S.fillAllowed(cat, "tg", 21.5) && S.fillAllowed(cat, "tg", 22.5) && !S.fillAllowed(cat, "gh", 5.5));
 ok("unknown catalogue (no sporty flags) does not invent offers", S && !S.catalogue({ sbAll: [{ tnKey: "tg", line: 22.5 }] }).known);
 /* rate-limit guard: budget, spacing, cache reuse, backoff stops calling */
 const g = S && S.guard({ dailyCap: 3, spacingMs: 60000, ttlMs: 240000 });

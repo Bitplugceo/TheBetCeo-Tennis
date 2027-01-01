@@ -30,7 +30,7 @@ export function buildIdentityRegistry(observations, existing, now) {
     const pid = pidOf(o.id, o.name); if (!pid) continue;
     const at = Number(o.at) || Number(now) || null;
     let p = players[pid];
-    if (!p) p = players[pid] = { pid, provisional: !srId(o.id), names: [], sources: { gismo: srId(o.id), sportybet: null, bangbet: null, superbet: null, historical: null },
+    if (!p) p = players[pid] = { pid, provisional: !srId(o.id), names: [], sources: { gismo: srId(o.id), sportybet: null, bangbet: null, historical: null },
       gender: "unknown", genderSource: null, status: "active", version: 1, firstAt: at, updatedAt: at };
     const seen = p.names.find((x) => x.name === String(o.name) && x.source === String(o.source || "unknown"));
     if (seen) seen.lastAt = at; else p.names.push({ name: String(o.name), source: String(o.source || "unknown"), firstAt: at, lastAt: at });

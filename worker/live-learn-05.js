@@ -1,16 +1,8 @@
 /* Split part 5 of 5 of worker/live-learn.js (maximum-split pilot; behaviour unchanged). */
 import { leagueGroup } from "./shadow-core.js";
 import TNEngine from "../engine/tn-engine.js";
-import { closeOf } from "./closing.js";
-import { clamp, num, powerDevig } from "./live-learn-01.js";
+import { clamp, num } from "./live-learn-01.js";
 export function settledLearnRows(records, closingRows) {
-  const closes = new Map();
-  (Array.isArray(closingRows) ? closingRows : []).forEach((r) => {
-    if (!r || r.missed) return;
-    const k = r.fixtureId + "|" + r.marketKey + "|" + r.line;
-    if (!closes.has(k)) closes.set(k, []);
-    closes.get(k).push(r);
-  });
   const calibRows = [], marginRows = [], speedBy = new Map();
   for (const rec of Array.isArray(records) ? records : []) {
     const sets = rec && rec.result && Array.isArray(rec.result.sets) ? rec.result.sets : null;
@@ -26,20 +18,7 @@ export function settledLearnRows(records, closingRows) {
       const win = rec.windows && (rec.windows[rec.chosenModel] || rec.windows.x5 || rec.windows.q5 || rec.windows.p5 || rec.windows["5"]);
       const q = Array.isArray(win) ? win.find((x) => x.k === mk.k) : null;
       const p = q && num(q.s1) !== null ? clamp(q.s1 / Math.max(1e-9, 1 - (num(q.push) || 0)), 1e-6, 1 - 1e-6) : null;
-      if (p !== null) calibRows.push({ market: mk.k, group, p, pMarket: num(mk.pMarket), y });
-      const sideFirst = mk.side === "A" || mk.side === "OVER";
-      if (num(mk.paid) > 1 && num(mk.qLo) !== null) {
-        const qLoSide = sideFirst ? mk.qLo : 1 - (num(mk.qHi) !== null ? mk.qHi : mk.qLo);
-        const push = num(mk.push) || 0, ySide = sideFirst ? y : 1 - y;
-        let clv = null;
-        const close = closeOf(closes.get(rec.eventId + "|" + mk.k + "|" + (num(mk.chosenLine) !== null ? mk.chosenLine : mk.line)) || [], num(rec.start) || 0);
-        if (close && num(close.priceSide) > 1 && num(close.priceOther) > 1) {
-          const fairFirst = powerDevig(close.priceSide, close.priceOther)[0];
-          clv = mk.paid * (sideFirst ? fairFirst : 1 - fairFirst) - 1;
-        }
-        marginRows.push({ group, market: mk.k, evLo: (1 - push) * (qLoSide * mk.paid - 1),
-          ret: ySide ? (1 - push) * (mk.paid - 1) : -(1 - push), clv });
-      }
+      if (p !== null) calibRows.push({ market: mk.k, group, p, y });
       if (mk.k === "tg" && num(mk.proj) > 0 && rec.league) {
         const signal = clamp(-(actualTotal - mk.proj) / mk.proj, -0.5, 0.5);
         const o = speedBy.get(rec.league) || { sum: 0, n: 0 };

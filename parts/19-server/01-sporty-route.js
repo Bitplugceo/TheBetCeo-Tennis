@@ -5,7 +5,7 @@ import { servedList, matchNow, snapshotAgeMs, SERVED_KEY } from "./match-list.js
 import { refreshSnapshot, SNAPSHOT_KEY, loadSnapshot, loadSnapshotText, bookSelections, cleanSelections, edgePutText, SPORT } from "./sporty.js"; import { bookNote } from "./book-log.js";
 import { leagueAllowed, sportyShape } from "./sb-lines.js";
 import { gateStatus, gateMode } from "./gate.js";
-import { shadowPrices, booksMeta, booksHealth } from "./books.js";
+import { booksMeta, booksHealth } from "./books.js";
 import { srMatch, srRowOf, srLiveEvent } from "./sr.js";
 import { getJson, putJson, update, list, hasStore, remove, PREFIX } from "./store.js";
 import { readRange, writeRows, migrateLegacy, pruneShards, purgeRows } from "./shards.js";
@@ -52,7 +52,7 @@ async function sportyRoute(sub, request, url, env, ctx, json) {
     /* Design (owner's order of 30 Dec 2026): a match that is opened gets the lines of this moment. fresh=1: also when it was read less than a minute ago */
     const id = String(url.searchParams.get("id") || ""); if (!/^sr:match:\d{1,12}$/.test(id)) return json({ bizCode: -1, error: "bad_id" }, 400); if (!hasStore(env)) return json({ bizCode: -1, error: "no_store" }, 503);
     const c = await matchNow(env.BRAIN_BUCKET, (await getJson(env, SNAPSHOT_KEY, null)).value, id, Date.now(), url.searchParams.get("fresh") === "1"); if (!c) return json({ bizCode: -1, error: "not_listed", message: "None of the bookmakers lists this match (it has started, or it was taken off)." }, 404);
-    return sb(Object.assign(sportyShape(c), { tn: c }), { source: "three-books", checkedAt: c.la || null });
+    return sb(Object.assign(sportyShape(c), { tn: c }), { source: "bangbet-lines", checkedAt: c.la || null });
   }
   if (sub === "tournaments" || sub === "list" || sub === "event") {
     const snap = await loadSnapshot(env); if (!snap) return noSnap(); const ev = snapEvents(snap), meta = { snapshotAt: snap.at, source: "snapshot" };

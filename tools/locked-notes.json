@@ -3,11 +3,10 @@
   "n": 1,
   "title": "Three bookmakers alone: the line read last counts, the others confirm it",
   "was": "Cloudbet's line stood first. Its closed lines had no price, and SportyBet's stored line could be 30 minutes old while another bookmaker had one of now.",
-  "now": "Owner's orders of 30 December 2026: \"Then Let's use those 3 alone\" (Bangbet, SportyBet and Superbet; \"delete the rest permanently\") and \"We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use\". For each box (a market, or one set of it) the whole box comes from the bookmaker that was read last; read within the same three minutes Bangbet goes before SportyBet and SportyBet before Superbet. A line never gets the price of another line, moment or bookmaker. The others confirm it: how many show the same main line is counted. Nothing older than 90 minutes counts, a box nobody shows stays NaN. A game that is opened is asked for at that moment at Bangbet, and at Superbet where Bangbet shows little of it; SportyBet is never asked more often for it, its page comes by the timer as before. SportyBet is asked for one page every 30 minutes, not every 10, because it refused about every second read; since 29 December 2026 every page is read again after 30 minutes, one page every ten minutes. Booking has its own lane and does not wait for it. Since 30 December 2026, by the owner's order, reads are aimed at the games that start within the next hours when the list fills two pages or more (worker/aim.js): as many reads as before, and a page that was not asked for in an hour goes first at every second read.",
+  "now": "Superseded by #50 (owner, 1 Jan 2027): Bangbet lines alone, SportyBet market level only, the third bookmaker deleted, odds never choose a line.",
   "file": "worker/book-lines.js",
   "has": [
-   "const pickNewest = (list) => { const top = Math.max(...list.map((c) => c.at));",
-   "ORDER = [\"bangbet\", \"sportybet\", \"superbet\"]"
+   "ORDER = [\"bangbet\", \"sportybet\"]"
   ],
   "test": "tests/three-books.test.mjs"
  },
@@ -46,12 +45,12 @@
  },
  {
   "n": 5,
-  "title": "Home-screen name is TheBetCeo 🎾",
+  "title": "Home-screen name is TheBetCeo \ud83c\udfbe",
   "was": "Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.",
-  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo 🎾\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
+  "now": "Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly \"TheBetCeo \ud83c\udfbe\", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.",
   "file": "index.html",
   "has": [
-   "content=\"TheBetCeo 🎾\""
+   "content=\"TheBetCeo \ud83c\udfbe\""
   ]
  },
  {
@@ -164,7 +163,7 @@
   "now": "Owner's design of 28 December 2026: wherever a value is missing, the display shows \"NaN\". This is a design choice, not a fault: no audit may report it as an issue or change it back to a dash. Only the owner can open this note.",
   "file": "shared/table-view.js",
   "has": [
-   "return !t || /^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t;"
+   "return !t || /^(?:nan%?|[\u2014\u2013-]+|--:--|\\?)$/i.test(t) ? NONE : t;"
   ],
   "test": "tests/table-view.test.mjs"
  },
@@ -376,7 +375,7 @@
   "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
   "file": "index.html",
   "has": [
-   "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
    "--k:min(20.5vw,10.2vh,120px)"
   ],
   "test": "tests/look-page.test.mjs"
@@ -410,7 +409,7 @@
   "now": "Owner's order of 30 December 2026: with the old page its old name is back, on the button and in every message that names it. Football has no such button.",
   "file": "index.html",
   "has": [
-   "▶ Predict</button>"
+   "\u25b6 Predict</button>"
   ],
   "test": "tests/look-page.test.mjs"
  },
@@ -504,12 +503,12 @@
   "n": 44,
   "title": "Every pick keeps a price receipt (owner, 30 and 31 Dec 2026)",
   "was": "Only the price of the picked side was kept, without the bookmaker, the other side's price, the time or the reason when there was none.",
-  "now": "Owner's order of 31 December 2026, as basketball has it since 30 December: every pick keeps a receipt of what it was made against: the bookmaker, the market, the line, the side, both prices, whether it was the main line and when the price was read, or PRICE_MISSING with the reason. It is written once and never changed. It is for the engine only: no page shows a price; the tracker says how many picks have one. It asks no bookmaker anything more.",
-  "file": "shared/price-receipt.js",
+  "now": "Superseded by #52 (owner, 2 Jan 2027): the price receipt is deleted entirely, with its tracker count and every storage write of it.",
+  "file": "parts/19-server/02-picks-route.js",
   "has": [
-   "status: p !== null ? \"PRICED\" : \"PRICE_MISSING\""
+   "delete r.priceReceipt"
   ],
-  "test": "tests/price-receipt.test.mjs"
+  "test": "tests/no-price-receipt.test.mjs"
  },
  {
   "n": 45,
@@ -549,10 +548,10 @@
   "n": 48,
   "title": "SportyBet-first, bookable only (owner, 31 Dec 2026)",
   "was": "Picks could land on Bangbet/Superbet markets SportyBet does not offer, so they could not be played where she plays.",
-  "now": "Owner plays only on SportyBet. SportyBet markets are seen first from the existing snapshot; prediction universe is SportyBet-offered market+line only. Bangbet/Superbet only complete lines/confirm prices inside that universe, never introduce a market. Non-offered pick/backup/alternate/parlay leg is NO PLAY. Winner still never played.",
+  "now": "Superseded by #50 (owner, 1 Jan 2027): SportyBet is checked at market level only; a market not offered is NO PLAY for that market only.",
   "file": "parts/08-engine/11-sportybet-first.js",
   "has": [
-   "SportyBet-first (owner order 31 Dec 2026)"
+   "SportyBet is checked at MARKET level only"
   ],
   "test": "tests/sportybet-first.test.mjs"
  },
@@ -567,5 +566,38 @@
    "async function make(list, o)"
   ],
   "test": "tests/slip-bangbet.test.mjs"
+ },
+ {
+  "n": 50,
+  "title": "Odds out of decisions, Bangbet code max 50, SportyBet market level (owner, 1 Jan 2027)",
+  "was": "Price/EV gates, market prior from odds, Superbet fill, SportyBet line-level universe and SportyBet booking decided picks; the slip was unlimited.",
+  "now": "Owner order 1 Jan 2027: odds are deleted from every decision (transient only to identify a line and to make the Bangbet booking code); Superbet is deleted; lines come from Bangbet and the booking code is a Bangbet code of at most 50 that she converts to SportyBet; SportyBet is checked at market level only (market not offered = NO PLAY for that market only, never the whole game, and a different line number still plays); picks stand on percentage-point edge thresholds over 50%; winner is never played and last 5 only stands. Saved predictions are corrected to this rule.",
+  "file": "parts/08-engine/11-sportybet-first.js",
+  "has": [
+   "market level only (1 Jan 2027)"
+  ],
+  "test": "tests/owner-20270101.test.mjs"
+ },
+ {
+  "n": 51,
+  "title": "Main line only, SportyBet market only (owner, 1 Jan 2027)",
+  "was": "A main line that failed its edge could still play at another listed alternate line, and an absent SportyBet catalogue let picks stand unverified; a refused booking leg could move to alternate lines.",
+  "now": "Owner order 1 Jan 2027: main line only, no alternate low lines. The pick is judged on the bookmaker's main line (an integer main line keeps the locked half point in the pick's favour, never a whole number); if the main line is NO PLAY it stays NO PLAY and no alternate listed line is evaluated to rescue it. SportyBet market only: a market SportyBet does not offer, or a stale/absent SportyBet catalogue, is NO PLAY for that market only. A refused/moved booking leg may go only to the exact pick line or the main line of now. Saved alternate-line predictions are predicted again. Odds, Superbet, Bangbet code max 50, percentage edges, winner never and last-5 stand as locked #50.",
+  "file": "parts/08-engine/11-sportybet-first.js",
+  "has": [
+   "Main line only (owner, 1 Jan 2027)"
+  ],
+  "test": "tests/owner-20270101.test.mjs"
+ },
+ {
+  "n": 52,
+  "title": "The price receipt is deleted entirely (owner, 2 Jan 2027)",
+  "was": "Every pick kept a price receipt, the tracker counted how many picks had one, and the server validated and stored a receipt reference in evidence rows.",
+  "now": "Owner order 2 Jan 2027: remove the price receipt entirely. The receipt module, the tracker count and every receipt storage write are deleted: a receipt an old phone still sends or restores is dropped, never stored or served, and stored rows are purged of it. Settlement is kept exactly as it was. This supersedes #44.",
+  "file": "parts/19-server/02-picks-route.js",
+  "has": [
+   "const PRICE_FIELDS = [\"priceReceipt\""
+  ],
+  "test": "tests/no-price-receipt.test.mjs"
  }
 ]

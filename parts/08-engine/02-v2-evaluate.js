@@ -67,11 +67,6 @@ function tnHonestRows(rows, cat) {
     if (h < TNFormula.HONEST_FROM) { row.stopped = 1; row.pick = "NO PLAY"; row.grade = ""; row.xb = 1; /* the saved prediction says that another rule than the edge stopped it */ row.reason += ` No pick: it needs ${(TNFormula.HONEST_FROM * 100).toFixed(1)}%.`; } });
   return rows;
 }
-/* what a pick was made against, for the engine only (shared/price-receipt.js). L: its line as the list has it */
-function tnReceipt(row, L, paid) {
-  const first = row.side === "OVER" || row.side === "A", o = L && (first ? L.s2 : L.s1), m = row.meta || {}, sb = m.sb || {};
-  return PriceReceipt.make({ marketKey: row.marketKey, side: row.side, line: row.line, price: paid, oppositePrice: o && o.open !== false ? o.paid : null, book: m.source, quoteAt: (L && L.changedAt) || m.at, marketId: L && L.marketId || sb.marketId, specifier: L && L.specifier || sb.specifier, outcomeId: L && (first ? L.s1 : L.s2).outcomeId, eventId: sb.eventId || (AppState.fixture || {}).eventId, mainLine: row.midLine === undefined, sourceRoute: "lines", reason: L ? "PRICE_NOT_PUBLISHED" : "MARKET_NOT_IN_STASH" });
-}
 /* Earned verified (not hardcoded): a main line is verified when no other bookmaker disagrees with it by more
    than one game. others: the other books' main lines for this market (ot), or null when this book stands alone —
    alone still counts under the three-books rule; active far disagreement is what is not verified. */
@@ -79,9 +74,4 @@ function tnLineVerified(others, line) {
   const vals = others && typeof others === "object" ? Object.values(others).map(Number).filter(Number.isFinite) : [];
   return !vals.length || vals.some((v) => Math.abs(v - Number(line)) <= 1);
 }
-/* the price of each pick at its own line; without a price, or when the price does not pay, it is NO PLAY (shared/price-rule.js).
-   Freshness (owner decision 16, 31 Dec 2026): the quote/read time already carried in row.meta.at decides — older than
-   90 minutes, missing, or from the future is no price; 30-90 minutes must clear a bigger edge. Push is counted:
-   EV = (1-push) * (pSide * price - 1), pSide being the no-push chance; fresh margin stays the locked zero.
-   STALE_MARGIN 0.02 is a PLACEHOLDER (simulated, not measured): 2% EV demanded of a 30-90 minute old quote to pay
-   for line movement since it was read, until shadow closing-line evidence fits a real number. */
+/* odds are out of every decision (owner, 1 Jan 2027): see tnPriceRows */

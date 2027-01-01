@@ -40,8 +40,8 @@ function outcomeOf(m, ids, descRe) {
 }
 function sideOf(o, marketOpen) {
   if (!o) return null;
-  const odds = num(o.odds), active = marketOpen && Number(o.isActive) === 1 && odds > 1;
-  return { odds: active ? odds : null, rawOdds: Number.isFinite(odds) ? odds : null, outcomeId: String(o.id), desc: String(o.desc || ""), active };
+  const active = marketOpen && Number(o.isActive) === 1 && num(o.odds) > 1; /* a quote must stand for the side to be open; its value is never kept or used (1 Jan 2027) */
+  return { odds: active ? 1 : null, rawOdds: null, outcomeId: String(o.id), desc: String(o.desc || ""), active };
 }
 const descLine = (d) => { const m = String(d || "").match(/\(([+-]?\d+(?:\.\d+)?)\)/); return m ? Number(m[1]) : NaN; };
 
@@ -73,14 +73,14 @@ export function mapMarket(m) {
   return { tnKey, line, marketId: id, specifier: String(m.specifier || ""), sporty: true, s1, s2, suspended: !(s1.odds && s2.odds), favourite: Number(m.favourite) === 1, verified: true, source: "SportyBet", changedAt: Number(m.lastOddsChangeTime) || null };
 }
 
-const evenest = (arr) => arr.slice().sort((x, y) => Math.abs(1 / x.s1.odds - 1 / x.s2.odds) - Math.abs(1 / y.s1.odds - 1 / y.s2.odds))[0];
+const evenest = (arr) => arr.slice().sort((x, y) => x.line - y.line)[Math.floor(arr.length / 2)]; /* upper-middle listed line; odds never choose */
 export function pickMain(lines) {
   const by = {}; lines.forEach((l) => { (by[l.tnKey] = by[l.tnKey] || []).push(l); });
   const main = {};
   Object.entries(by).forEach(([k, arr]) => {
     const open = arr.filter((l) => !l.suspended);
     let m = evenest(open.filter((l) => l.favourite)) || (arr.length === 1 ? open[0] : null), how = "main line";
-    if (!m && open.length) { m = evenest(open); how = "most balanced open line"; }
+    if (!m && open.length) { m = evenest(open); how = "main line"; }
     if (!m) { m = arr.find((l) => l.favourite) || arr[0]; how = "suspended"; }
     main[k] = Object.assign({}, m, { mainBy: how });
   });
@@ -104,15 +104,13 @@ export function compactSbEvent(e, t) {
   } };
 }
 
-/* Design: lines only. Side prices are read while a list page is mapped, to tell whether a side is open and which line is
-   the most balanced, and go on only at the end of the line's row, for the engine: no page shows them. The last mark says that SportyBet itself shows this very line. */
+/* Design: lines only, no odds carried (1 Jan 2027). The last mark says SportyBet shows this market. */
 const MAIN_BY = { "main line": "main", "most balanced open line": "closest", suspended: "suspended" };
 const MAIN_BY_TEXT = { main: "main line", closest: "most balanced open line", suspended: "suspended" };
-const paidOf = (s) => (Number(s.odds || s.paid) > 1 ? Number(s.odds || s.paid) : null); /* the price of an open side: known to the engine, shown nowhere */
-export function packLine(l) { return [l.tnKey, l.line, l.marketId, l.specifier, l.s1.outcomeId, l.s1.odds || l.s1.open ? 1 : 0, l.s2.outcomeId, l.s2.odds || l.s2.open ? 1 : 0, l.favourite ? 1 : 0, l.changedAt || null, paidOf(l.s1), paidOf(l.s2), l.sporty ? 1 : 0]; }
+export function packLine(l) { return [l.tnKey, l.line, l.marketId, l.specifier, l.s1.outcomeId, l.s1.odds || l.s1.open ? 1 : 0, l.s2.outcomeId, l.s2.odds || l.s2.open ? 1 : 0, l.favourite ? 1 : 0, l.changedAt || null, null, null, l.sporty ? 1 : 0]; }
 const word = (x) => typeof x === "string" && x !== "", soundLine = (x) => Array.isArray(x) && TN_KEYS.includes(x[0]) && typeof x[1] === "number" && Number.isFinite(x[1]) && word(String(x[2] == null ? "" : x[2])) && typeof x[3] === "string" && [x[4], x[6]].every((o) => o != null && typeof o !== "object" && word(String(o)));
 export function unpackLine(x) {
-  const s1 = { outcomeId: x[4], open: !!x[5], ...(x[5] && x[10] > 1 ? { paid: x[10] } : {}) }, s2 = { outcomeId: x[6], open: !!x[7], ...(x[7] && x[11] > 1 ? { paid: x[11] } : {}) };
+  const s1 = { outcomeId: x[4], open: !!x[5] }, s2 = { outcomeId: x[6], open: !!x[7] }; /* old packed odds in x[10]/x[11] are dropped */
   return { tnKey: x[0], line: x[1], marketId: x[2], specifier: x[3], s1, s2, suspended: !(x[5] && x[7]), favourite: x[8] === 1, changedAt: x[9] || null, sporty: x[12] === 1, verified: true };
 }
 export function lineOnlyEvent(c) { return (c.L || []).some((x) => (x[5] && x[5] !== 1) || (x[7] && x[7] !== 1) || x[5] === null || x[7] === null) ? Object.assign({}, c, { L: c.L.map((x) => { const y = x.slice(); y[5] = x[5] ? 1 : 0; y[7] = x[7] ? 1 : 0; return y; }) }) : c; }

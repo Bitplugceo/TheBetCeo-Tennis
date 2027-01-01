@@ -30,8 +30,6 @@ function tnFindBook(g, data) {
   var L = all.filter(function (x) { return Math.abs(Number(x.line) - Number(b.line)) < 1e-9; })[0] || Object.assign({}, m, { specifier: tnHalfSpec(m.specifier, b.line) });
   return Object.assign({}, g, { best: Object.assign({}, b, { book: { eventId: String(data.eventId), marketId: String(L.marketId), specifier: String(L.specifier), outcomeId: String((first ? L.s1 : L.s2).outcomeId) } }) });
 }
-/* what the bookmaker pays now for a leg, at its own line and side */
-function tnPriceNow(v) { var k = v.book, L = (v.data && v.data.sbAll || []).filter(function (x) { return x && String(x.marketId) === String(k.marketId) && String(x.specifier || "") === String(k.specifier || ""); })[0], s = L && [L.s1, L.s2].filter(function (x) { return x && String(x.outcomeId) === String(k.outcomeId); })[0]; return s && s.open !== false ? PriceRule.price(s.paid) : null; }
 /* SportyBet's own list shows this very line too */
 function tnSportyShows(data, k) { return !!(data && k && data.sbAll || []).some(function (L) { return L && L.sporty === true && String(L.marketId) === String(k.marketId) && String(L.specifier) === String(k.specifier); }); }
 function tnOtherLines(g, data) {
@@ -54,22 +52,14 @@ async function validateLegs(candidates, skipped) {
     var response = await fetchEvent(none ? g.value : k.eventId, false, g); if (none) { g = tnFindBook(g, response && response.data); k = g.best.book || {}; }
     var data = response && response.data;
     var check = tnValidateLiveSelection(g, data), others = tnOtherLines(g, data);
-    /* Design (owner's order of 23 Dec 2026): a line that has moved is no reason to leave the game out. The leg goes to the bookmaker's line of now, and is named under the code. */
-    var moved = !check.ok && !hasStarted(g) && others()[0]; if (moved) { moved.warn = tnNameWarn(g, data); accepted.push(moved); continue; }
     if (!check.ok) { skipped.push(name + " (" + check.reason + ")"); continue; }
     if (hasStarted(g)) { skipped.push(name + " (started)"); continue; }
     accepted.push({ ok: true, game: g, data: data, sure: tnSportyShows(data, k), warn: check.warn || [], others: others, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
     } catch (e) { skipped.push(legName(candidates[i]) + " (its lines could not be read: " + String(e && e.message || e).slice(0, 80) + ")"); } /* one broken match does not stop the others */
   }
-  return root.SlipBook.paying(accepted, tnPriceNow, function (v, why) { skipped.push(legName(v.game) + " (" + why + ")"); });
+  return root.SlipBook.paying(accepted, function (v, why) { skipped.push(legName(v.game) + " (" + why + ")"); }); /* chance edge only, no price (1 Jan 2027) */
 }
 /* the warnings of the games that are on the code, and of no others */
 function warnsOf(legs) { return (legs || []).filter(function (v) { return v && v.warn && v.warn.length; }).map(function (v) { return legName(v.game) + ": " + v.warn.join("; "); }); }
 function warnHtmlOf(w) { return w && w.length ? '<div class="apMuted" style="padding:6px 0">Booked with a change (check these in the code): ' + w.map(esc).join(" · ") + "</div>" : ""; }
-/* Design: SportyBet refuses a whole slip for one leg it does not take; that leg is looked for, left out and named, and the others are booked (SlipBook, the same in all engines). */
-async function bookSafe(accepted, skipped, say) {
-  try {
-    var r = await root.SlipBook.run(accepted, { send: async function (part) { postBook.dropped = []; var c = await postBook(part); return { code: c, dropped: postBook.dropped }; }, name: function (v) { return v.label || legName(v.game); }, sure: function (v) { return v.sure === true; }, others: function (v) { return v.others ? v.others() : []; }, say: function (t) { if (say) say.innerHTML = '<div class="apMuted">' + esc(t) + "</div>"; } });
-    r.out.forEach(function (t) { skipped.push(t); }); if (!r.legs.length) throw new Error("SportyBet left out every game; nothing is on a code"); r.moved = root.SlipBook.moved(r.legs, function (v) { return legName(v.game); }); return r;
-  } catch (e) { (e && e.out || []).forEach(function (t) { skipped.push(t); }); throw e; }
-}
+/* SportyBet booking deleted (owner, 1 Jan 2027): the Bangbet code is the code. */

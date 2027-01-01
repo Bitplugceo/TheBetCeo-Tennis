@@ -46,22 +46,25 @@
   function bare(spec) { return String(spec || "").replace(/&/g, "|").replace(/\s+/g, "").replace(LINE, "$1#").toLowerCase().split("|").map(function (x) { return x.replace(/=0+(?=\d)/, "="); }).filter(Boolean).sort().join("|"); /* other order, blanks or a leading 0: the same market */ }
   function on(o) { var shut = function (v) { return v === false || String(v) === "0" || String(v).toLowerCase() === "false"; }; return !!o && (!("odds" in o) /* the server of that engine looks at the price itself and sends none */ || Number(o.odds) > 1) && !shut(o.isActive) && !shut(o.active) && !shut(o.open) && (o.status == null || Number(o.status) === 0); }
   /* the other lines the bookmaker offers now for the same market and side: x = { book, markets: [{ id, specifier, status, suspended, favourite, cbMain, outcomes: [{ id, odds, … }] }],
-     want: the line of the pick when the saved selection stands on an older one }. The line of the pick first, then the main line, then the nearest to it. Never a line that is closed or that
+     want: the line of the pick when the saved selection stands on an older one }. Main line only: the line of the pick first, then the main line of now, and no alternate line. Never a line that is closed or that
      belongs to another market, and a whole number for a pick on a .5 line only when no .5 line is offered. Returns [{ book, line, from }] */
   function lines(x) {
     var k = x && x.book || {}, from = lineIn(k.specifier), base = bare(k.specifier), want = x && x.want == null ? NaN : Number(x.want), half = !(Math.abs(from - Math.round(from)) < 1e-9), rows = [];
     if (!k.marketId || !k.outcomeId || !isFinite(from)) return [];
     (x.markets || []).forEach(function (m) {
       if (!m || String(m.id) !== String(k.marketId) || m.suspended === true || m.derived === true || m.status != null && Number(m.status) !== 0 || bare(m.specifier) !== base) return;
-      var line = lineIn(m.specifier), outs = m.outcomes || m.outcomeList || m.selections || [], me = outs.filter(function (o) { return o && String(o.id) === String(k.outcomeId); })[0], live = outs.filter(on), q = live.map(function (o) { return Number(o.odds) > 1 ? 1 / o.odds : NaN; });
+      var line = lineIn(m.specifier), outs = m.outcomes || m.outcomeList || m.selections || [], me = outs.filter(function (o) { return o && String(o.id) === String(k.outcomeId); })[0], live = outs.filter(on);
       if (!isFinite(line) || !on(me) || live.length < 2) return;
-      rows.push({ line: line, m: m, own: Number(m.favourite) === 1, cb: m.cbMain === true || m.main === true, gap: q.length === 2 && isFinite(q[0]) && isFinite(q[1]) ? Math.abs(q[0] - q[1]) : Infinity });
+      rows.push({ line: line, m: m, own: Number(m.favourite) === 1, cb: m.cbMain === true || m.main === true }); /* odds never choose a line (1 Jan 2027) */
     });
     if (half && rows.some(function (r) { return r.line % 1 !== 0; })) rows = rows.filter(function (r) { return r.line % 1 !== 0; });
     rows = rows.filter(function (r, i) { return rows.findIndex(function (q) { return q.line === r.line; }) === i; });
-    var best = function (a) { return a.slice().sort(function (p, q) { return p.gap === q.gap ? p.line - q.line : p.gap - q.gap; })[0]; }, sorted = rows.slice().sort(function (p, q) { return p.line - q.line; });
-    var main = best(rows.filter(function (r) { return r.own; })) || best(rows.filter(function (r) { return r.gap < Infinity; })) || best(rows.filter(function (r) { return r.cb; })) || sorted[Math.floor((sorted.length - 1) / 2)];
-    return rows.filter(function (r) { return Math.abs(r.line - from) > 1e-9; }).sort(function (p, q) {
+    var sorted = rows.slice().sort(function (p, q) { return p.line - q.line; });
+    var main = rows.filter(function (r) { return r.own; })[0] || rows.filter(function (r) { return r.cb; })[0] || sorted[Math.floor((sorted.length - 1) / 2)]; /* the bookmaker's own main flag, else the middle listed line */
+    /* main line only (owner, 1 Jan 2027): a refused/moved leg may go only to
+       the exact line of the pick (want) or to the bookmaker's main line of
+       now, never to an alternate/low line. */
+    return rows.filter(function (r) { return Math.abs(r.line - from) > 1e-9 && (Math.abs(r.line - main.line) < 1e-9 || Math.abs(r.line - want) < 1e-9); }).sort(function (p, q) {
       return (Math.abs(q.line - want) < 1e-9) - (Math.abs(p.line - want) < 1e-9) || Math.abs(p.line - main.line) - Math.abs(q.line - main.line) || Math.abs(p.line - from) - Math.abs(q.line - from);
     }).map(function (r) { return { line: r.line, from: from, book: { eventId: k.eventId, marketId: k.marketId, specifier: String(r.m.specifier).replace(/&/g, "|"), outcomeId: k.outcomeId } }; });
   }
@@ -73,12 +76,15 @@
     if (!(p > 0 && p < 1)) return NaN; if (Math.abs(after - before) < 1e-9 || after > before) return p; if (!(before > 0 && after > 0 && p > 0.5)) return NaN;
     var lo = 0, hi = 8; for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (normal(m) < p) lo = m; else hi = m; } return normal(lo * after / before);
   }
-  /* the last look before a code is made (owner, 31 Dec 2026: no price is no pick, and only what pays): the chance of the pick times the price of now has to be more than 1. "": it stands */
-  var NO_PRICE = "no bookmaker shows a price for it now", TOO_LITTLE = "the price has dropped, it does not pay any more", NO_CHANCE = "our chance on the line of now is not known";
-  function worth(b, price) { var c = b && typeof b.evp === "number" ? b.evp : NaN, o = Number(price); return !(o > 1 && o < 1000) ? NO_PRICE : !(c > 0 && c <= 1) ? NO_CHANCE : c * o - 1 > 1e-9 ? "" : TOO_LITTLE; }
-  /* legs: [{ game, book, others }], price(leg): what the bookmaker pays for it now. A leg that does not pay goes to another line of the same market that does, or is left out and named */
-  function paying(legs, price, leave) {
-    var pays = function (v) { try { return worth(v.game.best, price(v)); } catch (_e) { return NO_PRICE; } };
+  /* the last look before a code is made (owner, 1 Jan 2027: odds out of every
+     decision): the chance on the line of now must still beat 50% by the
+     percentage-point edge the pick needed (need/minEdge, default 3). "": stands */
+  var TOO_LITTLE = "the chance on the line of now is below the edge it needed", NO_CHANCE = "our chance on the line of now is not known";
+  function worth(b) { var c = b && typeof b.evp === "number" ? b.evp : NaN, need = b && typeof b.minEdge === "number" && b.minEdge >= 0 && b.minEdge <= 0.5 ? b.minEdge : 0.03; return !(c > 0 && c <= 1) ? NO_CHANCE : c - 0.5 >= need - 1e-9 ? "" : TOO_LITTLE; }
+  /* legs: [{ game, book, others }]. A leg below its edge goes to another line of the same market that clears it, or is left out and named */
+  function paying(legs, leave) {
+    if (typeof leave !== "function" && typeof arguments[1] === "function") leave = arguments[1];
+    var pays = function (v) { try { return worth(v.game.best); } catch (_e) { return NO_CHANCE; } };
     return (legs || []).map(function (v) {
       var more = typeof v.others === "function" ? v.others : null, others = function () { return more ? (more() || []).filter(function (x) { return !pays(x); }) : []; }, why = pays(v); if (!why) return Object.assign({}, v, { others: others });
       var to = v.game.best.movedFrom ? others()[0] : null; if (to) return Object.assign({}, to, { others: others }); leave(v, why); return null;

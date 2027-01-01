@@ -11,10 +11,9 @@ function tnSavedOf(rows, lg) {
     const play = x.pick !== "NO PLAY", q = x.h2hQ, z = { k: x.marketKey, ln: Number(x.midLine !== undefined ? x.midLine : x.line), pl: Number(x.line), rc: x.reach || null, dq: x.dq || null, nd: n4(x.minEdge), pr: n4(x.proj), ed: n4(x.edge), d: n4(x.diff), sd: x.side || "", s: n4(x.pSide), pm: x.pModel === undefined ? null : n4(x.pModel), pu: n4(x.push), pk: play ? x.pick : "", g: play ? x.grade : "", wy: String(x.reason || "").length > 600 ? String(x.reason).slice(0, 599) + "…" : String(x.reason || "") }; /* long enough for the whole reason; a cut is shown */
     if (x.midLine !== undefined) Object.assign(z, { mp: x.midPick, md: n4(x.midDiff), st: x.bufferSteps });
     if (x.qLo > 0 && x.qHi > 0) Object.assign(z, { ql: n4(x.qLo), qh: n4(x.qHi), ne: x.nEff === undefined ? null : x.nEff, ev: x.evidence || null });
-    if (x.altListed) z.al = 1; /* played at another listed line, further than the half point */
     if (q) z.h = { status: q.status, hits: q.hits, decided: q.decided, required: q.required || null, form: q.form ? { status: q.form.status, text: q.form.text } : null };
     if (x.isLock) z.lk = 1;
-    if (PriceRule.price(x.paid)) z.pd = x.paid;
+    /* no price is stored (owner, 1 Jan 2027) */
     return z;
   }) };
 }
@@ -31,19 +30,25 @@ function tnSavedRows(ev, lg) {
     /* its line was there when the prediction was saved and is gone now: predicted again */
     if (!q) { if (z && z.ln !== null && z.ln !== undefined) return null; continue; }
     if (!z || Number(z.ln) !== Number(q.line)) return null;
-    if (z.pk && !PriceRule.price(z.pd)) return null; /* a pick saved without its price (before the owner's order of 31 December 2026): predicted again */
     /* saved beside the main line, before the order "no buffer": predicted again */
-    if (Number(z.pl) !== Number(z.ln) && !z.al && (!Number.isInteger(Number(z.ln)) || Math.abs(Number(z.pl) - Number(z.ln)) > 0.5)) return null;
+    if (z.al || (Number(z.pl) !== Number(z.ln) && (!Number.isInteger(Number(z.ln)) || Math.abs(Number(z.pl) - Number(z.ln)) > 0.5))) return null; /* main line only: a saved alternate-line pick is predicted again */
     if (z.nd !== null && Math.abs(Number(z.nd) - tnMinEdgeFor(lg.name, m.k)) > 1e-3) return null;
     const listed = (ln) => L.all.find((y) => y.tnKey === m.k && y.marketId === q.marketId && Number(y.line) === ln), near = (ln) => { const y = listed(ln); return y && Object.assign({}, y, { line: Number(z.pl), specifier: tnHalfSpec(y.specifier, Number(z.pl)) }); };
     /* a .5 line made from a listed whole number is found again through that number */
     const leg = Number(z.pl) === Number(q.line) ? q : listed(Number(z.pl)) || near(Number(z.pl) - 0.5) || near(Number(z.pl) + 0.5); if (z.pk && !leg) return null;
-    /* the price of this moment counts; when none is shown, the one it was made at */
-    const side1 = z.sd === "OVER" || z.sd === "A", shows = leg && !leg.suspended && Number(leg.line) === Number(z.pl) ? PriceRule.price((side1 ? leg.s1 : leg.s2).paid) : null, paid = shows || PriceRule.price(z.pd); if (z.pk && PriceRule.stops(Number(z.s), paid)) return null; /* it does not pay any more: predicted again */
-    const row = { marketKey: m.k, name: m.k === "pa" ? nA + " games" : m.k === "pb" ? nB + " games" : m.label, line: Number(z.pl), qLo: z.ql || null, qHi: z.qh || null, nEff: z.ne === undefined ? null : z.ne, evidence: z.ev || null, altListed: !!z.al, reach: z.rc || null, dq: z.dq || null, pick: z.pk || "NO PLAY", grade: z.g || "", side: z.sd, reason: q.suspended && !/suspended at the moment/.test(String(z.wy || "")) ? (z.wy ? z.wy + " " : "") + "(line suspended at the moment)" : z.wy, pSide: z.s, pRaw: z.pm === undefined || z.pm === null ? z.s : z.pm, prob: z.s === null ? NaN : z.s * (1 - (z.pu || 0)), push: z.pu || 0, diff: z.d, edge: z.ed === null ? NaN : z.ed, minEdge: z.nd, proj: z.pr, eval: { projection: z.pr, model: null }, h2hQ: z.h || null, isLock: !!z.lk, paid, saved: true,
+    /* corrected to the 1 Jan 2027 rule: odds never decide. A saved pick that
+       does not clear its percentage-point edge becomes NO PLAY; a saved
+       NO PLAY stopped only by the old price rule stands again when its edge
+       clears. Each such row is named in its reason. */
+    const needEdge = Number(z.nd) >= 0 ? Number(z.nd) : TN_V2.minEdge, clears = Number(z.d) >= needEdge - 1e-9;
+    if (z.pk && !clears) { z.pk = ""; z.g = ""; z.wy = String(z.wy || "") + " Corrected 1 Jan 2027: below its percentage-point edge, so NO PLAY."; }
+    if (!z.pk && z.sd && clears && /price|pays|paying/i.test(String(z.wy || "")) && !/edge .* below|confidence|not yet verified|H2H|RECENT FORM|not offered on SportyBet|data error/i.test(String(z.wy || ""))) {
+      z.pk = (TN_V2_AB.has(m.k) ? (z.sd === "A" ? nA : nB) : z.sd) + tnV2LineText(m.k, z.sd, Number(z.pl)); z.g = tnGradeOf(Number(z.ql) > 0 ? Number(z.ql) : Number(z.s));
+      z.wy = String(z.wy || "") + " Corrected 1 Jan 2027: odds no longer decide and its edge clears, so the pick stands.";
+    }
+    const row = { marketKey: m.k, name: m.k === "pa" ? nA + " games" : m.k === "pb" ? nB + " games" : m.label, line: Number(z.pl), qLo: z.ql || null, qHi: z.qh || null, nEff: z.ne === undefined ? null : z.ne, evidence: z.ev || null, reach: z.rc || null, dq: z.dq || null, pick: z.pk || "NO PLAY", grade: z.g || "", side: z.sd, reason: q.suspended && !/suspended at the moment/.test(String(z.wy || "")) ? (z.wy ? z.wy + " " : "") + "(line suspended at the moment)" : z.wy, pSide: z.s, pRaw: z.pm === undefined || z.pm === null ? z.s : z.pm, prob: z.s === null ? NaN : z.s * (1 - (z.pu || 0)), push: z.pu || 0, diff: z.d, edge: z.ed === null ? NaN : z.ed, minEdge: z.nd, proj: z.pr, eval: { projection: z.pr, model: null }, h2hQ: z.h || null, isLock: !!z.lk, saved: true,
       meta: { source: ev.lb && ev.lb[m.k] || src, at: Number(ev.lm && ev.lm[m.k]) || Number(ev.la) || null, verified: tnLineVerified(ev.ot && ev.ot[m.k], q.line), suspended: !!q.suspended, sb: { eventId: ev.id, marketId: q.marketId, specifier: q.specifier, line: q.line, o1: q.s1.outcomeId, o2: q.s2.outcomeId } } };
     if (leg && leg !== q) Object.assign(row, { midLine: Number(z.ln), midPick: z.mp, midDiff: z.md, bufferSteps: z.st, bufferVersion: "TN-BUFFER-LINE-V1", bufferSb: { marketId: leg.marketId, specifier: leg.specifier, line: Number(leg.line), o1: leg.s1.outcomeId, o2: leg.s2.outcomeId } });
-    if (z.pk) row.priceReceipt = tnReceipt(row, shows ? leg : null, paid);
     out.push(row);
   }
   return out.length ? out : null;

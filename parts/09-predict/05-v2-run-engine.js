@@ -38,8 +38,8 @@ function tnV2RunEngine() {
   const rowsMain = rows.slice();
   try { tnV2HalfRows(rows, M, inputs, conf, CB.use); } catch (_halfE) { console.warn("half-point line:", _halfE); }
   tnPriceRows(rows);
-  /* Batch 3: a main line that fails price/edge may still play at another LISTED line (decision 16) */
-  try { tnAltListedRows(rows, (key, line) => tnV2Evaluate(M, Object.assign({}, inputs, { [key]: Object.assign({}, inputs[key], { line, half: true }) }), conf, CB.use).find((x) => x.marketKey === key)); } catch (_altE) { console.warn("alternate listed line:", _altE); }
+  /* Main line only (owner, 1 Jan 2027): a NO PLAY main line stays NO PLAY;
+     no alternate listed/low line is evaluated to rescue it. */
   /* Batch 3: 80% interval by propagating the gap uncertainty through the distribution at
      d +/- 1.2816*sig. sig is widened for a thin category: (1 - n/(n+300)) * 0.10^2 added
      in quadrature — 0.10 is a PLACEHOLDER (simulated, not measured) until interval
@@ -53,7 +53,7 @@ function tnV2RunEngine() {
   window.__tnGroup = tnLeagueGroup(lg.cat, lg.name);
   try { tnApplyLiveCalibration(rows, window.__tnGroup, use); } catch (_calE) { console.warn("live calibration:", _calE); }
   tnHonestRows(rows, lg.cat);
-  tnPriceRows(rows); /* re-asked at the honest chance / alternate line; a NO PLAY row is untouched */
+  tnPriceRows(rows); /* re-asked at the honest chance; a NO PLAY row is untouched */
   const pts = sel.pts || TNEngine.pointsFromGap(sel.c, sel.d);
   const byWindow = {};
   const probsOf = (Dx) => tnV2Evaluate(TNEngine.marginals(Dx), inputs, conf).map((r) => ({ k: r.marketKey, s1: r.eval.model ? r.eval.model.s1 : null, push: r.eval.model ? r.eval.model.push : null, proj: r.proj }));
@@ -66,7 +66,7 @@ function tnV2RunEngine() {
     }
     byWindow[k] = { d: x.d, c: x.c, sigR: x.sigR, n: x.n, nEff: x.nEff !== undefined ? x.nEff : Array.isArray(x.n) ? Math.min(x.n[0], x.n[1]) : null, probs }; });
   const sv = cands["s" + TN_V2.window] ? cands["s" + TN_V2.window].serve : null;
-  const model = { build: TN_V2.build, engine: TNEngine.VERSION, C, cal, format, st, sigR, pts, M, conf, byWindow, lost: D.lost, W, use, context: window.__tnContext ? window.__tnContext.summary : null, serve: sv, useServe: use === "s" + TN_V2.window, calib: CB, liveLearn: { group: window.__tnGroup, calibrated: rows.filter((r) => r.calibLive).length, pMarketKnown: rows.filter((r) => r.pMarket > 0).length }, blend: BW, params: { tau: tnV2P("tau"), n0: tnV2P("n0"), h2hK: tnV2P("h2hK") } };
+  const model = { build: TN_V2.build, engine: TNEngine.VERSION, C, cal, format, st, sigR, pts, M, conf, byWindow, lost: D.lost, W, use, context: window.__tnContext ? window.__tnContext.summary : null, serve: sv, useServe: use === "s" + TN_V2.window, calib: CB, liveLearn: { group: window.__tnGroup, calibrated: rows.filter((r) => r.calibLive).length }, blend: BW, params: { tau: tnV2P("tau"), n0: tnV2P("n0"), h2hK: tnV2P("h2hK") } };
   g_tnV2Last = { lg, nameA, nameB, model, rows, at: Date.now() };
   window.__tnLastModel = { league: lg.name, bo, model, C };
   rows.forEach((r) => { r.model = model; });

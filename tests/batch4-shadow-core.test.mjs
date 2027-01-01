@@ -84,8 +84,8 @@ if (S) {
     priceSide: 1.9, priceOther: 1.9, capturedAt: T + Math.floor(i * 40 * 864e5 / 400) - 5 * 60e3, slot: "last", missed: null }));
   const good = S.promotionJudge(mkRecs(400, 0.72, 0.52, 0.72, 40), closing, S.SHADOW_FLAGS);
   const cell = good.cells.find((c) => c.candidate === "x5" && c.leagueGroup === "atp" && c.market === "gh");
-  ok("scoreboard cell: n, gain, clustered SE, calibration, coverage, CLV counted", cell && cell.matches === 400 && cell.gain > 0.02 && cell.se > 0
-    && cell.calibration && cell.coverage && cell.clv && cell.clv.n > 0, cell);
+  ok("scoreboard cell: n, gain, clustered SE, calibration, coverage, no CLV (odds deleted)", cell && cell.matches === 400 && cell.gain > 0.02 && cell.se > 0
+    && cell.calibration && cell.coverage && cell.clv && cell.clv.n === 0 && cell.clv.mean === null, cell);
   ok("§9.3 pass only with every leg green", cell && cell.verdict === "pass" && cell.reasons.length === 0, cell);
   const promoted = S.applyPromotion({ "x5|atp|gh": "shadow" }, good);
   ok("auto-promote flips only the proven cell, counts reported", promoted.flags["x5|atp|gh"] === "serve" && promoted.actions.promoted === 1

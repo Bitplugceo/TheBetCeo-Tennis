@@ -79,7 +79,3 @@ export function mergeCounters(a, b) {
 
 export const numOrNull = (v) => (v === null || v === undefined || v === "" || typeof v === "boolean" || !Number.isFinite(Number(v)) ? null : Number(v));
 
-/* Server-side receipt validation: the clean() semantics of shared/price-receipt.js
-   reimplemented tennis-side so the hash-locked shared file is untouched. A phone's
-   receipt is rebuilt field by field; an impossible price becomes PRICE_MISSING. */
-export const RECEIPT_WHY = ["PRICE_NOT_PUBLISHED", "LINE_MISSING", "SIDE_UNKNOWN", "MARKET_NOT_IN_STASH", "LINE_NOT_IN_LADDER", "NO_PRICE_PASS_RECEIPT", "NO_RECEIPT_RECORDED"];

@@ -20,7 +20,7 @@ const own={id:"sr:match:42",t:start,cat:"ATP",tn:"ATP X",h:g.home,a:g.away,hid:"
 const bang={v:1,book:"bangbet",at:now+60e3,start,home:g.home,away:g.away,p:{"189|22.5":[1.91,1.89],"189|20.5":[1.6,2.3]},shut:{},own:{}};
 const e=matchOf(g,own,[bang],{cat:"ATP",tn:"ATP X"},null,now+120e3);
 const alt=e.L.find(x=>x[0]==="tg"&&x[1]===24.5), fill=e.L.find(x=>x[0]==="tg"&&x[1]===20.5), susp=e.L.find(x=>x[0]==="gh");
-ok("sporty alternate line populated in snapshot",!!alt&&alt[12]===1,e.L);
+ok("sporty alternate line does not override the Bangbet box; market flag only (LOCKED #50)",!alt&&e.L.find(x=>x[0]==="tg"&&x[1]===22.5)[12]===1,e.L);
 ok("fill-only alternate stays sporty=0",!!fill&&fill[12]===0,e.L);
 ok("suspended sporty-only line offered+flagged",!!susp&&susp[12]===1&&susp[5]===0&&susp[7]===0,e.L);
 /* 2 closing: packed joined ladder fill lines are NOT sportybet closing rows;
@@ -40,7 +40,7 @@ const rec={eventId:"sr:match:42",start,cat:"ATP",league:"ATP X",chosenModel:"5",
 const close=[{fixtureId:rec.eventId,marketKey:"tg",line:20.5,capturedAt:start-300e3,priceSide:1.8,priceOther:2.0,missed:null}];
 const learn=settledLearnRows([rec],close);
 ok("settled calib row produced",learn.calibRows.length===1&&learn.calibRows[0].y===0,learn);
-ok("margin row uses chosen-line close (clv present)",learn.marginRows.length===1&&learn.marginRows[0].clv!==null,learn.marginRows);
+ok("no margin/CLV row is produced (odds deleted)",learn.marginRows.length===0,learn.marginRows);
 /* 4 weather budget/backoff: a failed MET call returns a persistable cache with
    the call counted and a backoff; a backed-off cache makes no call. */
 let calls=0; const failFetch=async()=>{calls++;return{ok:false,status:503,headers:{get:()=>null}};};
@@ -56,10 +56,10 @@ ok("bio read only if profile fields present",/profile|birthDate|heightCm/.test(c
 ok("weather age recorded not null",!/ageMin: null/.test(ctx)&&/ageMin/.test(ctx1+ctx));
 ok("weather prefetch hook exists+called",/tnContextPrefetch/.test(ctx1)&&/tnContextPrefetch/.test(read("parts/05-games-and-lines/01-load-fixtures-02.js")));
 const led=read("parts/06-form-and-meetings/01-v2-ledger-record.js");
-ok("ledger keeps alt-line paid for margin learner",!/paid: q\.paid && Number\(q\.line\) === Number\(r\.line\)/.test(led)&&/altListed/.test(led));
+ok("ledger has no alternate-line field (main line only)",!/altListed/.test(led));
 const ev=read("parts/19-server/08-evidence-pass.js")+read("parts/19-server/08-evidence-pass-02.js");
 ok("closing step includes just-started + reports cap drop",/dropped/.test(ev)&&/now - 15 \* 60e3|now-15\*60e3/.test(ev));
 ok("weather route persists failure cache + keeps backoff",/out\.cache/.test(ev)&&/backoffUntil/.test(ev));
 const alt2=read("parts/08-engine/02-v2-evaluate-02.js");
-ok("alt line stale quote refused",/changedAt/.test(alt2));
+ok("alternate-line rescue deleted (main line only)",!/tnAltListedRows/.test(alt2));
 console.log(`supply-wiring: ${pass} passed, ${fail} failed`); process.exit(fail?1:0);

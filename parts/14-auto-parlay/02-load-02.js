@@ -39,7 +39,7 @@
       side: String(p.side || ""), projection: fin(p.proj) ? Number(p.proj) : null,
       grade: String(p.confidenceDisplay && !/^(nan%?|—|–|-)$/i.test(String(p.confidenceDisplay).trim()) ? p.confidenceDisplay : (/^(nan%?|—|–|-)$/i.test(String(p.confidence || "").trim()) ? "" : (p.confidence || ""))),
       win: s, qLo: fin(p.qLo) ? Number(p.qLo) : null, qHi: fin(p.qHi) ? Number(p.qHi) : null,
-      players: [p.homeTeam, p.awayTeam].filter(Boolean), paid: PriceRule.price(p.paid) || undefined, pPush: fin(p.pushProbability) ? Number(p.pushProbability) : 0, edge: fin(p.edge) ? Number(p.edge) : null, lock: !!p.isLock, reach: engineRule.hard() ? p.reach || null : undefined, dq: DataQuality.pack(p), lineNote: String(p.lineNote || ""), lineNoteLong: String(p.lineNoteLong || ""),
+      players: [p.homeTeam, p.awayTeam].filter(Boolean), minEdge: fin(p.minEdge) ? Number(p.minEdge) : undefined, pPush: fin(p.pushProbability) ? Number(p.pushProbability) : 0, edge: fin(p.edge) ? Number(p.edge) : null, lock: !!p.isLock, reach: engineRule.hard() ? p.reach || null : undefined, dq: DataQuality.pack(p), lineNote: String(p.lineNote || ""), lineNoteLong: String(p.lineNoteLong || ""),
       book: p.sportyBook && p.sportyBook.eventId && p.sportyBook.marketId && p.sportyBook.outcomeId ? { eventId: p.sportyBook.eventId, marketId: p.sportyBook.marketId, specifier: p.sportyBook.specifier, outcomeId: p.sportyBook.outcomeId } : null
     };
   }

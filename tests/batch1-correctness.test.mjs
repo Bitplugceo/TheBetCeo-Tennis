@@ -4,7 +4,7 @@
 import fs from "node:fs"; import { createRequire } from "node:module";
 import { readSplit } from "../tools/split-text.mjs";
 import * as L from "../worker/sb-lines.js"; import * as F from "../worker/match-list.js";
-const need = createRequire(import.meta.url), P = need("../shared/price-rule.js"), R = need("../shared/price-receipt.js");
+const need = createRequire(import.meta.url), P = need("../shared/price-rule.js");
 const file = (f) => readSplit(f);
 let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 const M = 60e3, T = Date.now();
@@ -38,22 +38,22 @@ ok("qualifying is flagged, not blocked", typeof L.qualifyingOf === "function" &&
   const shutQ = F.matchOf(g, null, [copy("bangbet", {}, { "204:2|10.5": T - M, "189|22.25": T - M })], null, null, T);
   ok("closed set-2 / quarter boxes stay out too", !shutQ.L.length && shutQ.ask === 1, shutQ); }
 
-/* 4+5. price gate: freshness, stale margin, push counted */
+/* 4+5. no price gate (LOCKED #50): picks stand on chance, no price carried */
 { const src = file("parts/08-engine/02-v2-evaluate.js"), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
-  const run = (rows) => new Function("window", "AppState", "PriceRule", "PriceReceipt", "isFiniteVal", cut("function tnReceipt(", "function tnV2HalfRows(") + ";return tnPriceRows;")(
+  const run = (rows) => new Function("window", "AppState", "PriceRule", "isFiniteVal", cut("function tnPriceRows(", "function tnV2HalfRows(") + ";return tnPriceRows;")(
     { __bbSportyRaw: { eventId: "7", sbAll: [{ tnKey: "tg", line: 22.5, marketId: "189", specifier: "total=22.5", s1: { outcomeId: "12", open: true, paid: 2.0 }, s2: { outcomeId: "13", open: true, paid: 2.0 } }] } },
-    { fixture: { eventId: "7" } }, P, R, (v) => typeof v === "number" && Number.isFinite(v))(rows);
+    { fixture: { eventId: "7" } }, P, (v) => typeof v === "number" && Number.isFinite(v))(rows);
   const row = (o) => Object.assign({ marketKey: "tg", side: "UNDER", line: 22.5, pSide: 0.6, push: 0, pick: "UNDER 22.5", reason: "", meta: { source: "Bangbet", at: T - M } }, o);
   const [fresh, stale91, staleSmall, staleBig, pushAll, noTime] = run([
     row(), row({ meta: { source: "Bangbet", at: T - 91 * M } }),
     row({ pSide: 0.505, meta: { source: "Bangbet", at: T - 45 * M } }),
     row({ pSide: 0.6, meta: { source: "Bangbet", at: T - 45 * M } }),
     row({ push: 1 }), row({ meta: { source: "Bangbet" } })]);
-  ok("fresh price that pays still plays", fresh.pick === "UNDER 22.5" && fresh.paid === 2.0, fresh);
-  ok("quote older than 90 min is no price, NO PLAY", stale91.pick === "NO PLAY" && !stale91.paid, stale91);
-  ok("30-90 min needs the bigger edge (placeholder margin)", staleSmall.pick === "NO PLAY" && staleBig.pick === "UNDER 22.5", [staleSmall.pick, staleBig.pick]);
-  ok("push counted: a line that can only push never plays", pushAll.pick === "NO PLAY", pushAll);
-  ok("no quote time is no price, never invented", noTime.pick === "NO PLAY" && !noTime.paid, noTime); }
+  ok("a pick plays with no price carried", fresh.pick === "UNDER 22.5" && !("paid" in fresh), fresh);
+  ok("an old quote time changes nothing: odds are not read", stale91.pick === "UNDER 22.5" && !("paid" in stale91), stale91);
+  ok("no stale-price margin either", staleSmall.pick === "UNDER 22.5" && staleBig.pick === "UNDER 22.5", [staleSmall.pick, staleBig.pick]);
+  ok("push alone is judged by the edge step, not a price gate", pushAll.pick === "UNDER 22.5", pushAll);
+  ok("no quote time: still no price invented", noTime.pick === "UNDER 22.5" && !("paid" in noTime), noTime); }
 
 /* 6. earned verified from the other books' main lines (ot), not hardcoded */
 { const src = file("parts/08-engine/02-v2-evaluate.js"), i = src.indexOf("function tnLineVerified(");

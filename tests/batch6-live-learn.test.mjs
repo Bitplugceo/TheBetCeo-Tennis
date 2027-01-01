@@ -12,10 +12,8 @@ let L = null; try { L = await import("../worker/live-learn.js"); } catch (e) { c
 let seed = 42; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 
 if (L) {
-  /* 1 power de-vig: one method, fair chances sum to 1, favourite stays favourite */
-  const dv = L.powerDevig(1.5, 2.6);
-  ok("power de-vig sums to 1 and keeps order", dv && Math.abs(dv[0] + dv[1] - 1) < 1e-9 && dv[0] > 0.6 && dv[0] < 0.7, dv);
-  ok("de-vig refuses impossible prices", L.powerDevig(1, 2) === null && L.powerDevig(null, 2) === null);
+  /* 1 de-vig deleted (LOCKED #50) */
+  ok("no de-vig / market prior in live learn", !("powerDevig" in L));
 
   /* 2 hierarchical calibration: overconfident model pulled back, market feature used, pooled shrinkage */
   const rows = [];
@@ -26,7 +24,7 @@ if (L) {
   const cell = cal.cells["tg|atp"], thin = cal.cells["ft|utr"];
   ok("calibration cell fitted with n and curve buckets", cell && cell.n >= 300 && Array.isArray(cell.curve) && cell.curve.length >= 3, cell && { n: cell.n });
   const q = L.applyCalibration(cell, 0.9, 0.7);
-  ok("overconfident 90% pulled toward truth, market prior moves it", q > 0.55 && q < 0.85, q);
+  ok("overconfident 90% pulled toward truth on model chance alone", q > 0.55 && q < 0.85, q);
   ok("thin cell shrunk toward pooled (not wild)", thin && Math.abs(L.applyCalibration(thin, 0.7, null) - 0.7) < 0.15, thin);
   ok("no cell = identity, never invented", L.applyCalibration(null, 0.63, 0.5) === 0.63);
   ok("calibration report counts only, no price fields", !/price|paid/i.test(JSON.stringify(cal.cells["tg|atp"].curve)));
@@ -36,15 +34,8 @@ if (L) {
   const dem = L.calibrationDemotions(cal, harmRows);
   ok("harmed calibration cell demoted, healthy not", Array.isArray(dem) && dem.every((d) => d.key && d.reason), dem);
 
-  /* 3 EV margin learning: starts zero, moves only on evidence */
-  const few = []; for (let i = 0; i < 20; i++) few.push({ group: "atp", market: "tg", evLo: 0.01, ret: -1, clv: -0.05 });
-  ok("margin stays locked zero on thin evidence", L.learnEvMargins(few).cells["atp|tg"].delta === 0);
-  const many = [];
-  for (let i = 0; i < 160; i++) many.push({ group: "atp", market: "tg", evLo: 0.008, ret: -0.4, clv: -0.06 });
-  for (let i = 0; i < 160; i++) many.push({ group: "atp", market: "tg", evLo: 0.09, ret: 0.15, clv: 0.04 });
-  const mg = L.learnEvMargins(many).cells["atp|tg"];
-  ok("margin moves up only where low-EV band proved losing", mg.delta >= 0.01 && mg.delta <= 0.05 && mg.n >= 300, mg);
-  ok("margin for unknown cell is zero", L.evMarginFor(L.learnEvMargins(many), "utr", "ft") === 0);
+  /* 3 EV margin learning deleted (LOCKED #50) */
+  ok("no EV margin is learned or applied", L.evMarginFor(L.learnEvMargins([]), "atp", "tg") === 0 && !Object.keys(L.learnEvMargins([{group:"atp",market:"tg",evLo:0.01,ret:-1}]).cells).length);
 
   /* 4 league monitor: pause/probation wired, permanent kill never automatic */
   const mon = L.leagueMonitor({ leagues: { "ATP X": { state: "paused" }, "WTA Y": { state: "probation" }, "UTR Z": { state: "ok" } } },
@@ -62,7 +53,7 @@ if (L) {
   const joint = L.jointSlip(legs, { draws: 4000, seed: 7 });
   ok("joint chance moves off independence when legs share league/market (positive factors: all-win likelier, all-lose too)",
     joint.joint > 0.65 ** 3 && joint.joint < 0.65 && joint.jointLo < joint.joint, joint);
-  ok("joint lower-bound EV computed internally", Number.isFinite(joint.evLo), joint.evLo);
+  ok("joint slip carries no EV (odds deleted)", joint.evLo === null, joint.evLo);
   const ranked = L.rankJointLegs(legs.concat([{ game: "g1", league: "ATP X", market: "gh", players: ["A", "B"], p: 0.9, qLo: 0.85, price: 1.5, push: 0, grade: "A" }]), { minGrade: "B" });
   ok("rank: one leg per game, grade filter, evp is lower-bound based",
     ranked.filter((r) => r.game === "g1").length === 1 && ranked.every((r) => r.evp > 0 && r.evp <= r.qLo + 1e-9), ranked);
@@ -97,10 +88,10 @@ if (L) {
 
 /* 8 page wiring: live calibration/margin/joint/court-speed in tennis parts, shared untouched */
 const run = file("parts/09-predict/05-v2-run-engine.js"), ev = file("parts/08-engine/02-v2-evaluate.js");
-ok("run engine applies live calibration + records market prior/evLo/margin",
-  /tnApplyLiveCalibration/.test(run) && /pMarket/.test(run + ev));
-ok("price gate uses learned margin + stale margin, push counted",
-  /evMargin/.test(ev) && /STALE_MARGIN/.test(ev));
+ok("run engine applies live calibration, no market prior recorded",
+  /tnApplyLiveCalibration/.test(run) && !/pMarket/.test(run + ev));
+ok("no price gate, learned margin or stale margin in evaluation",
+  !/STALE_MARGIN|evMargin\s*[:=]/.test(ev));
 const parlay = file("parts/14-auto-parlay/06-render-all-games.js") + file("parts/14-auto-parlay/02-load.js");
 ok("parlay candidates carry qLo and joint ranking sets evp", /qLo/.test(parlay) && /tnJointAdjust/.test(parlay));
 { /* page tnJointAdjust, run for real: three same-league same-market legs
@@ -112,7 +103,7 @@ ok("parlay candidates carry qLo and joint ranking sets evp", /qLo/.test(parlay) 
     picks: [{ marketKey: "tg", win: 0.65, qLo: 0.58, paid: 1.9 }] });
   const groups = tnJointAdjust([mk("A", "B"), mk("C", "D"), mk("E", "F")]);
   ok("page joint adjust: evp is marginal qLo for every leg, haircut joint-only",
-    groups.every((gr) => Math.abs(gr.picks[0].evp - 0.58) < 1e-9 && gr.picks[0].evp * 1.9 > 1)
+    groups.every((gr) => Math.abs(gr.picks[0].evp - 0.58) < 1e-9)
     && groups[2].picks[0].jointHaircut > 0 && groups[2].picks[0].jointEvp < 0.58,
     groups.map((gr) => gr.picks[0])); }
 const ctx = file("parts/08-engine/09-shadow-context.js");

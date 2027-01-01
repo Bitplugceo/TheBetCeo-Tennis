@@ -20,8 +20,7 @@ export function leagueMonitor(trustState, judgeCells) {
 
 /* ---- W20/M15 parlay joint model -------------------------------------------
    Correlated Gaussian copula: shared league/market/player factors
-   (placeholder rhos, simulated). Joint chance and lower-bound joint EV are
-   internal selection maths only — never shown (locked: no joint chance,
+   (placeholder rhos, simulated). Joint chance is internal selection maths only — never shown (locked: no joint chance,
    price or return on the slip). One leg per game. */
 export function normCdf(x) { return 0.5 * (1 + Math.tanh(x * 0.7978845608 * (1 + 0.044715 * x * x))); } /* approx, monotone */
 export function normInv(p) { /* Acklam approximation */
@@ -74,9 +73,7 @@ export function jointSlip(legsIn, opt) {
   };
   const joint = run((l) => l.p);
   const jointLo = run((l) => clamp(num(l.qLo) !== null ? l.qLo : l.p, 0.001, 0.999));
-  const priceProd = legs.every((l) => num(l.price) > 1) ? legs.reduce((prod, l) => prod * l.price, 1) : null;
-  const pushProd = legs.reduce((prod, l) => prod * (1 - (num(l.push) || 0)), 1);
-  return { joint, jointLo, evLo: priceProd ? pushProd * (jointLo / Math.max(1e-9, pushProd) * priceProd - 1) : null,
+  return { joint, jointLo, evLo: null, /* no odds, no EV (1 Jan 2027) */
     legs: legs.length, draws, placeholderRho: true };
 }
 export const GRADE_RANK = { A: 3, B: 2, C: 1 };

@@ -50,7 +50,7 @@
       var hit = find(g.rows, v.book), to = v;
       if (hit.why === NOLINE && Slip) { /* the line has moved: Bangbet's line of now, when the pick holds on it and still pays */
         var near = []; try { near = Slip.others(Object.assign({}, v.game, { best: Object.assign({}, v.game.best, { book: v.book }) }), rowsForBook(g.rows), function (x, r) { return { game: x, book: r.book }; }); } catch (_n) { near = []; }
-        for (var i = 0; i < near.length && hit.why; i++) { var h = find(g.rows, near[i].book); if (!h.why && !Slip.worth(near[i].game.best, h.odds)) { hit = h; to = near[i]; } }
+        for (var i = 0; i < near.length && hit.why; i++) { var h = find(g.rows, near[i].book); if (!h.why && !Slip.worth(near[i].game.best)) /* odds transient for booking only */ { hit = h; to = near[i]; } }
       }
       if (hit.why) { leave(v, hit.why); return null; }
       return { v: to, item: { sportId: "sr:sport:" + o.sport, eventId: "sr:match:" + n, producer: g.producer, marketId: String(to.book.marketId), specifiers: hit.spec, outcomeId: String(to.book.outcomeId), amount: 0, odds: hit.odds } };

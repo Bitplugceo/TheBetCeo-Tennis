@@ -1,12 +1,12 @@
 /* PART of index.html. */
-/* PART of index.html. SportyBet-first (owner order 31 Dec 2026): she only plays on
-   SportyBet. The SportyBet catalogue is seen FIRST (from the existing snapshot read,
-   no new scraping): offered markets+lines per match define the prediction universe.
-   Bangbet/Superbet only complete a line or confirm a price inside that universe;
-   they never introduce a market SportyBet does not offer. A pick, backup, alternate
-   or parlay leg outside the universe is NO PLAY. Winner stays never played (locked
-   #3) even when SportyBet offers it, so a winner-only match (UTR observed
-   31 Dec 2026: winner/set/correct-score only) is NO PLAY. */
+/* PART of index.html. Owner order 1 Jan 2027: lines come from Bangbet and the
+   booking code is a Bangbet code (at most 50) that she converts to SportyBet.
+   SportyBet is checked at MARKET level only, from the existing snapshot read
+   (no new scraping): if SportyBet does not offer that market at all, that
+   market alone is NO PLAY; the rest of the game still plays, and a Bangbet
+   line at a different number from SportyBet's line still plays. Winner stays
+   never played even when SportyBet offers it. Main line only (owner, 1 Jan 2027):
+   no alternate low line is played; a NO PLAY main line stays NO PLAY. */
 const TN_SPORTY_FIRST = (() => {
   const key = (k, line) => String(k) + "|" + (line === null || line === undefined ? "" : Number(line));
   /* catalogue from already-read snapshot lines: sporty===true is SportyBet's own
@@ -23,18 +23,23 @@ const TN_SPORTY_FIRST = (() => {
       offersMarket: (k) => markets.has(String(k)) };
   }
   const playableKey = (k) => k !== "mw" && k !== "fw"; /* locked #3: no winner market */
-  const fillAllowed = (cat, k, line) => !!(cat && cat.known && playableKey(k) && cat.offered(k, line));
+  const fillAllowed = (cat, k, line) => !!(cat && cat.known && playableKey(k) && cat.offersMarket(k)); /* market level only: the line number may differ */
   function filterRows(rows, cat) {
-    if (!cat || !cat.known) { (rows || []).forEach((r) => { if (r) { r.bookable = null; r.bookableLabel = "SportyBet offer not verified"; } }); return rows; }
+    /* SportyBet market only: an absent/unknown catalogue is not a pass.
+       Every market is NO PLAY until SportyBet is shown to offer it. */
+    if (!cat || !cat.known) { (rows || []).forEach((r) => { if (!r || !r.marketKey) return; r.bookable = false; r.bookableLabel = "SportyBet offer not verified";
+      if (r.pick && r.pick !== "NO PLAY") { r.stopped = 1; r.xb = 1; r.pick = "NO PLAY"; r.grade = ""; r.paid = null;
+        r.reason = String(r.reason || "") + " No pick: the SportyBet market list is absent or not verified, so this market is NO PLAY. Other markets still need their own SportyBet listing."; }
+      else if (r.side) r.reason = String(r.reason || "") + " SportyBet offer not verified."; }); return rows; }
     (rows || []).forEach((row) => { if (!row || !row.marketKey) return;
-      const okLine = playableKey(row.marketKey) && cat.offered(row.marketKey, row.line);
+      const okLine = playableKey(row.marketKey) && cat.offersMarket(row.marketKey); /* market level only (1 Jan 2027) */
       row.bookable = okLine;
-      row.bookableLabel = okLine ? "Bookable on SportyBet" : "Not offered on SportyBet";
+      row.bookableLabel = okLine ? "Market offered on SportyBet" : "Market not offered on SportyBet";
       if (!okLine && row.pick && row.pick !== "NO PLAY") {
         row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.paid = null;
-        row.reason = String(row.reason || "") + " No pick: this market/line is not offered on SportyBet, and she only plays there. Other bookmakers only complete SportyBet lines.";
+        row.reason = String(row.reason || "") + " No pick: SportyBet does not offer this market, so the Bangbet code could not be converted for it. Other markets of this game still play.";
       } else if (!okLine && row.side) {
-        row.reason = String(row.reason || "") + " Not offered on SportyBet.";
+        row.reason = String(row.reason || "") + " Market not offered on SportyBet.";
       } });
     return rows;
   }
@@ -65,6 +70,8 @@ function tnSportyFirstRows(rows) {
   try {
     const raw = window.__bbSportyRaw, f = AppState.fixture;
     if (!raw || !f || String(raw.eventId) !== String(f.eventId)) return TN_SPORTY_FIRST.filterRows(rows, null);
+    const at = Number(raw.at) || 0, now = Date.now();
+    if (!(at > 0) || at > now + 60000 || now - at > 90 * 60000) return TN_SPORTY_FIRST.filterRows(rows, null); /* stale/absent SportyBet list: NO PLAY, never guessed */
     return TN_SPORTY_FIRST.filterRows(rows, TN_SPORTY_FIRST.catalogue(raw));
   } catch (_e) { return rows; }
 }

@@ -5,7 +5,7 @@
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 /* Tennis last-5 only: shared/tn-formula.js itself reads the last five matches, meetings and recent load; no wrapper rewrites its names or words. */
 const TN_V2 = Object.freeze({ /* the settings of the formula itself stand in shared/tn-formula.js (TNFormula.CFG), nowhere else */
-  build: "tn-engine-v2.3.0-last5-" + TNFormula.ID,   /* the version of the formula stands in the name, so predictions, records and learnt settings of two formulas never mix */
+  build: "tn-engine-v2.4.0-no-odds-" + TNFormula.ID,   /* the version of the formula stands in the name, so predictions, records and learnt settings of two formulas never mix */
   cbUrl: TN_WORKER_URL,
   window: 5,                /* Design: The last 5 matches per player, nothing older. */
   windowMinN: 200,

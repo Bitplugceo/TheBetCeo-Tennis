@@ -186,7 +186,7 @@
         if (!m) return m; var mk = low(c.market(m)), own = m.fromTracked === true, f = own ? m : firstPick(ids, mk), n = now ? now(mk) || null : undefined, w, out, t;
         if (!f) return m;
         if (!own && n && step(f, n)) changed();
-        w = watch(f, n); out = own ? Object.assign({}, m) : c.wear(m, f); out.paid = priceNow(m, f, own); out.published = true; out.lineNote = few(f); out.lineNoteLong = long(f, w);
+        w = watch(f, n); out = own ? Object.assign({}, m) : c.wear(m, f); delete out.paid; /* odds never carried (1 Jan 2027) */ out.published = true; out.lineNote = few(f); out.lineNoteLong = long(f, w);
         if (isOff(f) || w && !stand(w).play) { t = c.name(f); out = Object.assign(c.none(out), { pick: "NO PLAY", displayPick: "NO PLAY", heldPick: t, isLock: false }); out.noPlayReason = out.note = out.reason = t + ". " + (out.lineNoteLong || "NO PLAY at the line of now"); }
         else if (locked(f)) held = out;
         return out;

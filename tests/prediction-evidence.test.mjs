@@ -1,6 +1,6 @@
-/* Batch 2 B2.5 immutable prediction evidence + server-side receipt validation.
-   Prices are recorded in receipts, never copied into evidence rows or reports. */
-import { predictionEvidenceRow, validateReceipt, writeEvidenceRows } from "../worker/evidence.js";
+/* Batch 2 B2.5 immutable prediction evidence. No price and no price receipt
+   (LOCKED #52, owner 2 Jan 2027) is copied into evidence rows or reports. */
+import { predictionEvidenceRow, writeEvidenceRows } from "../worker/evidence.js";
 let pass=0,fail=0; const ok=(n,c,x)=>{if(c)pass++;else{fail++;console.log("FAIL",n,x===undefined?"":JSON.stringify(x));}};
 const same=(n,a,b)=>ok(n,JSON.stringify(a)===JSON.stringify(b),[a,b]);
 const now=1800000000000;
@@ -15,13 +15,7 @@ same("candidates recorded, unproven fields null",row.candidates,[{key:"5",c:null
 same("players provisional pids from names",[row.players.a.pid,row.players.a.provisional],["name:al alpha",true]);
 ok("flag state recorded shadow",row.flagState.predictions==="shadow",row.flagState);
 ok("inputs hash stable",row.inputsHash===predictionEvidenceRow(rec).inputsHash,row.inputsHash);
-same("receipt ref is identity/status only",row.receiptRef,{status:"PRICED",book:"own",marketKey:"tg",line:22.5,capturedAt:now,quoteAt:null});
-/* receipt validation: clean semantics reimplemented tennis-side */
-const good=validateReceipt({v:1,status:"PRICED",book:"SportyBet",marketKey:"tg",side:"over",line:22.5,price:1.9,oppositePrice:1.9,mainLine:true,quoteAt:now-60e3,capturedAt:now,eventId:"sr:match:42",evil:"x".repeat(500)});
-ok("valid receipt cleaned, extra fields dropped",good&&good.book==="sportybet"&&good.status==="PRICED"&&!("evil" in good),good);
-same("receipt without capture time refused",validateReceipt({status:"PRICED",price:1.9}),null);
-const bad=validateReceipt({status:"PRICED",book:"bangbet",marketKey:"tg",side:"over",line:22.5,price:0.5,capturedAt:now});
-ok("impossible price becomes PRICE_MISSING, never kept",bad&&bad.status==="PRICE_MISSING"&&bad.price===null,bad);
+ok("no receipt stands in the evidence row (LOCKED #52)", !("receiptRef" in row) && !/receipt/i.test(JSON.stringify(row)), row);
 /* append-only CAS store: second write same predId is a no-op */
 function fakeBucket(){const m=new Map();return{m,async get(k){const v=m.get(k);return v?{etag:v.etag,text:async()=>v.text}:null;},
  async put(k,text,opts){const ex=m.get(k);const oi=opts&&opts.onlyIf;

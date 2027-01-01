@@ -25,10 +25,10 @@ const bang = { v: 1, book: "bangbet", at: now - 30e3, start: own.t, home: own.h,
 const joined2 = matchOf(g, own, [bang, sportyCopy(asEv, now - 60e3)], null, null, now);
 ok("newer other-book line keeps quoteAt honestly null", joined2.L.length === 1 && joined2.L[0][9] === null, joined2.L);
 
-/* client unpack + receipt keep changedAt; gate time (meta.at) untouched */
+/* client unpack keeps changedAt; gate time (meta.at) untouched */
 ok("client unpack keeps changedAt", /tnSbUnpackLine[\s\S]{0,400}changedAt: x\[9\] \|\| null/.test(src("parts/04-data-sources/02-gismo-competition-meta.js")));
 ok("lineMeta records quoteAt beside read time", /quoteAt: L\.changedAt \|\| null/.test(src("parts/05-games-and-lines/02-v2-fetch-lines.js")));
-ok("receipt quoteAt is the bookmaker quote time when kept", /quoteAt: \(L && L\.changedAt\) \|\| m\.at/.test(src("parts/08-engine/02-v2-evaluate.js")));
+ok("no price receipt is made any more (LOCKED #52)", !/tnReceipt/.test(src("parts/08-engine/02-v2-evaluate.js")));
 ok("fixture keeps surface/indoor/level/bestOf/qual/tid as recorded kept fields, serving fields unchanged",
   /kept: \{ surface: tnSurfaceKey\(c\.surface \|\| c\.ground \|\| ""\), ground: String\(c\.ground \|\| ""\), indoor: typeof c\.indoor === "boolean" \? c\.indoor : null, competitionLevel: String\(c\.competitionLevel \|\| ""\), bestOf: tnBestOfValue\(c\.bestOf\) \|\| null, qual: c\.ql === 1, tid: c\.tid \|\| "" \}/.test(src("parts/05-games-and-lines/01-load-fixtures.js")));
 

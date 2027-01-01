@@ -1,5 +1,5 @@
 /* Split part 2 of 3 of worker/books.js (maximum-split pilot; behaviour unchanged). */
-import { PREFIX, SPORT, MARKETS, FULL, FEW, SUPER, PER_RUN, BLOCKED, AHEAD_H, FAR_MIN } from "./books-sport.js";
+import { PREFIX, SPORT, MARKETS, FULL, FEW, PER_RUN, BLOCKED, AHEAD_H, FAR_MIN } from "./books-sport.js";
 import { BOOKS, HOUR, LIST_MS, MAX_AGE_MS, MIN, PAUSE0, PAUSE_MAX, ask, boxes, listOf, nextGames, readOf } from "./books-01.js";
 export async function round(env, deps, now, name, all) {
   const set = BOOKS[name], B = env.BRAIN_BUCKET, m = all[name] = all[name] && typeof all[name] === "object" ? all[name] : {}, day = new Date(now).toISOString().slice(0, 10);
@@ -20,8 +20,7 @@ export async function round(env, deps, now, name, all) {
         if (gone.length && B.delete) await B.delete(gone.map((id) => PREFIX + name + "/" + id + ".json")); }
     }
   }
-  /* Superbet is asked only for a game Bangbet does not list, shows little of, or has given no answer for in 90 minutes, and in the leagues of SUPER.always */
-  const bang = all.bangbet && all.bangbet.games || {}, wanted = name === "superbet" ? (id, g) => { const b = bang[id]; return g.at - now <= 6 * HOUR && (!b || (SUPER.always || []).includes(b.t) || Number(all.bangbet.pausedUntil) > now || Number(b.r) > 0 && !(Number(b.n) >= FULL && now - Number(b.k) <= MAX_AGE_MS)); } : null;
+  const wanted = null; /* Bangbet alone (1 Jan 2027) */
   for (const id of nextGames(m.games, now, set.perRun, wanted)) {
     if (m.reads >= set.dailyCap) return; m.reads++; const g = m.games[id]; g.r = now;
     const r = await readOf[name](deps, id, g); if (r.error === "other_game") { m.failed++; g.n = 0; continue; } /* the game was taken down: no refusal */
@@ -30,7 +29,7 @@ export async function round(env, deps, now, name, all) {
     const kept = await store(B, name, id, g, r, now); if (deps.kept) deps.kept(kept, g);
   }
 }
-/* one answer is put away. A box that is not in it any more keeps its last line for 90 minutes, without a price: the bookmaker has closed it for the moment */
+/* one answer is put away. A box that is not in it any more keeps its last line for 90 minutes: the bookmaker has closed it for the moment */
 export const KEY = (name, id) => PREFIX + name + "/" + id + ".json", boxOf = (key) => key.split("|")[0], JSON_TYPE = { httpMetadata: { contentType: "application/json" } };
 export async function store(B, name, id, g, r, now) {
   let was = null; try { const o = await B.get(KEY(name, id)); was = o ? JSON.parse(await o.text()) : null; } catch (_e) { was = null; }
@@ -47,7 +46,7 @@ export async function booksMeta(env, now = Date.now()) {
   let all = {}; try { const o = await env.BRAIN_BUCKET.get(PREFIX + "meta.json"); all = o ? JSON.parse(await o.text()) || {} : {}; } catch (_e) { all = {}; }
   MEM = { B: env.BRAIN_BUCKET, at: now, all }; return all;
 }
-/* Design: a game that is opened gets the lines of this moment. A copy younger than maxAge is good enough; else Bangbet is asked, and Superbet too when Bangbet shows little of the game.
+/* Design: a game that is opened gets Bangbet lines of this moment. A copy younger than maxAge is good enough; else Bangbet is asked.
    A bookmaker that refuses here is left alone by everybody for a quarter of an hour. When nobody answers, the copies of the last 90 minutes count. */
 export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN) {
   const id = (/^(?:sr:match:)?(\d{1,12})$/.exec(String(rawId || "")) || [])[1]; if (!id || !env || !env.BRAIN_BUCKET) return [];
@@ -55,7 +54,6 @@ export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN)
   let stop = {}; try { const o = await env.BRAIN_BUCKET.get(PREFIX + "stop.json"); stop = o ? JSON.parse(await o.text()) || {} : {}; } catch (_e) { stop = {}; }
   const one = (name) => {
     const g = all[name] && all[name].games && all[name].games[id], old = have(name); if (old && now - old.at < maxAge || now < Number(stop[name]) || now < Number(all[name] && all[name].pausedUntil) || g && g.at <= now) return null;
-    if (name === "superbet" && !g) return null; /* it is asked by a number of its own, which only its list knows */
     const k = name + id; if (!running.has(k)) running.set(k, (async () => {
       const r = await readOf[name](deps, id, g || {}); if (r.refused) { stop[name] = now + PAUSE0; await env.BRAIN_BUCKET.put(PREFIX + "stop.json", JSON.stringify(stop), JSON_TYPE); }
       const game = r.g && r.g.at > 0 ? r.g : g; return r.error || !game || !(game.at > now) ? null : store(env.BRAIN_BUCKET, name, id, game, r, now);
@@ -63,7 +61,7 @@ export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN)
     return running.get(k);
   };
   const put = (k) => { if (!k) return; const i = kept.findIndex((x) => x.book === k.book); if (i < 0) kept.push(k); else kept[i] = k; };
-  put(await one("bangbet")); const b = have("bangbet"), bg = all.bangbet && all.bangbet.games && all.bangbet.games[id]; if (BOOKS.superbet && !(b && boxes(b.p) >= FULL && !(bg && (SUPER.always || []).includes(bg.t)))) put(await one("superbet"));
+  put(await one("bangbet"));
   return kept;
 }
 export async function booksTick(env, deps, now) {

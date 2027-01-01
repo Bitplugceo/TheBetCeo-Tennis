@@ -1,32 +1,30 @@
-/* Design (owner's orders of 30 Dec 2026: "Let's use those 3 alone", "We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use"):
-   one game's lines out of three bookmakers. Every box (a market, or one quarter of it) comes whole from one bookmaker: the one that was read last. Read within the same three minutes, Bangbet goes before
-   SportyBet and SportyBet before Superbet. The others confirm it: how many show the same main line is counted. A line never gets the price of another line, moment or bookmaker, nothing older than 90 minutes
-   counts, and a box nobody shows stays empty. A box that only stands closed keeps its line, without a price.
-   The same file stands in all six engines; what differs between them is in books-sport.js. */
+/* Design (owner order 1 Jan 2027): Bangbet lines are the lines. SportyBet's
+   stored copy only says which markets SportyBet offers (market level) and
+   fills a box Bangbet does not show. Odds never choose a line: the main
+   line is the bookmaker's own favourite flag, else the middle listed line.
+   Nothing older than 90 minutes counts. */
 import { MARKETS, NAMES, PART_WORD } from "./books-sport.js"; import { sportyPrices, MAX_AGE_MS, crossed } from "./books.js";
-const TIE_MS = 3 * 60e3, ORDER = ["bangbet", "sportybet", "superbet"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet", superbet: "Superbet" }, NTH = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th" };
+const TIE_MS = 3 * 60e3, ORDER = ["bangbet", "sportybet"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet" }, NTH = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th" };
 const boxOf = (key) => key.split("|")[0], lineOf = (key) => { const s = key.split("|")[1]; return s === "" ? null : s.includes(",") ? s : Number(s); }; /* a total and a handicap at once stay together as they are */
 
-/* SportyBet's stored copy of a game as one of the three; own: its own way to write each line, needed for booking; a market with sporty: true is a line SportyBet's list shows too */
+/* SportyBet's stored copy of a game for the market-level check; own: its own way to write each line, needed for booking; a market with sporty: true is a line SportyBet's list shows too */
 export function sportyCopy(ev, at) {
   const own = {}, shut = {}, p = sportyPrices(ev.markets);
   for (const m of Array.isArray(ev.markets) ? ev.markets : []) for (const k of Object.keys(sportyPrices([Object.assign({}, m, { suspended: false, status: 0, outcomes: (m && m.outcomes || []).map((o) => (o ? { id: o.id, odds: 2, isActive: 1 } : o)) })]))) { own[k] = String(m.specifier || ""); if (!p[k]) shut[k] = at; }
   return { v: 1, book: "sportybet", at, start: Number(ev.estimateStartTime), home: String(ev.homeTeamName || ""), away: String(ev.awayTeamName || ""), p, shut, own };
 }
-/* the main line of a box: the pair closest to 50/50 */
-export function mainKey(p, keys) {
-  let best = null, gap = Infinity; for (const k of keys) { const v = p[k]; if (!v || v.length !== 2) continue; const g = Math.abs(1 / v[0] - 1 / v[1]); if (g < gap - 1e-9) { gap = g; best = k; } } return best || keys[0] || null;
-}
+/* the main line of a box: the first line Bangbet lists for it (odds never choose) */
+export function mainKey(p, keys) { return (keys || [])[0] || null; }
 const group = (p, ok = () => true) => { const out = {}; for (const k of Object.keys(p || {})) if (ok(k)) (out[boxOf(k)] = out[boxOf(k)] || []).push(k); return out; };
-const pickNewest = (list) => { const top = Math.max(...list.map((c) => c.at)); return list.filter((c) => top - c.at <= TIE_MS).sort((a, b) => ORDER.indexOf(a.book) - ORDER.indexOf(b.book))[0]; };
+const pickNewest = (list) => list.slice().sort((a, b) => ORDER.indexOf(a.book) - ORDER.indexOf(b.book) || b.at - a.at)[0]; /* Bangbet first, always */
 function market(copy, key, prices, main, names, own, paid, table) {
   const [id, part] = boxOf(key).split(":"), [ids, ln, pn, set, words] = MARKETS[id], l = lineOf(key), two = ids[0] === "12" ? ["Over", "Under"] : ids[0] === "74" ? ["Yes", "No"] : [names.home, names.away];
   const text = String(table[id]).replace(/\bQ\b/, part ? (NTH[part] || part + "th") + " " + PART_WORD : "").replace(/\bH\b/, names.home).replace(/\bA\b/, names.away);
   /* the numbers of the outcomes stay what they are everywhere, so a pick can be booked at SportyBet as it stands */
   return { id, name: text, desc: text, specifier: own || [...Object.keys(set || {}).map((k) => k + "=" + set[k]), ...(ln ? [].concat(ln).map((k, i) => k + "=" + String(l).split(",")[i]) : []), part ? pn + "=" + part : ""].filter(Boolean).join("|"), status: paid && !prices ? 2 : 0, favourite: main ? 1 : 0, cbMain: main, suspended: !prices, book: copy.book, at: copy.at, ...(own && prices ? { sporty: true } : {}),
-    outcomes: ids.map((o, i) => ({ id: o, desc: words ? words[i] : ids.length === 3 && ids[1] === "2" ? [names.home, "Draw", names.away][i] : two[i] || "", ...(paid ? { isActive: prices ? 1 : 0, ...(prices ? { paid: prices[i] } : {}) } : { odds: prices ? String(prices[i]) : null, status: 0, isActive: 1 }) })) };
+    outcomes: ids.map((o, i) => ({ id: o, desc: words ? words[i] : ids.length === 3 && ids[1] === "2" ? [names.home, "Draw", names.away][i] : two[i] || "", isActive: prices ? 1 : 0 })) }; /* open only: no odds leave here */
 }
-/* copies: what is kept of one game, each { book, at, p, shut, own }. paid: the page shows no price, so it goes along under the name "paid", for the engine only. table: which markets, with their names. Returns { markets, books, confirm, lead, at } or null when nobody has a line of the last 90 minutes */
+/* copies: what is kept of one game, each { book, at, p, shut, own }. table: which markets, with their names. Returns { markets, books, confirm, lead, at } or null when nobody has a line of the last 90 minutes */
 export function joinLines(copies, names, now, paid = false, table = NAMES) {
   const fit = (copies || []).filter((c) => c && c.p && ORDER.includes(c.book) && now - c.at >= -60e3 && now - c.at <= MAX_AGE_MS), first = names && names.home && names.away ? names : fit.find((c) => c.home) || {};
   /* a bookmaker that writes the two teams the other way round than the app does would put a handicap on the wrong team: it is left out, whichever it is */
@@ -48,7 +46,7 @@ export function joinLines(copies, names, now, paid = false, table = NAMES) {
   const lead = Object.keys(count).sort((a, b) => count[b] - count[a] || ORDER.indexOf(a) - ORDER.indexOf(b))[0] || markets[0].book;
   return { markets, confirm, lead, leadName: TITLE[lead], at: good.find((c) => c.book === lead).at, books: Object.fromEntries(good.map((c) => [c.book, { at: c.at, ageMs: Math.max(0, now - c.at), boxes: Object.keys(group(c.p, served)).length, leads: count[c.book] || 0 }])) };
 }
-/* the games of the three as one list, each game once: [{ id, at, home, away, hi, ai, t: league number, tn, c: country number, cn, ut }]. sporty: SportyBet's stored games */
+/* the games of Bangbet and SportyBet as one list, each game once: [{ id, at, home, away, hi, ai, t: league number, tn, c: country number, cn, ut }]. sporty: SportyBet's stored games */
 export function joinGames(all, sporty, now) {
   const out = new Map(), num = (v) => (/(\d+)$/.exec(String(v == null ? "" : v)) || [])[1] || "";
   for (const e of sporty || []) { const id = num(e && e.eventId); if (!id || !(e.estimateStartTime > now)) continue; const cat = e.sport && e.sport.category || {}; out.set(id, { id, at: Number(e.estimateStartTime), home: e.homeTeamName, away: e.awayTeamName, hi: num(e.homeTeamId), ai: num(e.awayTeamId), t: num(e.__tid), tn: String(e.__tn || ""), c: num(cat.id), cn: String(e.__tcat || cat.name || ""), from: "sportybet" }); }

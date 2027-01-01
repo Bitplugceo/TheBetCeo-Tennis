@@ -1,22 +1,23 @@
 /* === SLIP-MIX BEGIN === */
-/* Design (owner's orders of 30 and 31 Dec 2026): the engine looks at every game of all chosen leagues together and puts the picks that go best together on one slip. The same text in all six engines.
-   Strong picks come first. Each time a league or a market stands on the slip already, another pick of it counts one point of chance less: a league or a market the engine reads wrong goes wrong in several
-   games at once. So of picks that are nearly as good the one of another league or another market is taken, and of one game the market that fits the others best. Kickoff keeps the order of the starts.
-   EV, one rule that is always on ("For the Ev just make one settings permanent"): EV is what a pick brings on average for each 1 that is paid: chance x price - 1. A pick goes on the slip only when a price is known and
-   its EV is above 0, so it brings back more than was paid; what pays best for its chance comes first. A pick without a price is left out, never guessed. No price is shown.
-   The slip has no limit (owner, 31 Dec 2026: "Let it be unlimited"): it holds every pick that is worth it, unless the owner sets a number herself. It is never filled up with others. MAX only stands for "All". */
+/* Design (owner order 1 Jan 2027): odds are out of every decision. The slip
+   holds picks by win chance alone: a pick stands when its chance beats 50%
+   by the percentage-point edge it needed (need, default 3 points), strongest
+   first, league/market repeats counting one point less. At most 50 legs:
+   one Bangbet booking code, which she converts to SportyBet. No price is
+   read, kept or shown here. */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.SlipMix = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
-  var MAX = 999, REPEAT = 0.01;
+  var MAX = 50, REPEAT = 0.01, EDGE = 0.03;
   function num(v) { return typeof v === "number" && isFinite(v) ? v : NaN; }
-  /* p: the win chance without the part that ends level, 0 to 1 (as in the price rule); push: the chance that the game ends on the line */
-  function ev(p, price, push) { var c = num(p), o = num(price), b = num(push); return c > 0 && c <= 1 && o > 1 && o < 1000 ? (1 - (b > 0 && b < 1 ? b : 0)) * (c * o - 1) : NaN; }
-  function allows(x) { return ev(x.p, x.price, x.push) > 1e-9; }
-  function worth(x) { return allows(x) ? num(x.p) * (1 + ev(x.p, x.price, x.push)) : NaN; }
+  /* p: the win chance without the part that ends level, 0 to 1; need: the
+     percentage-point edge over 50% this pick had to clear (default 3) */
+  function edgePts(x) { var c = num(x && x.p); return c > 0 && c <= 1 ? c - 0.5 : NaN; }
+  function allows(x) { var need = num(x && x.need); return edgePts(x) >= (need >= 0 && need <= 0.5 ? need : EDGE) - 1e-9; }
+  function worth(x) { return allows(x) ? num(x.p) : NaN; }
   /* pool: [{ game, league, market, p, price, push }] in the engine's own order: of two equals the first is taken. Returns the places in the pool of the picks for the slip, one of each game.
      trial: a market that has opened but still proves itself (probation, football): at most one such pick in a slip, and only after every other one */
   function pick(pool, legs) {
-    var n = Math.max(0, Math.floor(Number(legs)) || 0), out = [], games = {}, L = {}, M = {}, w = pool.map(worth), late = false, tried = false;
+    var n = Math.min(MAX, Math.max(0, Math.floor(Number(legs)) || 0)), out = [], games = {}, L = {}, M = {}, w = pool.map(worth), late = false, tried = false;
     while (out.length < n) {
       var best = -1, top = -Infinity;
       for (var i = 0; i < pool.length; i++) { if (!(w[i] > 0) || games["g" + pool[i].game] || !!pool[i].trial !== late) continue; var v = w[i] - REPEAT * ((L["l" + pool[i].league] || 0) + (M["m" + pool[i].market] || 0)); if (v > top + 1e-9) { top = v; best = i; } }
@@ -30,7 +31,7 @@
     groups.forEach(function (gr, i) {
       var can = gr.picks.filter(function (x) { var k = x.book; return x === gr.main || !(Number(x.rank) < Number(gr.main.rank)) && !!(k && k.eventId && k.marketId && k.outcomeId); }); /* a pick of a market that is still being tested never takes the place of a real play (football: rank) */
       can.sort(function (a, b) { return Number(b === gr.main) - Number(a === gr.main); }).forEach(function (x) {
-        var own = Number(x.evp != null ? x.evp : x.pAdj != null ? x.pAdj : x.win); pool.push({ i: i, x: x, game: i, league: String(gr.g.league || ""), market: String(x.marketKey || "").toLowerCase(), p: own, price: Number(x.paid), push: Number(x.pPush) || 0, trial: x.trial === true });
+        var own = Number(x.evp != null ? x.evp : x.pAdj != null ? x.pAdj : x.win); pool.push({ i: i, x: x, game: i, league: String(gr.g.league || ""), market: String(x.marketKey || "").toLowerCase(), p: own, need: Number(x.minEdge), trial: x.trial === true });
       });
     });
     function take(gr, x) { if (gr.main !== x) { gr.main = x; gr.backups = gr.picks.filter(function (y) { return y !== x; }); } }
@@ -43,12 +44,12 @@
     });
     return first.concat(rest, off);
   }
-  function said(off) { return off > 0 ? " · " + off + (off === 1 ? " game" : " games") + " without value left out" : ""; }
+  function said(off) { return off > 0 ? " · " + off + (off === 1 ? " game" : " games") + " below the edge left out" : ""; }
   /* the box "Parlay legs": All, or the number that was set. have: how many picks the slip has now. A slip of an older day kept a number of at most 8 that was no choice: it is All */
   function box(n) { return Number(n) >= MAX ? "All" : String(n); }
   function typed(v) { var t = String(v == null ? "" : v).trim(); return /^(all|0+)$/i.test(t) ? MAX : /^\d{1,3}$/.test(t) ? Math.min(MAX, Number(t)) : NaN; }
   function step(n, by, have) { var all = Number(n) >= MAX, h = Math.max(0, Number(have) || 0); if (all) return by > 0 || h < 2 ? MAX : h - 1; var to = Number(n) + by; return by > 0 && h && to >= h ? MAX : Math.max(1, Math.min(MAX, to)); }
   function keep(cfg) { var n = typed(cfg && cfg.legs); if (!cfg || cfg.noCap !== 1 || !(n >= 1)) n = MAX; return n; }
-  return { box: box, typed: typed, step: step, keep: keep, MAX: MAX, REPEAT: REPEAT, ev: ev, allows: allows, worth: worth, pick: pick, table: table, said: said };
+  return { box: box, typed: typed, step: step, keep: keep, MAX: MAX, REPEAT: REPEAT, EDGE: EDGE, edgePts: edgePts, allows: allows, worth: worth, pick: pick, table: table, said: said };
 });
 /* === SLIP-MIX END === */

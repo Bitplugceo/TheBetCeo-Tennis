@@ -1,26 +1,11 @@
 /* Split part 2 of 3 of worker/evidence.js (maximum-split pilot; behaviour unchanged). */
 import { hashOf, pidOf, EVIDENCE_FLAGS, EVIDENCE_RETENTION_DAYS } from "./registry.js";
 import { writeRows } from "./shards.js";
-import { RECEIPT_WHY, numOrNull } from "./evidence-01.js";
-export function validateReceipt(r) {
-  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-  const capturedAt = numOrNull(r.capturedAt); if (!(capturedAt > 0)) return null;
-  const price = (v) => { const n = numOrNull(v); return n !== null && n > 1 && n < 1000 ? n : null; };
-  const text = (v, n) => (v === null || v === undefined || String(v) === "" ? null : String(v).slice(0, n));
-  const p = price(r.price), quoteAt = numOrNull(r.quoteAt);
-  return { v: 1, status: p !== null ? "PRICED" : "PRICE_MISSING", reason: p !== null ? null : (RECEIPT_WHY.includes(r.reason) ? r.reason : RECEIPT_WHY[0]),
-    book: /sporty/i.test(String(r.book || "")) ? "sportybet" : String(r.book || "unknown").toLowerCase().slice(0, 40) || "unknown",
-    marketKey: String(r.marketKey || "").toLowerCase().slice(0, 24), marketId: text(r.marketId, 24), specifier: text(r.specifier, 80),
-    outcomeId: text(r.outcomeId, 24), side: String(r.side || "").toLowerCase().slice(0, 16), line: numOrNull(r.line),
-    price: p, oppositePrice: price(r.oppositePrice), mainLine: typeof r.mainLine === "boolean" ? r.mainLine : null,
-    quoteAt: quoteAt > 0 ? quoteAt : null, capturedAt, snapshotAgeMs: quoteAt > 0 ? Math.max(0, capturedAt - quoteAt) : null,
-    sourceRoute: text(r.sourceRoute, 40) || "line-stash", eventId: text(r.eventId, 90) || "" };
-}
-
+import { numOrNull } from "./evidence-01.js";
 /* One immutable evidence row beside the mutable ledger record. Candidates, flag state,
-   registry ids and input hash are recorded; price values are not copied here (the receipt
-   itself stays with the pick; receiptRef is identity/status only). Batch 3: the 80%
-   interval qLo/qHi, effective-n and the chosen (alternate listed) line stand here. */
+   registry ids and input hash are recorded; no price and no price receipt (owner,
+   2 Jan 2027). Batch 3: the 80%
+   interval qLo/qHi, effective-n and the chosen main line stand here. */
 export function predictionEvidenceRow(rec) {
   if (!rec || !rec.eventId) return null;
   const markets = (Array.isArray(rec.markets) ? rec.markets : []).map((m) => ({ key: String(m.k || ""), line: numOrNull(m.line),
@@ -34,18 +19,11 @@ export function predictionEvidenceRow(rec) {
     return { key, c: numOrNull(m.c), d: numOrNull(m.d), sigR: numOrNull(m.sigR), nEff: numOrNull(m.nEff) }; });
   const players = (rec.players || []).map((name, i) => { const id = i === 0 ? rec.hid : rec.aid;
     return { name: String(name || ""), pid: pidOf(id, name), provisional: !/^sr:competitor:\d+$/.test(String(id || "")) }; });
-  const priced = (rec.markets || []).find((m) => Number(m.paid) > 1);
-  const shadow = (rec.markets || []).find((m) => m.shadowPrice && m.shadowPrice.status === "PRICED");
-  const receipt = validateReceipt(rec.priceReceipt);
-  const receiptRef = receipt ? { status: receipt.status, book: receipt.book, marketKey: receipt.marketKey, line: receipt.line, capturedAt: receipt.capturedAt, quoteAt: receipt.quoteAt }
-    : priced ? { status: "PRICED", book: "own", marketKey: String(priced.k || ""), line: numOrNull(priced.line), capturedAt: Number(rec.at) || null, quoteAt: null }
-    : shadow ? { status: "PRICED", book: String(shadow.shadowPrice.book || "unknown"), marketKey: String(shadow.k || ""), line: numOrNull(shadow.line), capturedAt: Number(rec.at) || null, quoteAt: numOrNull(shadow.shadowPrice.quoteAt) }
-    : { status: "PRICE_MISSING", book: null, marketKey: null, line: null, capturedAt: Number(rec.at) || null, quoteAt: null };
   const core = { fixtureId: String(rec.eventId), madeAt: Number(rec.at) || null, build: String(rec.build || ""),
     modelVersion: String(rec.model || ""), flagState: Object.assign({}, EVIDENCE_FLAGS, { x5: "serve", q5: "serve", v5: "serve", t5: "serve", l5: "serve", y5: "serve", z5: "serve" }), /* Batch 4/5 shadow candidates serve nothing */
     players: { a: players[0] || null, b: players[1] || null },
     tournament: { tid: rec.tid || null, cat: rec.cat || null, league: rec.league || null, surface: rec.surface || "unknown", indoor: typeof rec.indoor === "boolean" ? rec.indoor : "unknown", bo: numOrNull(rec.bo) },
-    candidates, markets, receiptRef, startAt: Number(rec.start) || null,
+    candidates, markets, startAt: Number(rec.start) || null,
     observedAt: Number(rec.at) || null, knownAt: Number(rec.at) || null, fetchedAt: Number(rec.rx) || null,
     /* Batch 5: context features/venue/weather as recorded (counts/terms only, no price) */
     context: rec.context && typeof rec.context === "object" ? { features: rec.context.features || {},

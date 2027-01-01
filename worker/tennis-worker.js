@@ -1,4 +1,4 @@
-/* Design: the matches and their lines come from Bangbet, SportyBet and Superbet (match-list.js, books.js); no page shows a price. Every SportyBet request goes through one gate (gate.js, Durable Object
+/* Design: the lines come from Bangbet, SportyBet is checked at market level only (match-list.js, books.js); no page shows a price. Every SportyBet request goes through one gate (gate.js, Durable Object
    SbGate) and nothing waits for it. Fixtures, live scores, results, stored finals, player history, ratings, picks, booking and the prediction ledger: backend.js. A cron settles picks 24/7.
    Routes (GET, JSON, CORS *): /health build; every route listed in backend.js (/sporty/*, /sr/gismo/*, /tn/*); /lock/v1/check, /lock/v1/unlock (worker/engine-lock.js).
    Secrets: optional TN_ENGINE_PIN. Bindings: BRAIN_BUCKET (R2 bucket thebetceo-tennis on the tennis-only Cloudflare account, keys under tennis/v2/), SB_GATE (Durable Object SbGate). */
@@ -47,7 +47,7 @@ const engine = {
     }
   },
   async scheduled(event, env, ctx) {
-    /* Design: Bangbet and Superbet are read (worker/books.js) after everything else of this run */
+    /* Design: Bangbet is read (worker/books.js) after everything else of this run */
     const last = booksLast(ctx); ctx = last.ctx;
     const bg = await backgroundAllowed(env).catch(() => ({ ok: true }));
     if (!bg.ok) { console.log("background paused: account used " + bg.used + " of the " + bg.cap + " background share today"); return; }

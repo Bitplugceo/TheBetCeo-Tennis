@@ -1,32 +1,11 @@
 /* PART of index.html. */
 /* Batch 6 (owner order 31 Dec 2026 12:13: everything wired goes LIVE, the
    engine learns and auto-corrects/demotes if wrong). Page mirror of
-   worker/live-learn.js: hierarchical calibration + market prior, EV margin,
+   worker/live-learn.js: hierarchical calibration (model chance only),
    parlay joint ranking, court-speed feed-back, profile inventory.
-   Tennis-only. Prices are read for de-vig/EV maths and never shown; the
-   market prior never overrides a NO PLAY gate. Placeholder constants are
+   Tennis-only. Odds are out of every decision (owner, 1 Jan 2027): no
+   market prior, no de-vig, no EV margin. Placeholder constants are
    labelled simulated until live results fit them. */
-function tnPowerDevig(price1, price2) {
-  const a = Number(price1), b = Number(price2);
-  if (!(a > 1 && a < 1000) || !(b > 1 && b < 1000)) return null;
-  const x = 1 / a, y = 1 / b; let lo = 0.01, hi = 10;
-  for (let i = 0; i < 80; i++) { const k = (lo + hi) / 2; if (Math.pow(x, k) + Math.pow(y, k) > 1) lo = k; else hi = k; }
-  const k = (lo + hi) / 2, u = Math.pow(x, k), v = Math.pow(y, k);
-  return [u / (u + v), v / (u + v)];
-}
-/* de-vigged fair chance of side 1 at the row's listed line, from the book
-   stash already read. Null when no two-sided listed price: unknown, not 50%. */
-function tnMarketPrior(row) {
-  try {
-    const raw = window.__bbSportyRaw, f = AppState.fixture;
-    if (!raw || !f || String(raw.eventId) !== String(f.eventId) || !row) return null;
-    const line = row.midLine !== undefined && Number.isFinite(Number(row.midLine)) ? Number(row.midLine) : Number(row.line);
-    const L = (raw.sbAll || []).find((x) => x && x.tnKey === row.marketKey && !x.suspended && Number(x.line) === line);
-    if (!L || !L.s1 || !L.s2) return null;
-    const dv = tnPowerDevig(Number(L.s1.paid), Number(L.s2.paid));
-    return dv ? dv[0] : null;
-  } catch (_e) { return null; }
-}
 function tnFitLogistic3(rows, prior) {
   let a = prior.a, b = prior.b, g = prior.gamma; const W = prior.weight;
   const sigm = (x) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, x))));
@@ -34,7 +13,7 @@ function tnFitLogistic3(rows, prior) {
     let ga = -W * (a - prior.a), gb = -W * (b - prior.b), gg = -W * (g - prior.gamma);
     const H = [[W + 1e-6, 0, 0], [0, W + 1e-6, 0], [0, 0, W + 1e-6]];
     rows.forEach((r) => {
-      const x = logit(r.p), z = r.pMarket !== null && r.pMarket !== undefined ? logit(r.pMarket) : 0;
+      const x = logit(r.p), z = 0; /* no market prior: odds never enter */
       const q = sigm(a + b * x + g * z), w = q * (1 - q), d = r.y - q;
       ga += d; gb += d * x; gg += d * z;
       H[0][0] += w; H[0][1] += w * x; H[0][2] += w * z; H[1][1] += w * x * x; H[1][2] += w * x * z; H[2][2] += w * z * z;
@@ -63,9 +42,9 @@ function tnHierCalibration(useKey) {
     const p = c.probs[useKey] !== undefined ? c.probs[useKey] : c.probs[TN_V2_FIRST] !== undefined ? c.probs[TN_V2_FIRST] : c.probs["5"];
     if (!(p > 0 && p < 1)) return;
     rows.push({ market: c.k, group: typeof tnLeagueGroup === "function" ? tnLeagueGroup(c.rec.cat, c.rec.league) : "other",
-      p, pMarket: c.mk && Number(c.mk.pMarket) > 0 && Number(c.mk.pMarket) < 1 ? Number(c.mk.pMarket) : null, y: c.y });
+      p, y: c.y });
   });
-  const pooled = rows.length ? tnFitLogistic3(rows, { a: 0, b: 1, gamma: 0.25, weight: 20 }) : { a: 0, b: 1, gamma: 0 };
+  const pooled = rows.length ? tnFitLogistic3(rows, { a: 0, b: 1, gamma: 0, weight: 20 }) : { a: 0, b: 1, gamma: 0 };
   const byMarket = {}, byCell = {};
   rows.forEach((r) => { (byMarket[r.market] = byMarket[r.market] || []).push(r);
     const k = r.market + "|" + r.group; (byCell[k] = byCell[k] || []).push(r); });

@@ -6,7 +6,7 @@ This engine starts as new: everything in it may be checked, and a fault may be r
 
 **#1 Three bookmakers alone: the line read last counts, the others confirm it**  
 Before: Cloudbet's line stood first. Its closed lines had no price, and SportyBet's stored line could be 30 minutes old while another bookmaker had one of now.  
-Now: Owner's orders of 30 December 2026: "Then Let's use those 3 alone" (Bangbet, SportyBet and Superbet; "delete the rest permanently") and "We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use". For each box (a market, or one set of it) the whole box comes from the bookmaker that was read last; read within the same three minutes Bangbet goes before SportyBet and SportyBet before Superbet. A line never gets the price of another line, moment or bookmaker. The others confirm it: how many show the same main line is counted. Nothing older than 90 minutes counts, a box nobody shows stays NaN. A game that is opened is asked for at that moment at Bangbet, and at Superbet where Bangbet shows little of it; SportyBet is never asked more often for it, its page comes by the timer as before. SportyBet is asked for one page every 30 minutes, not every 10, because it refused about every second read; since 29 December 2026 every page is read again after 30 minutes, one page every ten minutes. Booking has its own lane and does not wait for it. Since 30 December 2026, by the owner's order, reads are aimed at the games that start within the next hours when the list fills two pages or more (worker/aim.js): as many reads as before, and a page that was not asked for in an hour goes first at every second read.  
+Now: Superseded by #50 (owner, 1 Jan 2027): Bangbet lines alone, SportyBet market level only, the third bookmaker deleted, odds never choose a line.  
 Where: `worker/book-lines.js`  
 Behaviour test: `tests/three-books.test.mjs`
 
@@ -263,9 +263,9 @@ Behaviour test: `tests/slip-mix.test.mjs`
 
 **#44 Every pick keeps a price receipt (owner, 30 and 31 Dec 2026)**  
 Before: Only the price of the picked side was kept, without the bookmaker, the other side's price, the time or the reason when there was none.  
-Now: Owner's order of 31 December 2026, as basketball has it since 30 December: every pick keeps a receipt of what it was made against: the bookmaker, the market, the line, the side, both prices, whether it was the main line and when the price was read, or PRICE_MISSING with the reason. It is written once and never changed. It is for the engine only: no page shows a price; the tracker says how many picks have one. It asks no bookmaker anything more.  
-Where: `shared/price-receipt.js`  
-Behaviour test: `tests/price-receipt.test.mjs`
+Now: Superseded by #52 (owner, 2 Jan 2027): the price receipt is deleted entirely, with its tracker count and every storage write of it.  
+Where: `parts/19-server/02-picks-route.js`  
+Behaviour test: `tests/no-price-receipt.test.mjs`
 
 **#45 What the learners really did stands on top of the Learning page (owner, 31 Dec 2026)**  
 Before: The page counted the live changes in one of its boxes; what the last change was had to be looked up in the logs further down.  
@@ -287,7 +287,7 @@ Behaviour test: `tests/no-staking.test.mjs`
 
 **#48 SportyBet-first, bookable only (owner, 31 Dec 2026)**  
 Before: Picks could land on Bangbet/Superbet markets SportyBet does not offer, so they could not be played where she plays.  
-Now: Owner plays only on SportyBet. SportyBet markets are seen first from the existing snapshot; prediction universe is SportyBet-offered market+line only. Bangbet/Superbet only complete lines/confirm prices inside that universe, never introduce a market. Non-offered pick/backup/alternate/parlay leg is NO PLAY. Winner still never played.  
+Now: Superseded by #50 (owner, 1 Jan 2027): SportyBet is checked at market level only; a market not offered is NO PLAY for that market only.  
 Where: `parts/08-engine/11-sportybet-first.js`  
 Behaviour test: `tests/sportybet-first.test.mjs`
 
@@ -296,3 +296,21 @@ Before: Auto Parlay booked at SportyBet only; when SportyBet paused or refused t
 Now: Owner's order of 31 December 2026: "there should be a backup. It should book on bang bet too and I will convert with the app I showed you". One tap makes both codes: the SportyBet code as before, and beside it a Bangbet code out of the same games, also for Split and Random codes. The page asks Bangbet itself, so the code comes also when SportyBet pauses, refuses or does not answer. It carries Bangbet's own lines and prices of now; a game or a line Bangbet does not have is left out and named, never made up. No account and no money.  
 Where: `shared/slip-bangbet.js`  
 Behaviour test: `tests/slip-bangbet.test.mjs`
+
+**#50 Odds out of decisions, Bangbet code max 50, SportyBet market level (owner, 1 Jan 2027)**  
+Before: Price/EV gates, market prior from odds, Superbet fill, SportyBet line-level universe and SportyBet booking decided picks; the slip was unlimited.  
+Now: Owner order 1 Jan 2027: odds are deleted from every decision (transient only to identify a line and to make the Bangbet booking code); Superbet is deleted; lines come from Bangbet and the booking code is a Bangbet code of at most 50 that she converts to SportyBet; SportyBet is checked at market level only (market not offered = NO PLAY for that market only, never the whole game, and a different line number still plays); picks stand on percentage-point edge thresholds over 50%; winner is never played and last 5 only stands. Saved predictions are corrected to this rule.  
+Where: `parts/08-engine/11-sportybet-first.js`  
+Behaviour test: `tests/owner-20270101.test.mjs`
+
+**#51 Main line only, SportyBet market only (owner, 1 Jan 2027)**  
+Before: A main line that failed its edge could still play at another listed alternate line, and an absent SportyBet catalogue let picks stand unverified; a refused booking leg could move to alternate lines.  
+Now: Owner order 1 Jan 2027: main line only, no alternate low lines. The pick is judged on the bookmaker's main line (an integer main line keeps the locked half point in the pick's favour, never a whole number); if the main line is NO PLAY it stays NO PLAY and no alternate listed line is evaluated to rescue it. SportyBet market only: a market SportyBet does not offer, or a stale/absent SportyBet catalogue, is NO PLAY for that market only. A refused/moved booking leg may go only to the exact pick line or the main line of now. Saved alternate-line predictions are predicted again. Odds, Superbet, Bangbet code max 50, percentage edges, winner never and last-5 stand as locked #50.  
+Where: `parts/08-engine/11-sportybet-first.js`  
+Behaviour test: `tests/owner-20270101.test.mjs`
+
+**#52 The price receipt is deleted entirely (owner, 2 Jan 2027)**  
+Before: Every pick kept a price receipt, the tracker counted how many picks had one, and the server validated and stored a receipt reference in evidence rows.  
+Now: Owner order 2 Jan 2027: remove the price receipt entirely. The receipt module, the tracker count and every receipt storage write are deleted: a receipt an old phone still sends or restores is dropped, never stored or served, and stored rows are purged of it. Settlement is kept exactly as it was. This supersedes #44.  
+Where: `parts/19-server/02-picks-route.js`  
+Behaviour test: `tests/no-price-receipt.test.mjs`

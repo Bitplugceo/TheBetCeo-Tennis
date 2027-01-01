@@ -1,12 +1,11 @@
-/* Design (owner's orders of 30 Dec 2026: "Let's use those 3 alone", "We should confirm all the lines together"): the one list of matches the app reads, put together from Bangbet, SportyBet and Superbet
-   (book-lines.js says which line counts). It holds Bangbet's list and SportyBet's stored one, each match once: all of them use Sportradar's number for a match, so no match is looked for by its players' names,
-   and a pick can be booked with the numbers it has. The timer writes the list with the lines it has kept of the last 90 minutes; a match that is opened is asked for at that moment.
-   One match: { id, t: start, cat, catId, tid, tn, h, a, hid, aid, src: the bookmaker most of its lines are of, nm, L: lines (packLine in sb-lines.js), M: main lines, la: when src was read,
-     lm: when a market was read, lb: whose line it is, both only where that is another one than src; ot: the main lines the others show;
-     ask: 1 when a bookmaker lists the match and its lines have not been read lately } */
+/* Design (owner order 1 Jan 2027): Bangbet lines, SportyBet checked at
+   market level only. The one list of matches the app reads: Bangbet's list
+   and SportyBet's stored one, each match once by Sportradar's number. No
+   odds are served: a line carries open/closed and the SportyBet market
+   flag only. */
 import { booksMeta, booksNow, booksRead, MAX_AGE_MS } from "./books.js"; import { joinGames, joinLines, sportyCopy } from "./book-lines.js"; import { leagueBlockReason, lineSane, lineOnlyEvent, qualifyingOf } from "./sb-lines.js"; import { coverageCounters } from "./evidence.js";
 export const SERVED_KEY = "sb/served.json", SKEW_MS = 5 * 60e3, GRACE_MS = 60 * 60e3; /* a page read in this same pass is a little later than its beginning */
-const KEYS = { 187: "gh", 188: "sh", 189: "tg", 190: "pa", 191: "pb", "203:1": "fh", "204:1": "ft" }, HCP = ["gh", "sh", "fh"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet", superbet: "Superbet" }, MANY = 8;
+const KEYS = { 187: "gh", 188: "sh", 189: "tg", 190: "pa", 191: "pb", "203:1": "fh", "204:1": "ft" }, HCP = ["gh", "sh", "fh"], TITLE = { bangbet: "Bangbet", sportybet: "SportyBet" }, MANY = 8;
 const num = (v) => (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || "";
 export function snapshotAgeMs(snap, now) {
   if (!snap || !snap.at) return Infinity;
@@ -17,13 +16,13 @@ export function snapshotAgeMs(snap, now) {
 const readAt = (e, snap, now) => { const x = Number(e.pgAt) || Number(snap.pageAt && snap.pageAt[e.pg]) || Number(snap.at) || 0; return x > now + SKEW_MS ? 0 : x; };
 /* a stored match of SportyBet in the shape book-lines.js reads */
 const asEvent = (e) => ({ eventId: e.id, estimateStartTime: e.t, homeTeamName: e.h, awayTeamName: e.a, homeTeamId: e.hid, awayTeamId: e.aid, sport: { category: { id: e.catId, name: e.cat } }, __tid: e.tid, __tn: e.tn, __tcat: e.cat,
-  markets: (Array.isArray(e.L) ? e.L : []).filter(Array.isArray).map((x) => ({ id: x[2], specifier: x[3], status: 0, outcomes: [{ id: x[4], paid: x[10], isActive: x[5] ? 1 : 0 }, { id: x[6], paid: x[11], isActive: x[7] ? 1 : 0 }] })) });
+  markets: (Array.isArray(e.L) ? e.L : []).filter(Array.isArray).map((x) => ({ id: x[2], specifier: x[3], status: 0, outcomes: [{ id: x[4], isActive: x[5] ? 1 : 0 }, { id: x[6], isActive: x[7] ? 1 : 0 }] })) });
 /* one joined line as the app reads it, or null: not a market of this engine, or no possible line */
 function rowOf(m) {
   const set = (/(?:^|\|)setnr=(\d+)/.exec(m.specifier) || [])[1], k = KEYS[set ? m.id + ":" + set : m.id]; if (!k) return null;
-  const line = Number((/(?:^|\|)(?:hcp|total)=([+-]?[\d.]+)/.exec(m.specifier) || [])[1]), [a, b] = m.outcomes || [], price = (o) => (o && o.isActive && Number(o.paid) > 1 ? Number(o.paid) : null); if (!a || !b || !lineSane(k, line)) return null;
+  const line = Number((/(?:^|\|)(?:hcp|total)=([+-]?[\d.]+)/.exec(m.specifier) || [])[1]), [a, b] = m.outcomes || [], open = (o) => !!(o && o.isActive); if (!a || !b || !lineSane(k, line)) return null;
   /* SportyBet names the set first; where it shows this very line its own words are used */
-  return [k, line, String(m.id), m.sporty ? m.specifier : (set ? "setnr=" + set + "|" : "") + (HCP.includes(k) ? "hcp=" : "total=") + line, String(a.id), price(a) ? 1 : 0, String(b.id), price(b) ? 1 : 0, m.favourite ? 1 : 0, null, price(a), price(b), m.sporty ? 1 : 0];
+  return [k, line, String(m.id), m.sporty ? m.specifier : (set ? "setnr=" + set + "|" : "") + (HCP.includes(k) ? "hcp=" : "total=") + line, String(a.id), open(a) ? 1 : 0, String(b.id), open(b) ? 1 : 0, m.favourite ? 1 : 0, null, null, null, m.sporty ? 1 : 0]; /* no odds served */
 }
 /* g: the match as joinGames has it; own: SportyBet's stored copy or null; copies: what is kept of it; name: the words for its tournament; known: Bangbet's note of the match */
 /* One line-sanity rule for all three books, before the join (owner decision 16, 31 Dec 2026): first-set markets
@@ -41,26 +40,25 @@ export function matchOf(g, own, copies, name, known, now) {
   /* Batch 2 keep-field: SportyBet's own quote time (packed index 9) was dropped by the join. It is kept
      only on the very line SportyBet showed (same market and specifier); another book's line keeps null. */
   const quoteAt = new Map(((own && own.L) || []).filter(Array.isArray).map((x) => [String(x[2]) + "|" + String(x[3]), Number(x[9]) || null]));
-  for (const m of J ? J.markets : []) { const x = rowOf(m); if (!x) continue; if (m.book === "sportybet") x[9] = quoteAt.get(String(m.id) + "|" + String(m.specifier)) || null; const k = x[0], open = x[5] && x[7], gap = m.favourite ? -1 : open ? Math.abs(1 / x[10] - 1 / x[11]) : 9; L.push(x);
+  for (const m of J ? J.markets : []) { const x = rowOf(m); if (!x) continue; if (m.book === "sportybet") x[9] = quoteAt.get(String(m.id) + "|" + String(m.specifier)) || null; const k = x[0], open = x[5] && x[7], gap = m.favourite ? -1 : open ? 0 : 9; L.push(x); /* main: favourite flag, else first open; odds never choose */
     if (!(even[k] <= gap)) { even[k] = gap; M[k] = [L.length - 1, open ? "main" : "suspended"]; if (m.others) ot[k] = m.others; else delete ot[k]; } if (m.book !== J.lead) { lm[k] = m.at; lb[k] = TITLE[m.book] || m.book; } }
-  /* SportyBet-listed alternate ladder: the join takes a whole box from the newest
-     book, so SportyBet alternate/suspended lines it alone lists would vanish and
-     the alternate-line rule could never play them. Merge SportyBet's own packed
-     lines back in flagged sporty=1 (offered universe); fill lines stay sporty=0.
-     No new request: own is the stored SportyBet copy already read. */
-  const ownPgAt = Number(own && own.pgAt) || 0;
+  /* SportyBet market flag only (main line only, 1 Jan 2027): SportyBet's own
+     packed lines are read back solely to flag which markets SportyBet offers
+     (sporty=1); an alternate SportyBet line never overrides the Bangbet main
+     box and is never played. No new request: own is the stored copy. */
+  const ownPgAt = Number(own && own.pgAt) || Number(((copies || []).find((c) => c && c.book === "sportybet") || {}).at) || 0;
   for (const x of (own && Array.isArray(own.L) ? own.L : [])) { if (!Array.isArray(x)) continue;
     /* a future-dated SportyBet reading is no reading (locked-lines): its lines
        must not re-enter through the alternate merge. A stale/future quote on
        the line itself is likewise refused; unknown quote time stays unknown. */
-    if (ownPgAt > now + SKEW_MS) break;
+    if (ownPgAt > now + SKEW_MS || (ownPgAt > 0 && now - ownPgAt > MAX_AGE_MS)) break; /* stale SportyBet copy: no market flag, no line */
     const qAt = Number(x[9]) || 0;
     if (qAt > now + SKEW_MS || (qAt > 0 && now - qAt > MAX_AGE_MS)) continue;
     const setnr = (/(?:^|\|)setnr=(\d+)/.exec(String(x[3] || "")) || [])[1];
     if (KEYS[setnr ? x[2] + ":" + setnr : x[2]] !== x[0] || !lineSane(x[0], Number(x[1]))) continue;
     const had = L.find((y) => y[0] === x[0] && Number(y[1]) === Number(x[1]));
-    if (had) had[12] = 1; /* offered flag only: a fill price keeps its own (null) quote time */
-    else L.push(Object.assign(x.slice(), { 12: 1 })); }
+    if (had) had[12] = 1; /* market offered flag only */
+    else if (!L.some((y) => y[0] === x[0])) L.push(Object.assign(x.slice(), { 10: null, 11: null, 12: 1 })); /* SportyBet-only box: line without odds; a Bangbet box is never overridden */ }
   for (const k of Object.keys(M)) for (const x of L) if (x[0] === k) x[8] = x === L[M[k][0]] ? 1 : 0;
   const e = { id: "sr:match:" + g.id, t: g.at, cat: own && own.cat || g.cn, catId: own && own.catId || (g.c ? "sr:category:" + g.c : ""), tid: own && own.tid || (g.t ? "sr:tournament:" + g.t : ""), tn: own && own.tn || g.tn, h: g.home, a: g.away,
     hid: own && own.hid || (g.hi ? "sr:competitor:" + g.hi : null), aid: own && own.aid || (g.ai ? "sr:competitor:" + g.ai : null), src: J ? J.leadName : own ? "SportyBet" : "Bangbet", nm: own && own.nm || null, L, M, la: J ? J.at : 0 };
@@ -78,7 +76,7 @@ export async function servedList(bucket, snap, now, memo = new Map()) {
   const env = { BRAIN_BUCKET: bucket }, all = await booksMeta(env, now), mine = new Map(((snap && snap.events) || []).map((e) => [num(e.id), e])), games = joinGames(all, [...mine.values()].map(asEvent), now).filter((g) => mine.has(g.id) || !leagueBlockReason(g.cn, g.tn, g.home, g.away, ""));
   if (!snap && !games.length) return null; const name = namesOf(snap, games);
   /* only what the timer has kept lately is read */
-  const left = games.filter((g) => !memo.has(g.id) && ["bangbet", "superbet"].some((n) => { const m = all[n] && all[n].games && all[n].games[g.id]; return m && now - Number(m.k) <= MAX_AGE_MS; }));
+  const left = games.filter((g) => !memo.has(g.id) && ["bangbet"].some((n) => { const m = all[n] && all[n].games && all[n].games[g.id]; return m && now - Number(m.k) <= MAX_AGE_MS; }));
   await Promise.all(Array.from({ length: MANY }, async () => { while (left.length) { const id = left.shift().id; memo.set(id, await booksRead(env, id, now)); } }));
   const events = games.map((g) => { const e = mine.get(g.id); return matchOf(g, e, [...(memo.get(g.id) || []), ...(e ? [sportyCopy(asEvent(e), readAt(e, snap, now))] : [])], name[(e && e.tid) || "sr:tournament:" + g.t], known(all, g.id), now); });
   /* a match often begins late: for an hour after its time it stays as SportyBet showed it last */
@@ -88,7 +86,7 @@ export async function servedList(bucket, snap, now, memo = new Map()) {
   const sporty = {}, rest = Object.assign({}, snap || { ok: true, v: 2 }); for (const k of ["pages", "nPages", "pageSize", "totalNum", "pageAt", "partial", "partialReason", "next", "newestAt", "soonAt", "skippedBy"]) { if (k in rest) sporty[k] = rest[k]; delete rest[k]; }
   /* the number of this very list stands in front, where the route finds it without reading it all: it is another one whenever a match, a line or a time in it is */
   const at = Math.max(Number(snap && snap.at) || 0, ...events.map((e) => Number(e.la) || 0)), text = JSON.stringify(events); let ver = 2166136261; for (let i = 0; i < text.length; i++) ver = Math.imul(ver ^ text.charCodeAt(i), 16777619); ver = (ver >>> 0) || 1;
-  return Object.assign({ ok: true, v: 2, ver, at }, rest, { ver, at, sporty, sportyAt: snap && snap.at || null, events, n: events.length, provider: "three-books", withLines: events.filter((e) => e.L.length).length, coverage: coverageCounters(events, now) });
+  return Object.assign({ ok: true, v: 2, ver, at }, rest, { ver, at, sporty, sportyAt: snap && snap.at || null, events, n: events.length, provider: "bangbet-lines", withLines: events.filter((e) => e.L.length).length, coverage: coverageCounters(events, now) });
 }
 /* one match that is opened: the bookmakers are asked now, a copy younger than a minute is good enough. null: nobody lists it */
 export async function matchNow(bucket, snap, rawId, now, fresh, ask = (u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(7000) }, o))) {
