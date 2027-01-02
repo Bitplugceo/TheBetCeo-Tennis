@@ -1,6 +1,6 @@
 /* PART of index.html. */
 /* PART of index.html. Owner order 1 Jan 2027: lines come from Bangbet and the
-   booking code is a Bangbet code (at most 50) that she converts to SportyBet.
+   booking is direct on SportyBet (at most 50); Bangbet only on a double tap (owner 2 Jan 2027).
    SportyBet is checked at MARKET level only, from the existing snapshot read
    (no new scraping): if SportyBet does not offer that market at all, that
    market alone is NO PLAY; the rest of the game still plays, and a Bangbet
@@ -37,7 +37,7 @@ const TN_SPORTY_FIRST = (() => {
       row.bookableLabel = okLine ? "Market offered on SportyBet" : "Market not offered on SportyBet";
       if (!okLine && row.pick && row.pick !== "NO PLAY") {
         row.stopped = 1; row.xb = 1; row.pick = "NO PLAY"; row.grade = ""; row.paid = null;
-        row.reason = String(row.reason || "") + " No pick: SportyBet does not offer this market, so the Bangbet code could not be converted for it. Other markets of this game still play.";
+        row.reason = String(row.reason || "") + " No pick: SportyBet does not offer this market, so it cannot be booked there. Other markets of this game still play.";
       } else if (!okLine && row.side) {
         row.reason = String(row.reason || "") + " Market not offered on SportyBet.";
       } });

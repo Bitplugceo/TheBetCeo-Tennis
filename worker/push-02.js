@@ -23,20 +23,24 @@ export function pushSettledMessage(cfg, items) {
   const line = (x) => (PUSH_ICON[x.st] || "") + " " + (x.pk || "pick") + (x.mt ? " · " + x.mt : "") + (x.sc ? " (" + x.sc + ")" : "");
   if (items.length === 1) {
     const x = items[0], word = { win: "WIN", loss: "LOSS", push: "PUSH", void: "VOID", final: "FINAL", off: "NOT PLAYED" }[x.st] || "";
-    return { title: (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || cfg.name), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled-" + Date.now() };
+    return { title: cfg.name + " · " + (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || "pick"), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled" }; /* own name first (never reads as another sport under the shared app); one tag, so settled news replaces instead of stacking */
   }
   const c = (k) => items.filter((x) => x.st === k).length;
   const parts = [["win", "✅"], ["loss", "❌"], ["push", "➖"], ["void", "⚪"], ["final", "🏁"], ["off", "⏸"]].filter(([k]) => c(k)).map(([k, ic]) => c(k) + " " + ic);
   const shown = items.slice(0, 5).map(line); if (items.length > 5) shown.push("… and " + (items.length - 5) + " more in Tracked Picks");
-  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled-" + Date.now() };
+  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled" };
 }
 /* Design (as in the owner's VCF app): a message is written down before it goes out, and it stays there until every phone has it: tried again after 1, 4, 16 and 64 minutes and then every two hours, for twelve hours.
    Each phone gets it once. A message that found no phone waits for one in the same time */
 export const PUSH_KEEP_MS = 12 * 36e5, PUSH_OUT_MAX = 20;
+export function pushDedupeItems(items) {
+  const by = new Map(); (items || []).filter(Boolean).forEach((x) => by.set(String(x.id || (x.pk + "|" + x.mt + "|" + x.st)), x)); return [...by.values()];
+}
 export async function pushSettled(env, cfg, items) {
   try {
-    const msg = pushSettledMessage(cfg, items); if (!msg) return null; const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
-    await pushChange(env, (x) => { x.out = x.out.concat({ id, at: now, next: now + 6e4, n: 0, had: [], msg }).slice(-PUSH_OUT_MAX); }); return await pushOut(env, cfg, id);
+    items = pushDedupeItems(items); if (!items.length) return null; const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8); let msg = null;
+    /* settled news nobody has received yet coalesces into this one message: a phone that was offline or closed gets one summary when it returns, never a queue of floods; the same pick twice counts once */
+    await pushChange(env, (x) => { const waiting = (x.out || []).filter((m) => !(m.had && m.had.length) && Array.isArray(m.items)); items = pushDedupeItems(waiting.flatMap((m) => m.items).concat(items)).slice(-50); msg = pushSettledMessage(cfg, items); x.out = (x.out || []).filter((m) => !waiting.includes(m)).concat({ id, at: now, next: now + 6e4, n: 0, had: [], msg, items }).slice(-PUSH_OUT_MAX); }); return await pushOut(env, cfg, id);
   } catch (e) { return { error: String(e && e.message || e) }; }
 }
 export async function pushOut(env, cfg, id) {

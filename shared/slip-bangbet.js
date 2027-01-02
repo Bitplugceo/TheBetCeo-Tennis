@@ -50,7 +50,7 @@
       var hit = find(g.rows, v.book), to = v;
       if (hit.why === NOLINE && Slip) { /* the line has moved: Bangbet's line of now, when the pick holds on it and still pays */
         var near = []; try { near = Slip.others(Object.assign({}, v.game, { best: Object.assign({}, v.game.best, { book: v.book }) }), rowsForBook(g.rows), function (x, r) { return { game: x, book: r.book }; }); } catch (_n) { near = []; }
-        for (var i = 0; i < near.length && hit.why; i++) { var h = find(g.rows, near[i].book); if (!h.why && !Slip.worth(near[i].game.best)) /* odds transient for booking only */ { hit = h; to = near[i]; } }
+        for (var i = 0; i < near.length && hit.why; i++) { var h = find(g.rows, near[i].book); if (!h.why && !Slip.worth(near[i].game.best, h.odds)) { hit = h; to = near[i]; } }
       }
       if (hit.why) { leave(v, hit.why); return null; }
       return { v: to, item: { sportId: "sr:sport:" + o.sport, eventId: "sr:match:" + n, producer: g.producer, marketId: String(to.book.marketId), specifiers: hit.spec, outcomeId: String(to.book.outcomeId), amount: 0, odds: hit.odds } };
@@ -69,7 +69,7 @@
       if (Number(open.result) === 1 && has) { var in_ = {}; has.forEach(function (x) { if (x) in_[keyOf(x)] = 1; }); checked = true; legs = legs.filter(function (x) { if (in_[keyOf(x.item)]) return true; leave(x.v, "it is not in Bangbet's code"); return false; }); }
     } catch (_c) {}
     if (!legs.length) throw none("Bangbet's code came back empty");
-    var booked = legs.map(function (x) { return x.v; }); return { code: code, legs: booked, out: out, moved: Slip ? Slip.moved(booked, o.name) : [], checked: checked };
+    var booked = legs.map(function (x) { return x.v; }); return { code: code, legs: booked, odds: legs.reduce(function(a,x){return a*(Number(x.item.odds)>1?Number(x.item.odds):1);},1), out: out, moved: Slip ? Slip.moved(booked, o.name) : [], checked: checked }; /* odds shown on booking card only, never a decision */
   }
   return { make: make, lines: lines, find: find, LIMIT: LIMIT, link: function (code) { return "https://www.bangbet.com/bookcode/" + encodeURIComponent(code); } };
 });

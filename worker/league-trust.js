@@ -2,6 +2,8 @@
 export const LEAGUE_TRUST_RULES = Object.freeze({
   WINDOW_DAYS: 60, BLOCK: 10, MIN_JUDGE: 20, MIN_TRUST: 30, RECENT: 20, COLLAPSE: 0.12, RECENT_SCORE: 5,
   REGAIN_PLAYS: 15, PROBATION_PLAYS: 15, PROBATION_LOSS: 4, SWING: 0.2, Z: 1.2816, MIN_WIN_RATE: 0.55, /* Design: the lowest win rate worth playing, the same in every engine */ LOG_KEEP: 200,
+  /* hysteresis (owner 2 Jan 2027: pause/reopen must not flap): a pause lasts a full day however fast shadow plays settle, probation is not undone by its first few plays, and a league that earned its way back gets a cooldown before it can be paused again */
+  DWELL_HOURS: 24, PROBATION_MIN_PLAYS: 8, REPAUSE_COOLDOWN_HOURS: 48,
 });
 const R = LEAGUE_TRUST_RULES, DAY = 864e5;
 const r3 = (x) => Math.round(x * 1000) / 1000, r2 = (x) => Math.round(x * 100) / 100;
@@ -46,12 +48,13 @@ export function evaluateLeagues(rows, prev, now) {
     const rel = Math.min(Number(was.releasedAt) || 0, now), js = rel ? leagueStats(plays.filter((p) => p.t > rel)) : st, J = js.raw;
     const losing = js.plays >= R.MIN_JUDGE && J.score < 0 && J.hi < J.be;
     const collapse = J.recent.n >= R.RECENT && J.recent.hit <= J.recent.be - R.COLLAPSE + 1e-9 && J.recent.score <= -R.RECENT_SCORE + 1e-9;
+    const dwell = now - since >= R.DWELL_HOURS * 3600e3, cooled = !(Number(was.freedAt) > 0) || now - Number(was.freedAt) >= R.REPAUSE_COOLDOWN_HOURS * 3600e3;
     if (state === "paused") {
-      if (aft.n >= R.REGAIN_PLAYS && aft.score > 0 && aft.hit >= aft.be) { state = "probation"; why = "trust coming back: " + aft.n + " plays since the pause, " + aft.w + " won, " + r2(aft.score) + " points"; }
+      if (dwell && aft.n >= R.REGAIN_PLAYS && aft.score > 0 && aft.hit >= aft.be) { state = "probation"; why = "trust coming back: " + aft.n + " plays since the pause, " + aft.w + " won, " + r2(aft.score) + " points"; }
     } else if (state === "probation") {
-      if (aft.score <= -R.PROBATION_LOSS) { state = "paused"; why = "lost " + r2(-aft.score) + " points again on probation"; }
-      else if (aft.n >= R.PROBATION_PLAYS && aft.score >= 0) { state = "ok"; why = "probation passed: " + aft.n + " plays, " + r2(aft.score) + " points"; }
-    } else if (losing || collapse) {
+      if (aft.n >= R.PROBATION_MIN_PLAYS && aft.score <= -R.PROBATION_LOSS) { state = "paused"; why = "lost " + r2(-aft.score) + " points again on probation"; }
+      else if (dwell && aft.n >= R.PROBATION_PLAYS && aft.score >= 0) { state = "ok"; why = "probation passed: " + aft.n + " plays, " + r2(aft.score) + " points"; }
+    } else if ((losing || collapse) && cooled) {
       state = "paused";
       why = losing ? "losing beyond bad luck: " + js.wins + "/" + js.plays + " (" + Math.round(js.hit * 100) + "%, needs " + Math.round(js.be * 100) + "%), " + js.score + " points; even the top of the 80% range (" + Math.round(js.hi * 100) + "%) is under the line"
         : "collapse: last " + js.recent.plays + " plays hit " + Math.round(js.recent.hit * 100) + "% (needs " + Math.round(js.recent.be * 100) + "%), " + js.recent.score + " points";
@@ -64,9 +67,20 @@ export function evaluateLeagues(rows, prev, now) {
     }
     const held = state === "paused" || state === "probation", aftNow = since === Number(was.since) ? aft : tally(plays.filter((p) => p.t > since));
     const freed = held ? 0 : was.state === "probation" ? Number(was.since) || now : rel > from ? rel : 0;
-    leagues[lg] = Object.assign({ state, since: held ? since : 0, ...(freed ? { releasedAt: freed } : {}), sincePlays: held ? aftNow.n : null, sinceScore: held ? r2(aftNow.score) : null }, st);
+    const freedAt = held ? 0 : was.state === "probation" && state !== "probation" ? now : Math.min(Number(was.freedAt) || 0, now);
+    leagues[lg] = Object.assign({ state, since: held ? since : 0, ...(freed ? { releasedAt: freed } : {}), ...(freedAt ? { freedAt } : {}), sincePlays: held ? aftNow.n : null, sinceScore: held ? r2(aftNow.score) : null }, st);
   });
   const counts = Object.create(null); Object.values(leagues).forEach((l) => { counts[l.state] = (counts[l.state] || 0) + 1; });
   return { v: 1, at: now, rules: R, counts, leagues, log: log.slice(0, R.LOG_KEEP) };
+}
+/* Owner 1-2 Jan 2027 (all engines): manual Release. A paused/probation league reopens at once and is judged fresh from the release moment (releasedAt); shadow learning continues and auto-pause can pause it again on new post-release evidence. */
+export function releaseLeague(prev, league, now) {
+  now = now || Date.now(); const name = String(league || "");
+  if (!prev || !prev.leagues || !name || !prev.leagues[name]) return null;
+  const was = prev.leagues[name]; if (was.state !== "paused" && was.state !== "probation") return null;
+  const leagues = Object.assign({}, prev.leagues, { [name]: Object.assign({}, was, { state: "ok", since: 0, releasedAt: now, sincePlays: null, sinceScore: null }) });
+  delete leagues[name].freedAt;
+  const counts = Object.create(null); Object.values(leagues).forEach((l) => { counts[l.state] = (counts[l.state] || 0) + 1; });
+  return Object.assign({}, prev, { at: now, leagues, counts, log: [{ at: now, lg: name, from: was.state, to: "ok", why: "released by the owner (manual Release); judged fresh from now" }].concat(prev.log || []).slice(0, R.LOG_KEEP) });
 }
 export function leaguePaused(state, lg) { const l = state && state.leagues && state.leagues[lg]; return !!(l && l.state === "paused"); }

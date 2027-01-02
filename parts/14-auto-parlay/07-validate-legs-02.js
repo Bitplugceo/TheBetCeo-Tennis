@@ -62,4 +62,27 @@ async function validateLegs(candidates, skipped) {
 /* the warnings of the games that are on the code, and of no others */
 function warnsOf(legs) { return (legs || []).filter(function (v) { return v && v.warn && v.warn.length; }).map(function (v) { return legName(v.game) + ": " + v.warn.join("; "); }); }
 function warnHtmlOf(w) { return w && w.length ? '<div class="apMuted" style="padding:6px 0">Booked with a change (check these in the code): ' + w.map(esc).join(" · ") + "</div>" : ""; }
-/* SportyBet booking deleted (owner, 1 Jan 2027): the Bangbet code is the code. */
+/* Design: SportyBet refuses a whole slip for one leg it does not take; that leg is looked for, left out and named, and the others are booked (SlipBook, the same in all engines).
+   Owner 2 Jan 2027: Book on SportyBet direct. The catalogue IDs already on each leg
+   (eventId/marketId/specifier/outcomeId) go in one POST to the worker's /sporty/book,
+   which sends them to SportyBet's share endpoint as they stand: no Bangbet conversion,
+   no per-leg odds read in the booking path. A leg SportyBet refuses is found by
+   SlipBook (halving, then the main line of now only) and named; every other leg still
+   books. Bangbet is made only on a double tap of the same button (owner 2 Jan 2027). */
+async function bookSafe(accepted, skipped, say) {
+  var t0 = Date.now();
+  try {
+    var r = await root.SlipBook.run(accepted, {
+      send: async function (part) { postBook.dropped = []; var c = await postBook(part); return { code: c, dropped: postBook.dropped }; },
+      name: function (v) { return legName(v.game); },
+      sure: function (v) { return !!(v && v.sure); },
+      others: function (v) { try { return v && v.others ? v.others() : []; } catch (_e) { return []; } },
+      say: function (t) { if (say) say.innerHTML = '<div class="apMuted">' + esc(t) + "</div>"; }
+    });
+    (r.out || []).forEach(function (t) { skipped.push(t); });
+    if (!r.legs.length) throw new Error("SportyBet left out every game; nothing is on a code");
+    r.moved = root.SlipBook.moved(r.legs, function (v) { return legName(v.game); });
+    r.ms = Date.now() - t0;
+    return r;
+  } catch (e) { (e && e.out || []).forEach(function (t) { skipped.push(t); }); throw e; }
+}

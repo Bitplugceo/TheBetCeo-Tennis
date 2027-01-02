@@ -24,7 +24,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 6 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 33 |
 | 19 | **Server** | [`parts/19-server`](parts/19-server) | 13 |
-| 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 22 |
+| 20 | **Files that all six engines share** | [`engine`](engine), [`shared`](shared) | 23 |
 | 21 | **Server: its other files** | [`worker`](worker) | 61 |
 | 22 | **App: service worker and small pages** | front folder | 2 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 50 |
@@ -282,7 +282,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>20. Files that all six engines share</b> (22)</summary>
+<summary><b>20. Files that all six engines share</b> (23)</summary>
 
 - [engine/tn-engine.js](engine/tn-engine.js)
 - [shared/brain-watch.js](shared/brain-watch.js)
@@ -298,6 +298,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [shared/match-open.js](shared/match-open.js)
 - [shared/one-rule.js](shared/one-rule.js)
 - [shared/phone-room.js](shared/phone-room.js)
+- [shared/price-receipt.js](shared/price-receipt.js)
 - [shared/price-rule.js](shared/price-rule.js)
 - [shared/push-all.js](shared/push-all.js)
 - [shared/raid.js](shared/raid.js)

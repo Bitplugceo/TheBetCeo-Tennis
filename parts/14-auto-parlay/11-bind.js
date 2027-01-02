@@ -10,14 +10,15 @@ S.run.active = false; S.run.discovered = {}; S.run.info = {}; S.run.available = 
     _probeToken++; save(); render();
   }
   function forgetAll() {
-    if (!root.confirm("Delete ALL saved predictions? The table is empty then, and stays empty until you tap Predict or choose leagues. Your selected leagues, settings and booking codes stay. (Your tracker is not touched.)")) return;
+    if (!root.confirm("Delete ALL saved predictions? The table is empty then, and stays empty until you tap Predict or choose leagues. Your selected leagues and settings stay; booking codes are cleared too. (Your tracker is not touched.)")) return;
     ctx.want = false;
     var keepCfg = JSON.parse(JSON.stringify(S.cfg));
     S.games = {}; S.run.discovered = {}; S.run.info = {}; S.run.available = {}; S.run.active = false;
     /* Design: The table stays empty until Predict is tapped or leagues are chosen; nothing else fills it. */
     S.run.forgot = 1;
     S.cfg = keepCfg;
-    ctx.tableSel = []; ctx.chkNote = ""; ctx.bookKey = ""; ctx.loadedKey = ""; ctx.check = null;
+    ctx.tableSel = []; ctx.chkNote = ""; ctx.bookKey = ""; ctx.loadedKey = ""; ctx.check = null; ctx.bookOdds = null; ctx.slipOdds = null; ctx.slipOddsKey = ""; if (ctx.bookTapTimer) { clearTimeout(ctx.bookTapTimer); ctx.bookTapTimer = null; ctx.bookTapKey = ""; }
+    BK.codes = []; bkSave(); RND.codes = []; RND.used = {}; rndSave(); renderBookings(); renderRand();
     var bo = $("apBookOut"); if (bo) bo.innerHTML = "";
     if (multiMode) setMultiMode(multiMode); /* closes its panel */ /* a booking that is still running keeps its place until it is done */ ctx.valOk = {};
     var so = $("apSplitOut"); if (so) so.innerHTML = "";

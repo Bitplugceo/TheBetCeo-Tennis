@@ -1,7 +1,7 @@
 /* LEAGUE-TRUST-V1: leagues are judged on their own record (consistent / inconsistent), paused when they lose beyond bad
    luck or collapse, keep being scored in the background while paused, and come back after earning trust.
    Run: node tests/league-trust.test.mjs */
-import { evaluateLeagues, leagueStats, wilson, leaguePaused, LEAGUE_TRUST_RULES as R } from "../worker/league-trust.js";
+import { evaluateLeagues, releaseLeague, leagueStats, wilson, leaguePaused, LEAGUE_TRUST_RULES as R } from "../worker/league-trust.js";
 import { sameFormula, leagueTrustPass, leagueTrustGet, trustRowsOfLedger } from "../worker/backend.js";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
 const DAY = 864e5, now = Date.parse("2026-12-19T12:00:00Z");
@@ -72,7 +72,7 @@ ok(pr.rows === 24 && got.leagues["ATP Challenger Lima"] && got.leagues["ATP Chal
   ok(leaguePaused(p1, "L") === true && [p2, p5, tr1, go(at(5, 0))].every((x) => leaguePaused(x, "L") === false) && leaguePaused(null, "L") === false, "#1848 only a paused league keeps its picks back");
   s = go(mk("L", ("W".repeat(10) + "WWWWLLLLLL" + "W".repeat(10)).repeat(2), now - 30 * DAY, 6 * 3600e3)); ok(L(s).state === "ok" && L(s).consistency === "inconsistent" && L(s).score > 0, "#2029 a league that wins in jumps is not trusted (" + L(s).state + ", " + L(s).consistency + ")");
   ok(L(go(mk("L", "L".repeat(5), now - 59 * DAY, 60e3))).plays === 5 && !L(go(mk("L", "L".repeat(5), now - 61 * DAY, 60e3))), "#2030 a play of 59 days ago counts, one of 61 days ago does not");
-  ok(JSON.stringify(R) === '{"WINDOW_DAYS":60,"BLOCK":10,"MIN_JUDGE":20,"MIN_TRUST":30,"RECENT":20,"COLLAPSE":0.12,"RECENT_SCORE":5,"REGAIN_PLAYS":15,"PROBATION_PLAYS":15,"PROBATION_LOSS":4,"SWING":0.2,"Z":1.2816,"MIN_WIN_RATE":0.55,"LOG_KEEP":200}', "#2030 the numbers of the rule");
+  ok(JSON.stringify(R) === '{"WINDOW_DAYS":60,"BLOCK":10,"MIN_JUDGE":20,"MIN_TRUST":30,"RECENT":20,"COLLAPSE":0.12,"RECENT_SCORE":5,"REGAIN_PLAYS":15,"PROBATION_PLAYS":15,"PROBATION_LOSS":4,"SWING":0.2,"Z":1.2816,"MIN_WIN_RATE":0.55,"LOG_KEEP":200,"DWELL_HOURS":24,"PROBATION_MIN_PLAYS":8,"REPAUSE_COOLDOWN_HOURS":48}', "#2030 the numbers of the rule, with the anti-flap hysteresis of 2 Jan 2027");
   const x = leagueStats([7, 5, 6, 8, 4, 6].flatMap((w) => Array.from({ length: 10 }, (_, i) => ({ t: 1, win: i < w })))), wl = wilson(36, 60); ok(JSON.stringify([x.plays, x.wins, x.hit, x.be, x.score, x.blocks, x.blockScore, x.swing, x.consistency, x.recent]) === '[60,36,0.6,0.55,5.45,6,0.667,0.141,"consistent",{"plays":20,"hit":0.5,"be":0.55,"score":-1.82}]' && near(x.lo, wl[0]) && near(x.hi, wl[1]), "#2189 every number of a league, worked out by hand (" + JSON.stringify(x) + ")"); }
 /* weak tests of the list, part 1 */
 { const s0 = now - DAY, row = (win, i) => ({ lg: "ATP Challenger Lima", t: s0 + i * 60e3, win, play: true }); ok(JSON.stringify(tr) === JSON.stringify([row(true, 0), row(true, 0), row(false, 1), row(true, 1)]), "#679 #1849 every graded play has its league, its start and its result (" + JSON.stringify(tr) + ")");
@@ -80,4 +80,14 @@ ok(pr.rows === 24 && got.leagues["ATP Challenger Lima"] && got.leagues["ATP Chal
   const g3 = await leagueTrustGet(env); ok(g3.mv === "new" && g3.log.some((l) => l.lg === "ATP Challenger Lima" && l.from === "paused" && l.to === "new" && /new formula/.test(l.why)), "#1286 the stored record names its formula and notes the new start (" + JSON.stringify([g3.mv, g3.log.slice(0, 2)]) + ")");
   store.clear(); for (let d = 1; d <= 30; d++) { const r = Object.assign(recOf(d, true), { start: now - d * DAY, at: now - d * DAY }); r.markets = [r.markets[0]]; store.set("tennis/v2/ledger/" + new Date(now - d * DAY).toISOString().slice(0, 10) + ".json", JSON.stringify({ rows: { [r.eventId]: r } })); }
   const p30 = await leagueTrustPass(env, now); ok(p30.rows === 30, "#2308 thirty days of results are all read (" + p30.rows + ")"); }
+{ /* LOCKED #55 manual Release (owner, all engines): reopen at once, fresh judging, re-pause only on new evidence */
+  const paused = evaluateLeagues(bad, null, now - 7 * DAY), rel = releaseLeague(paused, "Bad League", now);
+  ok(rel && rel.leagues["Bad League"].state === "ok" && rel.leagues["Bad League"].releasedAt === now && /released by the owner/.test(rel.log[0].why), "Release reopens a paused league at once and logs it");
+  ok(releaseLeague(rel, "Bad League", now) === null && releaseLeague(paused, "Nope", now) === null, "Release of a league that is not paused does nothing");
+  const judged = evaluateLeagues(bad, rel, now + DAY); ok(judged.leagues["Bad League"].state !== "paused", "old losses before the release do not re-pause it (" + judged.leagues["Bad League"].state + ")");
+  const freshBad = mk("Bad League", "L".repeat(25), now + 3600e3, 3600e3), again = evaluateLeagues(bad.concat(freshBad), rel, now + 3 * DAY);
+  ok(again.leagues["Bad League"].state === "paused", "new post-release losses pause it again (" + again.leagues["Bad League"].state + ")");
+  const html = await import("node:fs").then((fs) => fs.readFileSync(new URL("../parts/12-learner/01-league-trust-html.js", import.meta.url), "utf8"));
+  ok(/data-release/.test(html) && />Release</.test(html) && /tn\/league-release/.test(html), "Learning page shows a Release button wired to the worker route");
+}
 console.log("league trust tests: " + pass + " passed, " + fail + " failed"); if (fail) process.exit(1);

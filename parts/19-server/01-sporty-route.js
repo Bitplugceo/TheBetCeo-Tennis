@@ -21,10 +21,10 @@ const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 /* Design: With a PIN set, every request needs the unlock token, reads included. */
 import { TN_LOCK } from "./lock-instance.js";
 import { pushSettled, pushItemOf } from "./push.js";
-import { evaluateLeagues, LEAGUE_TRUST_RULES } from "./league-trust.js";
+import { evaluateLeagues, releaseLeague, LEAGUE_TRUST_RULES } from "./league-trust.js";
 import { configLab, ruleName } from "./config-lab.js";
 import { edgeRowsOfRecord, tuneAll, edgePublic, EDGE_RULES } from "./edge-learn.js";
-export const TN_PUSH_CFG = { engine: "tn", name: "Tennis", subject: "https://bitplugceo.github.io/TheBetCeo-Tennis/", watch: false };
+export const TN_PUSH_CFG = { engine: "tn", name: "🎾 Tennis", subject: "https://bitplugceo.github.io/TheBetCeo-Tennis/", watch: false };
 export async function writeAllowed(request, env) { return TN_LOCK.allowed(request, env); }
 
 function snapEvents(snap) { return (snap && Array.isArray(snap.events)) ? snap.events : []; }

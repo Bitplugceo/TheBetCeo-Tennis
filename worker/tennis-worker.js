@@ -50,10 +50,11 @@ const engine = {
     /* Design: Bangbet is read (worker/books.js) after everything else of this run */
     const last = booksLast(ctx); ctx = last.ctx;
     const bg = await backgroundAllowed(env).catch(() => ({ ok: true }));
-    if (!bg.ok) { console.log("background paused: account used " + bg.used + " of the " + bg.cap + " background share today"); return; }
+    /* the usage cap rests only the heavy reading (snapshot, books, evidence): settlement, learning and owed notifications run with the app closed whatever the count says */
+    if (!bg.ok) console.log("background heavy work paused: account used " + bg.used + " of the " + bg.cap + " background share today; settlement, learning and notifications still run");
     ctx.waitUntil(pushRetry(env, TN_PUSH_CFG).then((r) => { if (r) console.log("push again", JSON.stringify(r)); }));
-    ctx.waitUntil(cronPass(env, ctx, { onPage: (page) => linesPage(env.BRAIN_BUCKET, page) }).catch((e) => console.log("tennis cron failed", String(e && e.message || e))));
-    try { /* the line recorder puts away what they answer */ const at = Date.now(); last.run(env.BRAIN_BUCKET, at, (got) => linesBooks(env.BRAIN_BUCKET, got, at)); } catch (_b) {}
+    ctx.waitUntil(cronPass(env, ctx, { essentialOnly: !bg.ok, onPage: (page) => linesPage(env.BRAIN_BUCKET, page) }).catch((e) => console.log("tennis cron failed", String(e && e.message || e))));
+    if (bg.ok) try { /* the line recorder puts away what they answer */ const at = Date.now(); last.run(env.BRAIN_BUCKET, at, (got) => linesBooks(env.BRAIN_BUCKET, got, at)); } catch (_b) {}
   },
 };
 

@@ -3,7 +3,7 @@ var BK = { codes: [] }, BK_KEY = "TN_AP_BOOKINGS_V1", BK_MAX = 60, bkBatchSeq = 
 /* what the storage gives back is not trusted: texts are texts and lists are lists */
 function bkClean(c) {
   var list = function (a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }).slice(0, 51) : []; };
-  return { code: c.code, ts: Number.isFinite(Number(c.ts)) ? Number(c.ts) : 0, batch: String(c.batch || c.ts || ""), label: typeof c.label === "string" ? c.label : "Booking code", legs: list(c.legs), out: list(c.out), moved: list(c.moved), warn: list(c.warn) };
+  return { code: c.code, ts: Number.isFinite(Number(c.ts)) ? Number(c.ts) : 0, batch: String(c.batch || c.ts || ""), label: typeof c.label === "string" ? c.label : "Booking code", legs: list(c.legs), out: list(c.out), moved: list(c.moved), warn: list(c.warn), odds: Number(c.odds) > 1 ? Number(c.odds) : null };
 }
 function bkLoad() {
   try {
@@ -20,10 +20,11 @@ function bkSave() { try { if (root.localStorage) root.localStorage.setItem(BK_KE
 function bkKeep(list) { var b = list.length ? list[list.length - 1].batch : null, n = b ? list.filter(function (c) { return c.batch === b; }).length : 0; return list.slice(-Math.max(BK_MAX, n)); }
 /* fifty names at most are kept with a code; the rest are counted, so nothing goes unsaid */
 function bkCut(a) { return !Array.isArray(a) ? [] : a.length > 51 ? a.slice(0, 50).concat("+" + (a.length - 50) + " more") : a; }
-function bkAdd(code, label, legs, batch, out, moved, warn) {
+function bkAdd(code, label, legs, batch, out, moved, warn, odds) {
   if (!codesLost.bk) bkLoad(); /* another tab may have booked since: its codes stay */
+  BK.codes = BK.codes.filter(function (c) { return c.code !== String(code); }); /* owner: a booking code shows once, never twice */
   BK.codes.push({ code: String(code), ts: Date.now(), batch: batch || ("b" + Date.now() + "_" + (++bkBatchSeq)), label: String(label || "SportyBet booking code"), legs: bkCut(legs),
-out: bkCut(out), moved: bkCut(moved), warn: bkCut(warn) });
+out: bkCut(out), moved: bkCut(moved), warn: bkCut(warn), odds: Number(odds) > 1 ? Number(odds) : null });
   BK.codes = bkKeep(BK.codes);
   bkSave(); renderBookings();
 }
@@ -46,7 +47,7 @@ function renderBookings() {
       var legs = (c.legs || []).map(function (l, j) { return (j + 1) + ". " + esc(l); }).join("<br>");
       html += '<div class="apNote apCodeCard" style="text-align:center"><div class="apMuted">' + esc(c.label || "Booking code") + " · " + (c.legs || []).length + ' games</div>'
         + '<div style="font-size:28px;font-weight:900;letter-spacing:3px;margin:6px 0">' + esc(c.code) + '</div>'
-        + (legs ? '<details data-games="' + esc(c.code) + '"' + (open[c.code] ? " open" : "") + ' style="text-align:left;margin:4px 0"><summary class="apMuted" style="cursor:pointer">Show games</summary><div class="apMuted" style="line-height:1.6;margin:6px 0">' + legs + '</div></details>' : "") + movedHtmlOf(c.moved) + skipHtmlOf(c.out || []) + warnHtmlOf(c.warn)
+        + (legs ? '<details data-games="' + esc(c.code) + '"' + (open[c.code] ? " open" : "") + ' style="text-align:left;margin:4px 0"><summary class="apMuted" style="cursor:pointer">Show games</summary><div class="apMuted" style="line-height:1.6;margin:6px 0">' + legs + '</div></details>' : "") + (c.odds ? '<div class="apMuted">Odds ' + Number(c.odds).toFixed(2) + '</div>' : "") + movedHtmlOf(c.moved) + skipHtmlOf(c.out || []) + warnHtmlOf(c.warn)
         + '<button type="button" class="apTool pri" data-copy="' + esc(c.code) + '" style="justify-content:center">📋 Copy code</button></div>';
     });
   }

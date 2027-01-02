@@ -10,8 +10,8 @@ const exists = (f) => fs.existsSync(new URL("../" + f, import.meta.url));
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log("  FAIL " + n + (x === undefined ? "" : " | " + JSON.stringify(x).slice(0, 400))); } };
 
-ok("the receipt module is gone", !exists("shared/price-receipt.js"));
-ok("the page order names no receipt", !file("parts/ORDER-index.html").includes("price-receipt"));
+ok("the receipt module is gone (empty stub only: the push tool cannot delete a file)", !exists("shared/price-receipt.js") || /^\/\/ Retired: price receipt deleted entirely[^\n]*\n?$/.test(file("shared/price-receipt.js")));
+ok("the page order names no receipt code (stub comment only, so no shared file is forgotten)", !/PriceReceipt|PRICE-RECEIPT/.test(file("parts/ORDER-index.html")));
 const page = file("index.html");
 ok("the page has no receipt code or count", !/PriceReceipt|priced receipts|PRICE-RECEIPT/.test(page));
 ok("the tracker shows no receipt count", !/PriceReceipt|priced receipts/.test(file("parts/10-tracked-picks/08-render-tracker.js")));

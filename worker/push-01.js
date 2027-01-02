@@ -11,7 +11,7 @@ export function pushCat() { const parts = Array.prototype.slice.call(arguments);
 export const pushTxt = (s) => new TextEncoder().encode(s);
 export async function pushHmac(key, data) { const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return new Uint8Array(await crypto.subtle.sign("HMAC", k, data)); }
 export async function pushLoad(env) {
-  const b = pushBucket(env); const def = { v: 1, subs: [], sentAt: 0, log: [] };
+  const b = pushBucket(env); const def = { v: 1, subs: [], sentAt: 0, log: [], out: [], gone: [] }; /* out/gone from the start: a settled push on a fresh store must wait, not throw and be lost */
   if (!b) return def;
   const o = await b.get(PUSH_STATE_KEY); if (!o) return def;
   const text = await o.text(); let j = null; try { j = JSON.parse(text); } catch (_e) {}

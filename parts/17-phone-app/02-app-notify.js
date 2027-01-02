@@ -2,7 +2,7 @@
 /* Design: Notifications also arrive with the app closed; the bell sits before the gold title of the debug page. */
 (function () {
   "use strict";
-  var P = "tn", NAME = "Tennis", W = "https://thebetceo-tennis.dianatiaseca6.workers.dev";
+  var P = "tn", NAME = "🎾 Tennis", W = "https://thebetceo-tennis.dianatiaseca6.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
   function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true, ap: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
@@ -67,22 +67,38 @@
   }
   function keyOf(p) { return String(p.signature || p.id || p.pickId || (p.eventId + "|" + p.marketKey + "|" + p.line + "|" + p.side)); }
   function statusOf(p) { return String(p.resultStatus || p.status || "pending").toLowerCase(); }
-  var seen = null, owed = {};
-  /* a message that could not be shown (not allowed yet) is tried again for an hour */
-  function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }
-  function pay(k) { var o = owed[k]; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { delete owed[k]; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled-" + k).then(function (ok) { o.busy = false; if (ok && owed[k] === o) delete owed[k]; }); }
+  var seen = null, owed = null;
+  /* what this phone was already told, kept across opens: the same settlement never notifies twice, however often a sync flips it back and forth */
+  var TOLDKEY = P.toUpperCase() + "_NOTIFY_TOLD_V1";
+  function told() { try { var o = JSON.parse(localStorage.getItem(TOLDKEY) || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (_e) { return {}; } }
+  function markTold(list) { try { var o = told(); list.forEach(function (x) { o[x.k] = x.st; }); var ks = Object.keys(o); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function (k) { delete o[k]; }); localStorage.setItem(TOLDKEY, JSON.stringify(o)); } catch (_e) {} }
+  /* one message for everything that settled since the last look: opening the app after a day away is one summary, never a flood. A message that could not be shown (not allowed yet) is tried again for an hour */
+  function tell(list) {
+    if (!list.length) return;
+    markTold(list);
+    var icon = { win: "✅", loss: "❌", push: "➖" }, word = { win: "WIN", loss: "LOSS", push: "PUSH" };
+    var line = function (x) { return icon[x.st] + " " + pickLabel(x.p) + (matchLabel(x.p) ? " · " + matchLabel(x.p) : ""); };
+    var title, body;
+    if (list.length === 1) { var x = list[0]; title = NAME + " · " + (x.corrected ? "Corrected: " : "") + icon[x.st] + " " + word[x.st] + " · " + pickLabel(x.p); body = matchLabel(x.p) + (x.corrected ? " · the final score changed an early result" : ""); }
+    else { var c = function (s) { return list.filter(function (x) { return x.st === s; }).length; };
+      title = NAME + " · " + list.length + " settled: " + ["win", "loss", "push"].filter(function (s) { return c(s); }).map(function (s) { return c(s) + " " + icon[s]; }).join(" ");
+      body = list.slice(0, 5).map(line).join("\n") + (list.length > 5 ? "\n… and " + (list.length - 5) + " more in Tracked Picks" : ""); }
+    owed = { at: Date.now(), title: title, body: body }; pay();
+  }
+  function pay() { var o = owed; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { owed = null; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled").then(function (ok) { o.busy = false; if (ok && owed === o) owed = null; }); }
   function settledWatch() {
     try {
-      if (push.on) { seen = null; owed = {}; return; }
-      Object.keys(owed).forEach(pay);
-      var cur = {}, first = seen === null;
+      if (push.on) { seen = null; owed = null; return; } /* the server push carries it with the app closed; the page never doubles it */
+      pay();
+      var cur = {}, first = seen === null, fresh = [], already = told();
       picks().forEach(function (p) {
         if (!p || p.lean) return;
         var k = keyOf(p), st = statusOf(p); cur[k] = st;
-        if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) tell(k, (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p));
-        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st && !/manual|^$/i.test(String(p.settledBy || p.settlementSource || ""))) tell(k, "Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result");
+        if (first || already[k] === st) return;
+        if (seen[k] === "pending" && /^(win|loss|push)$/.test(st)) fresh.push({ k: k, st: st, p: p });
+        else if (/^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st && !/manual|^$/i.test(String(p.settledBy || p.settlementSource || ""))) fresh.push({ k: k, st: st, p: p, corrected: true });
       });
-      seen = cur;
+      seen = cur; tell(fresh);
     } catch (_e) {}
   }
   setInterval(settledWatch, 30000); setTimeout(function () { settledWatch(); }, 4000);

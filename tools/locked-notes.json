@@ -490,11 +490,10 @@
   "n": 43,
   "title": "The slip of Auto Parlay is mixed over leagues and markets, and holds only what is worth its price (owner, 30 and 31 Dec 2026)",
   "was": "The slip took the games with the highest chance, whatever league or market they came from. EV was a setting with five choices that began at Off.",
-  "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. Owner's order of 31 December 2026: \"For the Ev just make one settings permanent\" and \"Auto Parlay up to 8 legs only as many as pass EV gate never fill count\". The choice is gone; one rule is always on: a pick goes on the slip only when a price is known and its EV (chance times price, less 1) is above 0, best value first. Owner's later order of the same day: \"Dont let it cap at 8, let it be unlimited\": the slip holds every pick that is worth its price, unless she sets a number herself; it is never filled up with others. One code of SportyBet holds at most 50 games; Split makes several codes. The higher levels of 3, 5 and 10 percent are only measured, not used. No price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).",
+  "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. Owner's order of 31 December 2026: \"For the Ev just make one settings permanent\" and \"Auto Parlay up to 8 legs only as many as pass EV gate never fill count\". The choice is gone; one rule is always on: a pick goes on the slip only when a price is known and its EV (chance times price, less 1) is above 0, best value first. Owner's later order of the same day: \"Dont let it cap at 8, let it be unlimited\": the slip holds every pick that is worth its price, unless she sets a number herself; it is never filled up with others. One code of SportyBet holds at most 50 games; Split makes several codes. The higher levels of 3, 5 and 10 percent are only measured, not used. No price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js). Superseded in part by #50 (owner, 1 Jan 2027: odds out of every decision, no EV/price gate) and #53/#54 (owner, 2 Jan 2027: Book on SportyBet direct, double tap Bangbet); the settings text now says so.",
   "file": "index.html",
   "has": [
    "SLIP-MIX BEGIN",
-   "Value check: always on.",
    "SlipMix.MAX"
   ],
   "test": "tests/slip-mix.test.mjs"
@@ -599,5 +598,41 @@
    "const PRICE_FIELDS = [\"priceReceipt\""
   ],
   "test": "tests/no-price-receipt.test.mjs"
+ },
+ {
+  "n": 53,
+  "title": "Book on SportyBet direct, slip header odds (owner, 2 Jan 2027)",
+  "was": "Bangbet booking code only (max 50), Diana converted it to SportyBet herself (#50); slip header showed legs with no odds.",
+  "now": "Owner 2 Jan 2027 supersedes the Bangbet-only booking part of #50: the button is Book on SportyBet and books direct with the catalogue IDs already on each leg (eventId/marketId/specifier/outcomeId) in one POST through the worker to SportyBet's share endpoint, max 50, no conversion and no per-leg odds read in the booking path. A leg SportyBet refuses is isolated, moved to the main line of now only where it holds, or left out and named; the rest still book. Slip header reads Slip \u00b7 N Legs \u00b7 Odds X.XX, odds being the product of the legs' current Bangbet odds, display only, never a decision; no odds are invented when a leg has none. The booked text shows the seconds the booking took. Forget all predictions clears booking codes too.",
+  "file": "parts/14-auto-parlay/07-validate-legs-02.js",
+  "has": [
+   "Book on SportyBet direct",
+   "Bangbet is made only on a double tap"
+  ],
+  "test": "tests/book-page.test.mjs"
+ },
+ {
+  "n": 54,
+  "title": "Single tap SportyBet only, double tap Bangbet (owner, 2 Jan 2027)",
+  "was": "One tap made a Bangbet code to convert (#50), and before that a SportyBet code with a Bangbet backup beside it (#49), so codes showed together.",
+  "now": "Owner 2 Jan 2027 supersedes the backup part of #49 and the Bangbet-only part of #50: a single tap on Book on SportyBet books SportyBet only and shows only SportyBet's own code; double-tapping the same button within 350ms books Bangbet only instead (tennis sport id 5). No Bangbet backup is made automatically, including Split and Random, which book SportyBet only. A booking code still shows once, never duplicated.",
+  "file": "parts/14-auto-parlay/08-book-slip-now.js",
+  "has": [
+   "single tap SportyBet only, double tap Bangbet only",
+   "sport: 5"
+  ],
+  "test": "tests/book-page.test.mjs"
+ },
+ {
+  "n": 55,
+  "title": "Manual Release, selected-day leagues, NO PLAY grade NaN (owner, 1-2 Jan 2027)",
+  "was": "A paused league could only come back by itself; the chosen league stayed in the list on a day it had no matches; a NO PLAY why-box said Grade: NO PLAY.",
+  "now": "Owner order for all engines: a Release button on every paused/probation league on the Learning page reopens it at once through the worker (PIN write, persists server-side), judged fresh from the release moment, shadow learning continues, auto-pause can pause it again on new post-release evidence. Tennis pauses by league only, so that is the only scope. The league list holds only leagues with matches on the selected day. A NO PLAY shows grade NaN in the table and the why-box and does not appear in Tracked Picks. The copied slip header is exactly the slip header.",
+  "file": "parts/12-learner/01-league-trust-html.js",
+  "has": [
+   "tnReleaseLeague",
+   "data-release"
+  ],
+  "test": "tests/league-trust.test.mjs"
  }
 ]

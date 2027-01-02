@@ -17,7 +17,7 @@
   }
   function parlayText(sel, dk) {
     var st = slipStats(sel), lines = [];
-    lines.push("AUTO PARLAY · " + (S && S.cfg && S.cfg.day === 1 ? "Tomorrow" : "Today") + " · " + sel.length + " leg" + (sel.length === 1 ? "" : "s"));
+    lines.push("Slip · " + sel.length + " Leg" + (sel.length === 1 ? "" : "s") + (typeof ctx !== "undefined" && Number(ctx.slipOdds) > 1 ? " · Odds " + Number(ctx.slipOdds).toFixed(2) : "")); /* copy header exactly as the slip header (owner) */
     sel.forEach(function (g, i) {
       var b = g.best;
       lines.push((i + 1) + ". " + fmtTime(g) + " · " + TableView.shown(g.leagueLabel || g.league) + " · " + TableView.shown(g.home) + " vs " + TableView.shown(g.away));

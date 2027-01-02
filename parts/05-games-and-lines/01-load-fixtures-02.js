@@ -1,6 +1,6 @@
 /* PART of index.html. */
 function tnRequestRun() {
-  const f = AppState.fixture; if (typeof tnContextPrefetch === "function") tnContextPrefetch(f, curLeague() && curLeague().name); id = ++g_tnRunQueued, lg = curLeague(), gen = window.__tnMatchGen || 0;
+  const f = AppState.fixture; if (typeof tnContextPrefetch === "function") tnContextPrefetch(f, curLeague() && curLeague().name); const id = ++g_tnRunQueued, lg = curLeague(), gen = window.__tnMatchGen || 0;
   if (f && !g_tnLoad && !AppState.lastFetch && !tnStartedNow(f)) tnTrackLoad(f, withErrorBoundary(fetchStats, "fetchStats_runRetry")());
   const L = g_tnLoad; if (!f || !L || L.f !== f) { runEngine(); return Promise.resolve(true); }
   const table = document.getElementById("results"), typed = tnTypedLine();

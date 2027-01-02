@@ -16,18 +16,19 @@ async function runRandom(allowPartial) {
     }
     var pick = shuffled(pool).slice(0, n);
     if (m.btn) m.btn.textContent = "Booking " + pick.length + " random leg" + (pick.length === 1 ? "" : "s") + "…";
-    var asked = pick.length, booked = await bangMake(pick.slice(0, 50), "Bangbet random code", null), code = booked.code; pick = booked.legs;
+    var asked = pick.length, booked = await bookSafe(pick.slice(0, 50), skipped, m.out), code = booked.code; pick = booked.legs;
     if (!codesLost.rnd) rndLoad(); /* another tab may have booked since: its codes stay */
     pick.forEach(function (v) { RND.used[bookIdOf(v.game)] = Date.now(); if (v.game && v.game.key) RND.used[v.game.key] = Date.now(); });
+    RND.codes = RND.codes.filter(function (c) { return c.code !== code; }); /* a booking code shows once, never twice */
     RND.codes.push({ code: code, ts: Date.now(), legs: pick.map(function (v) { return legLine(v.game); }), out: skipped.slice(0, 50), moved: (booked.moved || []).slice(0, 50), warn: warnsOf(pick).slice(0, 50) });
     if (RND.codes.length > BK_MAX) RND.codes = RND.codes.slice(-BK_MAX);
     if (RND.codes.length > 60) RND.codes = RND.codes.slice(-60);
     rndSave(); renderRand();
-    var left = pool.length - asked; /* a game Bangbet left out is not left over */
-    m.out.innerHTML = '<div class="apMuted" style="padding:4px 0">Random code booked · ' + pick.length + ' game' + (pick.length === 1 ? "" : "s") + ' · ' + left + ' unused valid game' + (left === 1 ? "" : "s") + ' left' + (skipped.length ? " · " + skipped.length + " skipped" : "") + "</div>" + goneOn(m) + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(pick)) + skipHtmlOf(skipped);
+    var left = pool.length - asked; /* a game SportyBet left out is not left over */
+    m.out.innerHTML = '<div class="apMuted" style="padding:4px 0">Random SportyBet code booked · ' + pick.length + ' game' + (pick.length === 1 ? "" : "s") + ' · ' + left + ' unused valid game' + (left === 1 ? "" : "s") + ' left' + (skipped.length ? " · " + skipped.length + " skipped" : "") + "</div>" + goneOn(m) + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(pick)) + skipHtmlOf(skipped);
     updateMultiHint();
   } catch (e) {
-    m.out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book random picks: ' + esc(e && e.message ? e.message : e) + "</div>" + (m.bang || "") + skipHtmlOf(skipped);
+    m.out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book random picks: ' + esc(e && e.message ? e.message : e) + "</div>" + skipHtmlOf(skipped);
   } finally { multiEnd(m); }
 }
 function bindMulti() {
@@ -37,7 +38,7 @@ function bindMulti() {
   if (bw) bw.addEventListener("click", function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-act="bk-clear"]') : null; if (!b) return;
     if (ctx.bookBusy || ctx.multiBusy) { root.alert("A booking is running. Clear the list when it is done."); return; }
-    if (root.confirm("Clear all booked codes from this list? The codes stay valid on Bangbet; this only removes them from here.")) bkReset();
+    if (root.confirm("Clear all booked codes from this list? The codes stay valid on SportyBet/Bangbet; this only removes them from here.")) bkReset();
   });
   var sp = $("apSplitBtn"), sh = $("apShuffleBtn"), go = $("apMultiGo"), x = $("apMultiX"), mi = $("apMultiMinus"), pl = $("apMultiPlus"), inp = $("apMultiN"), rw = $("apRandWrap"), out = $("apSplitOut");
   if (sp) sp.addEventListener("click", function () { setMultiMode("split"); });

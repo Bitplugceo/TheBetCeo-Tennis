@@ -20,7 +20,7 @@ const SAME = {
   "price-rule.js": "326c444775dece52",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
-  "slip-bangbet.js": "bd955f77aa1bbb2d",
+  "slip-bangbet.js": "3c46a125c0126939",
   "slip-mix.js": "29395edcf4b2deca",
   "slip-book.js": "d0b46ca878d74a7f",
   "table-view.js": "7b47a3bc29ece8cc",

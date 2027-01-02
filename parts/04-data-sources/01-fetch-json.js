@@ -2,11 +2,11 @@
 let g_leagueDay = null;
 function renderLeagueOptions() {
   const sel = document.getElementById("leagueSelect"); if (!sel) return; const keep = sel.value;
-  const list = Object.values(TN_LEAGUES).filter((l) => (g_leagueDay && g_leagueDay.has(l.key)) || l.key === keep).sort((a, b) => a.name.localeCompare(b.name));
+  const list = Object.values(TN_LEAGUES).filter((l) => g_leagueDay && g_leagueDay.has(l.key)) /* selected day only (owner, all engines): no league without matches that day, not even the chosen one */.sort((a, b) => a.name.localeCompare(b.name));
   const groups = {}; list.forEach((l) => { const L = l.name.charAt(0).toUpperCase(); (groups[L] = groups[L] || []).push(l); });
   const note = !list.length ? '<option value="" disabled>' + escapeHtml(window.__tnLeagueNote || "No leagues with matches on this day") + "</option>" : "";
   sel.innerHTML = '<option value="">- Select League -</option>' + note + Object.keys(groups).sort().map((L) => `<optgroup label="── ${escapeHtml(L)} ──────────────────">` + groups[L].map((l) => `<option value="${l.key}">${escapeHtml(l.name)}</option>`).join("") + "</optgroup>").join("");
-  if (keep && TN_LEAGUES[keep]) sel.value = keep;
+  if (keep && list.some((l) => l.key === keep)) sel.value = keep;
 }
 async function refreshLeagues() { try { const snap = await tnSbSnapshot(); g_leagueDay = tnSbDayLeagues(snap, g_fixtureDay, TN_START_GRACE); window.__tnLeagueNote = ""; renderLeagueOptions(); engineDebug("League list refreshed from the line list", { leagues: g_leagueDay.size, day: g_fixtureDay }); } catch (e) { reportSoftFailure("league-list", e); window.__tnLeagueNote = "No leagues yet: the line list is not available (" + String(e && e.message || e).slice(0, 90) + ")"; renderLeagueOptions(); } }
 
